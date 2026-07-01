@@ -2,6 +2,9 @@ import cors from 'cors';
 import express from 'express';
 import mongoose from 'mongoose';
 import { DATABASE_URL, PORT } from './config';
+import { errorHandler } from './middleware/errorHandler';
+import { notFoundHandler } from './middleware/notFound';
+import { trainingNoteRoutes } from './routes/trainingNoteRoutes';
 
 async function startServer(): Promise<void> {
 	await mongoose.connect(DATABASE_URL);
@@ -12,8 +15,12 @@ async function startServer(): Promise<void> {
 	app.use(express.json());
 
 	app.get('/', (_request, response) => {
-		response.json({ status: 'ok' });
+		response.json({ status: 'ok', message: 'Backend is running.' });
 	});
+
+	app.use('/api/training-notes', trainingNoteRoutes);
+	app.use(notFoundHandler);
+	app.use(errorHandler);
 
 	app.listen(PORT, () => {
 		console.log(`Server running on port ${PORT}`);
