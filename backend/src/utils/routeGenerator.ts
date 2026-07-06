@@ -19,22 +19,22 @@ const MIN_MID_STOPS = 2;
 const MAX_MID_STOPS = 4;
 
 const COURIERS: Courier[] = [
-  { name: "Marcus", vehicle: "Ford Transit Cargo Van 5" },
-  { name: "Priya", vehicle: "Mercedes Sprinter Van" },
-  { name: "Diego", vehicle: "Ram ProMaster" },
-  { name: "Sarah", vehicle: "Chevrolet Express 2500" },
-  { name: "Jordan", vehicle: "Freightliner Box Truck" },
-  { name: "Elena", vehicle: "Isuzu NPR Box Truck" },
-  { name: "Theo", vehicle: "Hino 268 Box Truck" },
-  { name: "Nico", vehicle: "Rivian EDV 700" },
-  { name: "Enzo", vehicle: "BrightDrop Zevo 600" },
-  { name: "Giovanni", vehicle: "Ford F-550 Step Van" },
-  { name: "Mateo", vehicle: "Morgan Olson Walk-In Van" },
-  { name: "Zion", vehicle: "Peterbilt 220 Compact" },
-  { name: "Kenji", vehicle: "Kenworth K270" },
-  { name: "Amara", vehicle: "Volvo VNR Electric" },
-  { name: "Santiago", vehicle: "Ford Transit Cargo Van 14" },
-  { name: "Brooklyn", vehicle: "Ford Transit Cargo Van 23" },
+  { name: "Marcus", vehicle: "Ford Transit Cargo Van 5", rating: 4.92, deliveryCount: 412 },
+  { name: "Priya", vehicle: "Mercedes Sprinter Van", rating: 4.98, deliveryCount: 587 },
+  { name: "Diego", vehicle: "Ram ProMaster", rating: 4.85, deliveryCount: 233 },
+  { name: "Sarah", vehicle: "Chevrolet Express 2500", rating: 4.99, deliveryCount: 764 },
+  { name: "Jordan", vehicle: "Freightliner Box Truck", rating: 4.7, deliveryCount: 129 },
+  { name: "Elena", vehicle: "Isuzu NPR Box Truck", rating: 4.88, deliveryCount: 356 },
+  { name: "Theo", vehicle: "Hino 268 Box Truck", rating: 4.65, deliveryCount: 98 },
+  { name: "Nico", vehicle: "Rivian EDV 700", rating: 4.95, deliveryCount: 621 },
+  { name: "Enzo", vehicle: "BrightDrop Zevo 600", rating: 4.9, deliveryCount: 445 },
+  { name: "Giovanni", vehicle: "Ford F-550 Step Van", rating: 4.78, deliveryCount: 187 },
+  { name: "Mateo", vehicle: "Morgan Olson Walk-In Van", rating: 4.83, deliveryCount: 302 },
+  { name: "Zion", vehicle: "Peterbilt 220 Compact", rating: 4.71, deliveryCount: 145 },
+  { name: "Kenji", vehicle: "Kenworth K270", rating: 4.94, deliveryCount: 512 },
+  { name: "Amara", vehicle: "Volvo VNR Electric", rating: 4.97, deliveryCount: 678 },
+  { name: "Santiago", vehicle: "Ford Transit Cargo Van 14", rating: 4.89, deliveryCount: 389 },
+  { name: "Brooklyn", vehicle: "Ford Transit Cargo Van 23", rating: 4.93, deliveryCount: 456 },
 ];
 
 export function pickCourier(): Courier {

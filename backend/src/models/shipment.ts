@@ -41,6 +41,8 @@ const courierSchema = new Schema<Courier>(
   {
     name: { type: String, required: true },
     vehicle: { type: String, required: true },
+    rating: { type: Number, required: true, min: 0, max: 5 },
+    deliveryCount: { type: Number, required: true, min: 0 },
   },
   { _id: false },
 );

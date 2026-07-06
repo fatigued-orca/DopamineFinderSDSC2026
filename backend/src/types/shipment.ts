@@ -13,6 +13,8 @@ export interface RouteStop {
 export interface Courier {
   name: string;
   vehicle: string;
+  rating: number;
+  deliveryCount: number;
 }
 
 export interface ShipmentItemInput {

@@ -71,6 +71,7 @@ export function toShipmentView(shipment: ShipmentDocument, now: Date) {
 	return {
 		id: shipment.id,
 		orderId: shipment.orderId,
+		userId: shipment.userId,
 		productId: shipment.productId,
 		productName: shipment.productName,
 		productImageURL: shipment.productImageURL,
