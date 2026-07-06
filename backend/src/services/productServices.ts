@@ -29,3 +29,55 @@ export async function getProductById(productId: string) {
 export async function listProducts() {
     return ProductModel.find().sort({ createdAt: -1 }).exec();
 }
+
+export async function listProductsByNameFilter(name: string) {
+    const normalizedName = name.trim();
+
+    return ProductModel.find({
+        name: { $regex: normalizedName, $options: 'i' },
+    }).sort({ createdAt: -1 }).exec();
+}
+
+export async function listProductsByPriceRangeFilter(minPrice: number, maxPrice: number) {
+    return ProductModel.find({
+        price: {
+            $gte: minPrice,
+            $lte: maxPrice,
+        },
+    }).sort({ createdAt: -1 }).exec();
+}
+
+export async function deleteProduct(productId: string) {
+    if (!Types.ObjectId.isValid(productId)) {
+        throw new HttpError(400, 'Invalid product id.');
+    }
+
+    const deletedProduct = await ProductModel.findByIdAndDelete(productId).exec();
+
+    if (!deletedProduct) {
+        throw new HttpError(404, 'Product not found.');
+    }
+    return deletedProduct;
+}
+
+export async function updateProduct(productId: string, input: ProductInput) {
+    if (!Types.ObjectId.isValid(productId)) {
+        throw new HttpError(400, 'Invalid product id.');
+    }
+
+    const updatedProduct = await ProductModel.findByIdAndUpdate(
+        productId,
+        {
+            name: input.name.trim(),
+            description: input.description.trim(),
+            price: input.price,
+            listingImageURL: input.listingImageURL?.trim(),
+        },
+        { new: true, runValidators: true },
+    ).exec();
+
+    if (!updatedProduct) {
+        throw new HttpError(404, 'Product not found.');
+    }
+    return updatedProduct;
+}
