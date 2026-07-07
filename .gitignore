@@ -1,8 +1,13 @@
 # Node modules
 backend/node_modules/
+frontend/node_modules/
 
 # Environment variables
 backend/.env
+frontend/.env
+
+# Build output
+frontend/dist/
 
 # macOS
 .DS_Store
