@@ -5,6 +5,7 @@ import { DATABASE_URL, PORT } from './config';
 import { errorHandler } from './middleware/errorHandler';
 import { notFoundHandler } from './middleware/notFound';
 import { trainingNoteRoutes } from './routes/trainingNoteRoutes';
+import { authRoutes } from './routes/authRoutes';
 
 async function startServer(): Promise<void> {
 	await mongoose.connect(DATABASE_URL);
@@ -19,6 +20,8 @@ async function startServer(): Promise<void> {
 	});
 
 	app.use('/api/training-notes', trainingNoteRoutes);
+	app.use('/api/auth', authRoutes);
+
 	app.use(notFoundHandler);
 	app.use(errorHandler);
 
