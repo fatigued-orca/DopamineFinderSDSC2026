@@ -5,6 +5,7 @@ import { DATABASE_URL, PORT } from './config';
 import dns from 'node:dns/promises';
 import { errorHandler } from './middleware/errorHandler';
 import { notFoundHandler } from './middleware/notFound';
+import { profileRoutes } from './routes/profileRoutes';
 import { trainingNoteRoutes } from './routes/trainingNoteRoutes';
 
 async function startServer(): Promise<void> {
@@ -21,6 +22,7 @@ async function startServer(): Promise<void> {
 	});
 
 	app.use('/api/training-notes', trainingNoteRoutes);
+	app.use('/api/profile', profileRoutes);
 	app.use(notFoundHandler);
 	app.use(errorHandler);
 
