@@ -1,6 +1,7 @@
 import { Types } from 'mongoose';
 import { OrderModel, type OrderDocument, type OrderItem } from '../models/order';
 import { ProfileModel } from '../models/profile';
+import type { ProfileUpdateInput } from '../types/profileTypes';
 import { HttpError } from '../utils/httpError';
 
 //checks whether the userId from the URL is a real MongoDB ObjectId
@@ -81,12 +82,7 @@ export async function getProfilePageData(userId: string) {
 }
 
 //updates editable profile fields
-export async function updateProfileByUserId(userId: string, input: Partial<{
-	firstName: string;
-	lastName: string;
-	username: string;
-	email: string;
-}>) {
+export async function updateProfileByUserId(userId: string, input: ProfileUpdateInput) {
 	const validUserId = validateUserId(userId);
 
 	const updatedProfile = await ProfileModel.findOneAndUpdate(
