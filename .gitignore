@@ -9,6 +9,9 @@ frontend/.env
 # Build output
 frontend/dist/
 
+# Vite cache
+frontend/.vite/
+
 # macOS
 .DS_Store
 

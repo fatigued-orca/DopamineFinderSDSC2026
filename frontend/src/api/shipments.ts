@@ -2,8 +2,12 @@ import type { CreateShipmentsInput, ShipmentView } from "../types/shipment";
 
 const BASE_URL = import.meta.env.VITE_API_URL;
 
+if (!BASE_URL) {
+  throw new Error("VITE_API_URL is not set. Add it to your .env file (e.g. VITE_API_URL=http://localhost:3000).");
+}
+
 // Thrown whenever the backend responds with a non-2xx status. Carries the
-// HTTP status code plus whatever message the backend put in `{ error }`.
+// HTTP status code plus whatever message the backend put in { error }
 export class ApiError extends Error {
   constructor(
     public status: number,

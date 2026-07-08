@@ -1,12 +1,5 @@
 import { createRoot } from "react-dom/client";
-import { BrowserRouter, Route, Routes } from "react-router";
-import App from "./app/App.tsx";
-import "./styles/index.css";
+import App from "./App";
+import "./app.css";
 
-createRoot(document.getElementById("root")!).render(
-  <BrowserRouter>
-    <Routes>
-      <Route path="/track/:shipmentId" element={<App />} />
-    </Routes>
-  </BrowserRouter>,
-);
+createRoot(document.getElementById("root")!).render(<App />);

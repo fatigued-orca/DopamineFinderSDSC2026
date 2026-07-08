@@ -3,12 +3,8 @@ export interface Point {
   y: number;
 }
 
-// The backend generates 2-6 route stops (not a fixed number), so the old
-// hand-drawn 5-point bezier curve can't work anymore. This draws a smooth
-// curve through however many points it's given, using the standard
-// Catmull-Rom -> cubic Bezier conversion (tension = 1/6). Endpoints are
-// clamped so the first/last segments still curve naturally instead of
-// reaching for an out-of-bounds neighbor.
+// The backend generates 2-6 route stops, so the old. This draws a smooth
+// curve through however many points it's given
 export function catmullRomToBezierPath(points: Point[]): string {
   if (points.length < 2) return "";
   if (points.length === 2) {

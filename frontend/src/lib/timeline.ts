@@ -8,8 +8,6 @@ export interface TimelineStep {
   status: "done" | "active" | "pending";
 }
 
-// The backend's 4-value status enum maps 1:1 onto the 4 rows the UI already
-// shows, in order — so "how far along" is just an index comparison.
 const STATUS_ORDER: ShipmentStatus[] = ["order_placed", "shipped", "out_for_delivery", "delivered"];
 
 export function buildTimeline(shipment: ShipmentView): TimelineStep[] {
@@ -20,12 +18,7 @@ export function buildTimeline(shipment: ShipmentView): TimelineStep[] {
     { title: "Shipped from warehouse", meta: formatDateTime(shipment.shippedAt) },
     {
       title: "Out for delivery",
-      meta:
-        currentIndex === 2
-          ? "On the way"
-          : currentIndex > 2
-            ? "Completed"
-            : "Not yet out for delivery",
+      meta: currentIndex === 2 ? "On the way" : currentIndex > 2 ? "Completed" : "Not yet out for delivery",
     },
     {
       title: "Delivered to your door",

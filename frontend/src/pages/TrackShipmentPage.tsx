@@ -1,12 +1,11 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, type ImgHTMLAttributes } from "react";
 import { useParams } from "react-router";
-import { ImageWithFallback } from "@/app/components/ImageWithFallback";
 import { useShipment } from "../hooks/useShipment";
 import { catmullRomToBezierPath, scaleStop } from "../lib/routePath";
 import { buildTimeline, type TimelineStep } from "../lib/timeline";
 import { daysAway, formatDayMonth, formatDateTime, formatDeliveryWindow } from "../lib/format";
 import type { ShipmentStatus } from "../types/shipment";
-
+import { motion } from "framer-motion";
 // ── DPMNcoloring color palette ─────────────────────────────────────────────────────────
 const DPMNcoloring = {
   blue: "#01BEFE",
@@ -22,7 +21,7 @@ const DPMNcoloring = {
 const T = {
   // Light = bright DPMNcoloring: white base, vivid accents
   light: {
-    pageBg: "#FFFFFF",
+    pageBg: "#ffffff",
     navBg: "#FFFFFF",
     navBorder: "rgba(0,0,0,0.08)",
     surface: "#FFFFFF",
@@ -125,10 +124,119 @@ const STATUS_LABELS: Record<ShipmentStatus, string> = {
 
 const NAV_ITEMS = ["Feed", "Wishlist", "Orders", "Showcase", "Friends"] as const;
 
-// ── App ───────────────────────────────────────────────────────────────────────
-export default function App() {
+// ─── Sticker SVG shapes ───────────────────────────────────────────────────────
+
+function Sparkle({ color, size }: { color: string; size: number }) {
+  return (
+    <svg width={size} height={size} viewBox="-24 -24 48 48" fill="none">
+      <path
+        d="M0,-22 C1.5,-3 3,-1.5 22,0 C3,1.5 1.5,3 0,22 C-1.5,3 -3,1.5 -22,0 C-3,-1.5 -1.5,-3 0,-22Z"
+        fill={color}
+        stroke="white"
+        strokeWidth="2.5"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+function Bolt({ color, size }: { color: string; size: number }) {
+  return (
+    <svg width={size} height={size} viewBox="-14 -22 28 44" fill="none">
+      <path
+        d="M6,-20 L-8,2 L0,2 L-6,20 L12,0 L4,0 L14,-20Z"
+        fill={color}
+        stroke="white"
+        strokeWidth="2"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+function StarSvg({ color, size }: { color: string; size: number }) {
+  return (
+    <svg width={size} height={size} viewBox="-22 -22 44 44" fill="none">
+      <path
+        d="M0,-18 L3.8,-5.9 L17.1,-5.9 L6.5,2.3 L10.6,15.3 L0,8.1 L-10.6,15.3 L-6.5,2.3 L-17.1,-5.9 L-3.8,-5.9Z"
+        fill={color}
+        stroke="white"
+        strokeWidth="2"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+function Flower({ color, size }: { color: string; size: number }) {
+  return (
+    <svg width={size} height={size} viewBox="-20 -20 40 40" fill="none">
+      {[0, 72, 144, 216, 288].map((deg, i) => {
+        const r = (deg * Math.PI) / 180;
+        const cx = Math.cos(r) * 9;
+        const cy = Math.sin(r) * 9;
+        return <circle key={i} cx={cx} cy={cy} r="7" fill={color} stroke="white" strokeWidth="2" />;
+      })}
+      <circle cx="0" cy="0" r="5" fill="white" />
+    </svg>
+  );
+}
+
+type StickerType = "sparkle" | "bolt" | "star" | "flower";
+interface StickerConfig {
+  type: StickerType;
+  color: string;
+  x: string;
+  y: string;
+  rotate: number;
+  size: number;
+  delay: number;
+}
+
+const STICKERS: StickerConfig[] = [
+  { type: "sparkle", color: DPMNcoloring.gold, x: "7%", y: "7%", rotate: 15, size: 64, delay: 0 },
+  { type: "bolt", color: DPMNcoloring.pink, x: "86%", y: "5%", rotate: -12, size: 54, delay: 0.5 },
+  { type: "star", color: DPMNcoloring.lime, x: "12%", y: "46%", rotate: 8, size: 38, delay: 1.0 },
+  { type: "sparkle", color: "#01BEFE", x: "82%", y: "60%", rotate: -18, size: 40, delay: 0.7 },
+  { type: "bolt", color: DPMNcoloring.violet, x: "13%", y: "83%", rotate: 22, size: 50, delay: 0.3 },
+  { type: "flower", color: DPMNcoloring.orange, x: "92%", y: "88%", rotate: -5, size: 24, delay: 0.9 },
+  { type: "sparkle", color: DPMNcoloring.pink, x: "93%", y: "40%", rotate: 10, size: 54, delay: 0.4 },
+  { type: "bolt", color: DPMNcoloring.gold, x: "1%", y: "23%", rotate: -8, size: 58, delay: 1.2 },
+  { type: "star", color: "#01BEFE", x: "46%", y: "1%", rotate: 20, size: 42, delay: 0.6 },
+  { type: "flower", color: DPMNcoloring.violet, x: "80%", y: "22%", rotate: -5, size: 38, delay: 0.8 },
+  { type: "sparkle", color: DPMNcoloring.lime, x: "55%", y: "88%", rotate: 12, size: 46, delay: 0.2 },
+  { type: "star", color: DPMNcoloring.orange, x: "3%", y: "70%", rotate: -10, size: 40, delay: 1.4 },
+];
+
+function StickerEl({ type, color, size }: { type: StickerType; color: string; size: number }) {
+  if (type === "sparkle") return <Sparkle color={color} size={size} />;
+  if (type === "bolt") return <Bolt color={color} size={size} />;
+  if (type === "flower") return <Flower color={color} size={size} />;
+  return <StarSvg color={color} size={size} />;
+}
+
+function BackgroundStickers({ isDark }: { isDark: boolean }) {
+  return (
+    <div className="absolute inset-0 pointer-events-none overflow-hidden" style={{ zIndex: 0 }}>
+      {STICKERS.map((s, i) => (
+        <motion.div
+          key={i}
+          className="absolute"
+          style={{ left: s.x, top: s.y, rotate: s.rotate, opacity: isDark ? 0.22 : 0.78 }}
+          animate={{ y: [0, -10, 0] }}
+          transition={{ duration: 3.2 + s.delay * 0.5, repeat: Infinity, ease: "easeInOut", delay: s.delay }}
+        >
+          <StickerEl type={s.type} color={s.color} size={s.size} />
+        </motion.div>
+      ))}
+    </div>
+  );
+}
+
+// ── TrackShipmentPage ────────────────────────────────────────────────────────
+export function TrackShipmentPage() {
   // :shipmentId comes from the URL, e.g. /track/665f2000aabbccddeeff0011 —
-  // wired up in main.tsx's <Route path="/track/:shipmentId">.
+  // wired up in App.tsx's <Route path="/track/:shipmentId">.
   const { shipmentId } = useParams<{ shipmentId: string }>();
   const { shipment, isLoading, error } = useShipment(shipmentId);
 
@@ -159,11 +267,14 @@ export default function App() {
     <div
       style={{
         minHeight: "100vh",
+        position: "relative",
+        overflow: "hidden",
         background: tk.pageBg,
         fontFamily: "'Inter', -apple-system, sans-serif",
         transition: "background 0.25s",
       }}
     >
+      <BackgroundStickers isDark={isDark} />
       <style>{`
         *, *::before, *::after { box-sizing: border-box; }
         ::-webkit-scrollbar { display: none; }
@@ -226,7 +337,7 @@ export default function App() {
               letterSpacing: "-0.04em",
               marginRight: 28,
               flexShrink: 0,
-              background: DPMNcoloring.rainbow,
+              background: DPMNcoloring.blue,
               WebkitBackgroundClip: "text",
               WebkitTextFillColor: "transparent",
               backgroundClip: "text",
@@ -308,7 +419,7 @@ export default function App() {
       </nav>
 
       {/* ── PAGE CONTENT ── */}
-      <main className="page-pad" style={{ maxWidth: 720, margin: "0 auto" }}>
+      <main className="page-pad" style={{ position: "relative", zIndex: 1, maxWidth: 720, margin: "0 auto" }}>
         {isLoading && <CenteredMessage tk={tk} text="Loading shipment…" />}
         {!isLoading && (error || !shipment) && <CenteredMessage tk={tk} text={error ?? "Shipment not found."} />}
         {!isLoading && shipment && (
@@ -466,9 +577,8 @@ export default function App() {
               >
                 <defs>
                   <linearGradient id="routeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-                    <stop offset="0%" stopColor={DPMNcoloring.blue} />
-                    <stop offset="50%" stopColor={isDark ? DPMNcoloring.lime : DPMNcoloring.orange} />
-                    <stop offset="100%" stopColor={DPMNcoloring.pink} />
+                    <stop offset="50%" stopColor={isDark ? DPMNcoloring.lime : DPMNcoloring.pink} />
+                    <stop offset="100%" stopColor={DPMNcoloring.orange} />
                   </linearGradient>
                   <filter id="glow">
                     <feGaussianBlur stdDeviation="3" result="blur" />
@@ -792,6 +902,35 @@ export default function App() {
 }
 
 // ── Sub-components ────────────────────────────────────────────────────────────
+
+function ImageWithFallback(props: ImgHTMLAttributes<HTMLImageElement>) {
+  const [didError, setDidError] = useState(false);
+  const { src, alt, style, className, ...rest } = props;
+
+  // Reset the fallback whenever the image source changes — otherwise a
+  // broken image on one shipment permanently blanks this slot for every
+  // shipment viewed afterward, since React Router keeps this component
+  // mounted across a route-param-only navigation instead of remounting it.
+  useEffect(() => {
+    setDidError(false);
+  }, [src]);
+
+  const handleError = () => {
+    setDidError(true);
+  };
+
+  return didError ? (
+    <div
+      className={`inline-block bg-gray-100 ${className ?? ""}`}
+      style={style}
+      data-original-url={src}
+      role="img"
+      aria-label={alt}
+    />
+  ) : (
+    <img src={src} alt={alt} className={className} style={style} {...rest} onError={handleError} />
+  );
+}
 
 function CenteredMessage({ text, tk }: { text: string; tk: Theme }) {
   return <div style={{ padding: "80px 20px", textAlign: "center", color: tk.textSub, fontSize: 15 }}>{text}</div>;

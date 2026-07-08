@@ -13,8 +13,7 @@ export function daysAway(iso: string): number {
 }
 
 // The backend only calculates a single estimatedDeliveryAt instant, not a
-// window. Rather than showing a fixed clock range unrelated to the real
-// date, this derives an honest window centered on the real estimate.
+// window, this derives an honest window centered on the real estimate
 export function formatDeliveryWindow(estimatedDeliveryAtIso: string): string {
   const estimate = new Date(estimatedDeliveryAtIso);
   const twoHoursMs = 2 * 60 * 60 * 1000;
