@@ -4,7 +4,7 @@ import type { ShipmentView } from "../types/shipment";
 
 // The backend computes status/position live from the current time, so a
 // single fetch goes stale — this polls to keep the screen updated.
-const POLL_INTERVAL_MS = 25_000;
+const POLL_INTERVAL_MS = 90_000;
 
 export function useShipment(shipmentId: string | undefined) {
   const [shipment, setShipment] = useState<ShipmentView | null>(null);

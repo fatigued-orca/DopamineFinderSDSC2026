@@ -49,7 +49,7 @@ const courierSchema = new Schema<Courier>(
 
 const shipmentSchema = new Schema<Shipment>(
   {
-    orderId: { type: Schema.Types.ObjectId, required: true, ref: "Order" },
+    orderId: { type: Schema.Types.ObjectId, required: true, ref: "Order", index: true },
     userId: { type: Schema.Types.ObjectId, required: true, ref: "User" },
     productId: { type: Schema.Types.ObjectId, required: true, ref: "Product" },
     productName: { type: String, required: true, trim: true },
@@ -73,5 +73,10 @@ const shipmentSchema = new Schema<Shipment>(
     timestamps: true,
   },
 );
+
+// Serves listShipmentsForUser's find({ userId }).sort({ createdAt: -1 }) —
+// the leading field also covers plain userId-only lookups, so no separate
+// single-field userId index is needed.
+shipmentSchema.index({ userId: 1, createdAt: -1 });
 
 export const ShipmentModel = model<Shipment>("Shipment", shipmentSchema);

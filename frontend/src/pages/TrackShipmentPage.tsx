@@ -194,7 +194,7 @@ interface StickerConfig {
 }
 
 const STICKERS: StickerConfig[] = [
-  { type: "sparkle", color: DPMNcoloring.gold, x: "7%", y: "7%", rotate: 15, size: 64, delay: 0 },
+  { type: "sparkle", color: DPMNcoloring.pink, x: "7%", y: "7%", rotate: 15, size: 64, delay: 0 },
   { type: "bolt", color: DPMNcoloring.pink, x: "86%", y: "5%", rotate: -12, size: 54, delay: 0.5 },
   { type: "star", color: DPMNcoloring.lime, x: "12%", y: "46%", rotate: 8, size: 38, delay: 1.0 },
   { type: "sparkle", color: "#01BEFE", x: "82%", y: "60%", rotate: -18, size: 40, delay: 0.7 },
