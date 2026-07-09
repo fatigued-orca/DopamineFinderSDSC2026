@@ -161,3 +161,13 @@ export async function listShipmentsForUser(userId: string) {
 
   return shipments.map((shipment) => toShipmentView(shipment, now));
 }
+
+// Unfiltered — the app has no screen that lists every shipment across every
+// user, this exists purely so development can browse/spot-check seeded data
+// without knowing an orderId/userId/shipmentId up front.
+export async function listAllShipments() {
+  const shipments = await ShipmentModel.find({}).sort({ createdAt: -1 }).exec();
+  const now = new Date();
+
+  return shipments.map((shipment) => toShipmentView(shipment, now));
+}

@@ -2,6 +2,7 @@ import type { Request, Response } from 'express';
 import {
 	createShipmentsForOrder,
 	getShipmentById,
+	listAllShipments,
 	listShipmentsForOrder,
 	listShipmentsForUser,
 } from '../services/shipmentService';
@@ -45,5 +46,10 @@ export async function listShipmentsForUserHandler(request: Request, response: Re
 	}
 
 	const shipments = await listShipmentsForUser(userId);
+	response.json(shipments);
+}
+
+export async function listAllShipmentsHandler(request: Request, response: Response) {
+	const shipments = await listAllShipments();
 	response.json(shipments);
 }
