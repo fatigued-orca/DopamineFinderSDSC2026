@@ -1,11 +1,16 @@
 import cors from 'cors';
 import express from 'express';
 import mongoose from 'mongoose';
+import dns from 'node:dns'; // for hard coding DNS
 import { DATABASE_URL, PORT } from './config';
 import { errorHandler } from './middleware/errorHandler';
 import { notFoundHandler } from './middleware/notFound';
+import { checkoutCartRoutes } from './routes/checkoutCartRoutes';
+import { checkoutRoutes } from './routes/checkoutRoutes';
 import { productRoutes } from './routes/productRoutes';
 import { trainingNoteRoutes } from './routes/trainingNoteRoutes';
+
+dns.setServers(['8.8.8.8', '1.1.1.1']); // hard coded DNS servers to solve runtime errors
 
 async function startServer(): Promise<void> {
 	await mongoose.connect(DATABASE_URL);
@@ -20,6 +25,8 @@ async function startServer(): Promise<void> {
 	});
 
 	app.use('/api/products', productRoutes);
+	app.use('/api/checkout', checkoutRoutes);
+	app.use('/api/checkout/cart', checkoutCartRoutes);
 	app.use('/api/training-notes', trainingNoteRoutes);
 	app.use(notFoundHandler);
 	app.use(errorHandler);
