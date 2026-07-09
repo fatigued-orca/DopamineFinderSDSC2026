@@ -1,14 +1,31 @@
-import { useState, useEffect, type CSSProperties, type ImgHTMLAttributes } from "react";
+import {
+  useState,
+  useEffect,
+  type CSSProperties,
+  type ImgHTMLAttributes,
+} from "react";
 import { useParams } from "react-router";
 import { useShipment } from "../hooks/useShipment";
 import { catmullRomToBezierPath, scaleStop } from "../lib/routePath";
 import { buildTimeline, type TimelineStep } from "../lib/timeline";
-import { daysAway, formatDayMonth, formatDateTime, formatDeliveryWindow } from "../lib/format";
+import {
+  daysAway,
+  formatDayMonth,
+  formatDateTime,
+  formatDeliveryWindow,
+} from "../lib/format";
 import type { ShipmentStatus } from "../types/shipment";
 import styles from "./TrackShipmentPage.module.css";
 import { Navbar } from "../components/Navbar";
 import { BackgroundStickers } from "../components/BackgroundStickers";
-import { BoxIcon, ClockIcon, LocationIcon, TruckIcon, TruckMiniIcon, StarIcon } from "../components/icons";
+import {
+  BoxIcon,
+  ClockIcon,
+  LocationIcon,
+  TruckIcon,
+  TruckMiniIcon,
+  StarIcon,
+} from "../components/icons";
 import { DPMNcoloring } from "../lib/dpmncoloring";
 
 // ── Theme tokens ──────────────────────────────────────────────────────────────
@@ -197,235 +214,317 @@ export function TrackShipmentPage() {
   // 0-1; scaleStop maps them into this map's pixel viewBox, and
   // catmullRomToBezierPath draws a smooth line through however many stops
   // this particular shipment has (2-6 stops, not a fixed number).
-  const routePoints = shipment ? shipment.route.map((stop) => scaleStop(stop, VBW, VBH)) : [];
+  const routePoints = shipment
+    ? shipment.route.map((stop) => scaleStop(stop, VBW, VBH))
+    : [];
   const routeD = catmullRomToBezierPath(routePoints);
-  const courierPos = shipment ? scaleStop(shipment.courierPosition, VBW, VBH) : { x: 0, y: 0 };
+  const courierPos = shipment
+    ? scaleStop(shipment.courierPosition, VBW, VBH)
+    : { x: 0, y: 0 };
 
   return (
     <div className={styles.page} style={themeVars(tk)}>
-      <BackgroundStickers isDark={isDark} />
+      <BackgroundStickers isDark={isDark}>
+        <Navbar activeItem="Profile" />
 
-      <Navbar activeItem="Profile" />
+        {/* ── PAGE CONTENT ── */}
+        <main className={styles.main}>
+          {isLoading && <CenteredMessage text="Loading shipment…" />}
+          {!isLoading && (error || !shipment) && (
+            <CenteredMessage text={error ?? "Shipment not found."} />
+          )}
+          {!isLoading && shipment && (
+            <>
+              {/* ── Header ── */}
+              <div className={styles.header}>
+                <h1 className={styles.title}>Track your package</h1>
+                <div className={styles.hdrRow}>
+                  {/* Product image + title */}
+                  <div className={styles.productInfo}>
+                    {/* Product photo — violet border DPMNcoloring frame */}
+                    <div className={styles.productImg}>
+                      {shipment.productImageURL ? (
+                        <ImageWithFallback
+                          src={shipment.productImageURL}
+                          alt={shipment.productName}
+                          className={styles.productImage}
+                        />
+                      ) : (
+                        <BoxIcon color={tk.textMuted} size={28} />
+                      )}
+                    </div>
 
-      {/* ── PAGE CONTENT ── */}
-      <main className={styles.main}>
-        {isLoading && <CenteredMessage text="Loading shipment…" />}
-        {!isLoading && (error || !shipment) && <CenteredMessage text={error ?? "Shipment not found."} />}
-        {!isLoading && shipment && (
-          <>
-            {/* ── Header ── */}
-            <div className={styles.header}>
-              <h1 className={styles.title}>Track your package</h1>
-              <div className={styles.hdrRow}>
-                {/* Product image + title */}
-                <div className={styles.productInfo}>
-                  {/* Product photo — violet border DPMNcoloring frame */}
-                  <div className={styles.productImg}>
-                    {shipment.productImageURL ? (
-                      <ImageWithFallback
-                        src={shipment.productImageURL}
-                        alt={shipment.productName}
-                        className={styles.productImage}
-                      />
-                    ) : (
-                      <BoxIcon color={tk.textMuted} size={28} />
-                    )}
+                    {/* Title + meta */}
+                    <div className={styles.titleMeta}>
+                      <p className={styles.orderNumber}>Order #{shipment.id}</p>
+                      <p className={styles.productName}>
+                        {shipment.productName}
+                      </p>
+                      <p className={styles.placedDate}>
+                        Placed {formatDayMonth(shipment.placedAt)}
+                      </p>
+                    </div>
                   </div>
 
-                  {/* Title + meta */}
-                  <div className={styles.titleMeta}>
-                    <p className={styles.orderNumber}>Order #{shipment.id}</p>
-                    <p className={styles.productName}>{shipment.productName}</p>
-                    <p className={styles.placedDate}>Placed {formatDayMonth(shipment.placedAt)}</p>
+                  {/* Arrival info */}
+                  <div className={styles.hdrArrival}>
+                    <p className={styles.arrivingLabel}>Arriving</p>
+                    <p className={styles.arriveTime}>
+                      {formatDayMonth(
+                        shipment.deliveredAt ?? shipment.estimatedDeliveryAt,
+                      )}
+                    </p>
+                    <StatusBadge label={STATUS_LABELS[shipment.status]} />
                   </div>
-                </div>
-
-                {/* Arrival info */}
-                <div className={styles.hdrArrival}>
-                  <p className={styles.arrivingLabel}>Arriving</p>
-                  <p className={styles.arriveTime}>
-                    {formatDayMonth(shipment.deliveredAt ?? shipment.estimatedDeliveryAt)}
-                  </p>
-                  <StatusBadge label={STATUS_LABELS[shipment.status]} />
                 </div>
               </div>
-            </div>
 
-            {/* ── Map card ── */}
-            <div className={`${styles.mapOuter} ${styles.cardHover}`}>
-              <svg
-                width="100%"
-                viewBox={`0 0 ${VBW} ${VBH}`}
-                preserveAspectRatio="xMidYMid meet"
-                style={{ display: "block" }}
-              >
-                <defs>
-                  <linearGradient id="routeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-                    <stop offset="50%" stopColor={isDark ? DPMNcoloring.lime : DPMNcoloring.pink} />
-                    <stop offset="100%" stopColor={DPMNcoloring.orange} />
-                  </linearGradient>
-                  <filter id="glow">
-                    <feGaussianBlur stdDeviation="3" result="blur" />
-                    <feMerge>
-                      <feMergeNode in="blur" />
-                      <feMergeNode in="SourceGraphic" />
-                    </feMerge>
-                  </filter>
-                </defs>
+              {/* ── Map card ── */}
+              <div className={`${styles.mapOuter} ${styles.cardHover}`}>
+                <svg
+                  width="100%"
+                  viewBox={`0 0 ${VBW} ${VBH}`}
+                  preserveAspectRatio="xMidYMid meet"
+                  style={{ display: "block" }}
+                >
+                  <defs>
+                    <linearGradient
+                      id="routeGrad"
+                      x1="0%"
+                      y1="0%"
+                      x2="100%"
+                      y2="0%"
+                    >
+                      <stop
+                        offset="50%"
+                        stopColor={
+                          isDark ? DPMNcoloring.lime : DPMNcoloring.pink
+                        }
+                      />
+                      <stop offset="100%" stopColor={DPMNcoloring.orange} />
+                    </linearGradient>
+                    <filter id="glow">
+                      <feGaussianBlur stdDeviation="3" result="blur" />
+                      <feMerge>
+                        <feMergeNode in="blur" />
+                        <feMergeNode in="SourceGraphic" />
+                      </feMerge>
+                    </filter>
+                  </defs>
 
-                {/* Map bg */}
-                <rect x="10" y="8" width={VBW - 20} height={VBH - 16} rx="10" fill={tk.mapBg} />
-
-                {/* Route glow layer */}
-                <path
-                  d={routeD}
-                  fill="none"
-                  stroke={tk.routeLine}
-                  strokeWidth="6"
-                  strokeLinecap="round"
-                  opacity="0.15"
-                />
-                {/* Route main — gradient */}
-                <path
-                  d={routeD}
-                  fill="none"
-                  stroke="url(#routeGrad)"
-                  strokeWidth={tk.routeWidth}
-                  strokeDasharray="6 5"
-                  strokeLinecap="round"
-                />
-
-                {/* Stop nodes — however many stops this shipment's route has (2-6) */}
-                {shipment.route.map((stop, i) => (
-                  <StopNode
-                    key={stop.key}
-                    x={routePoints[i].x}
-                    y={routePoints[i].y}
-                    label={stop.label}
-                    labelPos={i % 2 === 0 ? "below" : "above"}
-                    tk={tk}
-                    icon={stop.key === "warehouse" ? "warehouse" : stop.key === "your_door" ? "house" : undefined}
+                  {/* Map bg */}
+                  <rect
+                    x="10"
+                    y="8"
+                    width={VBW - 20}
+                    height={VBH - 16}
+                    rx="10"
+                    fill={tk.mapBg}
                   />
-                ))}
 
-                {/* Courier — neon pink marker, positioned from the live courierPosition
+                  {/* Route glow layer */}
+                  <path
+                    d={routeD}
+                    fill="none"
+                    stroke={tk.routeLine}
+                    strokeWidth="6"
+                    strokeLinecap="round"
+                    opacity="0.15"
+                  />
+                  {/* Route main — gradient */}
+                  <path
+                    d={routeD}
+                    fill="none"
+                    stroke="url(#routeGrad)"
+                    strokeWidth={tk.routeWidth}
+                    strokeDasharray="6 5"
+                    strokeLinecap="round"
+                  />
+
+                  {/* Stop nodes — however many stops this shipment's route has (2-6) */}
+                  {shipment.route.map((stop, i) => (
+                    <StopNode
+                      key={stop.key}
+                      x={routePoints[i].x}
+                      y={routePoints[i].y}
+                      label={stop.label}
+                      labelPos={i % 2 === 0 ? "below" : "above"}
+                      tk={tk}
+                      icon={
+                        stop.key === "warehouse"
+                          ? "warehouse"
+                          : stop.key === "your_door"
+                            ? "house"
+                            : undefined
+                      }
+                    />
+                  ))}
+
+                  {/* Courier — neon pink marker, positioned from the live courierPosition
                 the backend computes; the transform transition glides it to each
                 25s poll's new spot instead of snapping. */}
-                <g
-                  style={{
-                    transform: `translate(${courierPos.x}px, ${courierPos.y}px)`,
-                    transition: "transform 1.2s ease-out",
-                  }}
-                >
-                  {/* Outer pulse ring */}
-                  <circle
-                    cx={0}
-                    cy={0}
-                    r={pulseR}
-                    fill="none"
-                    stroke={tk.courierRing}
-                    strokeWidth="1.2"
-                    opacity={pulseOp}
-                  />
-                  {/* Inner ring */}
-                  <circle cx={0} cy={0} r={13} fill="none" stroke={tk.courierMarker} strokeWidth="1.2" opacity={0.3} />
-                  {/* Filled marker */}
-                  <circle cx={0} cy={0} r={9} fill={tk.courierMarker} filter="url(#glow)" />
-                  <circle cx={0} cy={0} r={3.5} fill={isDark ? "#0A0A0A" : "#FFFFFF"} />
-                  <text
-                    x={0}
-                    y={-19}
-                    textAnchor="middle"
-                    fill={tk.courierMarker}
-                    fontSize="10"
-                    fontFamily="'Inter',sans-serif"
-                    fontWeight="700"
+                  <g
+                    style={{
+                      transform: `translate(${courierPos.x}px, ${courierPos.y}px)`,
+                      transition: "transform 1.2s ease-out",
+                    }}
                   >
-                    Courier · current
-                  </text>
-                </g>
-              </svg>
-            </div>
-
-            {/* ── Timeline ── */}
-            <div className={`${styles.timelineCard} ${styles.cardHover}`}>
-              {buildTimeline(shipment).map((step, i, arr) => (
-                <TimelineRow key={i} step={step} isLast={i === arr.length - 1} />
-              ))}
-            </div>
-
-            {/* ── Bottom cards ── */}
-            <div className={styles.bottomGrid}>
-              {/* Courier card */}
-              <div className={`${styles.courierCard} ${styles.cardHover}`}>
-                <p className={styles.cardLabel}>Courier</p>
-                <div className={styles.courierRow}>
-                  <div className={styles.avatarRing}>
-                    <div className={styles.courierAvatar}>{shipment.courier.name.charAt(0)}</div>
-                  </div>
-                  <div>
-                    <p className={styles.courierName}>{shipment.courier.name}</p>
-                    <div className={styles.courierMetaRow}>
-                      <TruckMiniIcon color={tk.textMuted} />
-                      <p className={styles.courierVehicle}>{shipment.courier.vehicle}</p>
-                    </div>
-                    <div className={styles.ratingRow}>
-                      <StarIcon color={DPMNcoloring.gold} />
-                      <span className={styles.ratingValue}>{shipment.courier.rating.toFixed(2)}</span>
-                      <span className={styles.ratingCount}>· {shipment.courier.deliveryCount} deliveries</span>
-                    </div>
-                  </div>
-                </div>
+                    {/* Outer pulse ring */}
+                    <circle
+                      cx={0}
+                      cy={0}
+                      r={pulseR}
+                      fill="none"
+                      stroke={tk.courierRing}
+                      strokeWidth="1.2"
+                      opacity={pulseOp}
+                    />
+                    {/* Inner ring */}
+                    <circle
+                      cx={0}
+                      cy={0}
+                      r={13}
+                      fill="none"
+                      stroke={tk.courierMarker}
+                      strokeWidth="1.2"
+                      opacity={0.3}
+                    />
+                    {/* Filled marker */}
+                    <circle
+                      cx={0}
+                      cy={0}
+                      r={9}
+                      fill={tk.courierMarker}
+                      filter="url(#glow)"
+                    />
+                    <circle
+                      cx={0}
+                      cy={0}
+                      r={3.5}
+                      fill={isDark ? "#0A0A0A" : "#FFFFFF"}
+                    />
+                    <text
+                      x={0}
+                      y={-19}
+                      textAnchor="middle"
+                      fill={tk.courierMarker}
+                      fontSize="10"
+                      fontFamily="'Inter',sans-serif"
+                      fontWeight="700"
+                    >
+                      Courier · current
+                    </text>
+                  </g>
+                </svg>
               </div>
 
-              {/* Delivery window card */}
-              <div className={`${styles.windowCard} ${styles.cardHover}`}>
-                <p className={styles.cardLabelWindow}>Delivery Window</p>
+              {/* ── Timeline ── */}
+              <div className={`${styles.timelineCard} ${styles.cardHover}`}>
+                {buildTimeline(shipment).map((step, i, arr) => (
+                  <TimelineRow
+                    key={i}
+                    step={step}
+                    isLast={i === arr.length - 1}
+                  />
+                ))}
+              </div>
 
-                {/* Days callout */}
-                {shipment.status === "delivered" ? (
-                  <div className={styles.deliveredBlock}>
-                    <p className={styles.deliveredLabel}>Delivered</p>
-                    <p className={styles.deliveredDate}>{formatDateTime(shipment.deliveredAt!)}</p>
-                  </div>
-                ) : (
-                  <div className={styles.daysAwayBlock}>
-                    <span className={styles.daysAwayNumber}>{daysAway(shipment.estimatedDeliveryAt)}</span>
-                    <div>
-                      <p className={styles.daysAwayLabel}>days away</p>
-                      <p className={styles.daysAwayDate}>{formatDayMonth(shipment.estimatedDeliveryAt)}</p>
+              {/* ── Bottom cards ── */}
+              <div className={styles.bottomGrid}>
+                {/* Courier card */}
+                <div className={`${styles.courierCard} ${styles.cardHover}`}>
+                  <p className={styles.cardLabel}>Courier</p>
+                  <div className={styles.courierRow}>
+                    <div className={styles.avatarRing}>
+                      <div className={styles.courierAvatar}>
+                        {shipment.courier.name.charAt(0)}
+                      </div>
                     </div>
-                  </div>
-                )}
-
-                {/* Time window: so this window is derived as ±2h around that real timestamp rather than a fixed clock range unrelated to the actual date. */}
-                <div className={styles.windowPill}>
-                  <ClockIcon color={tk.windowAccent} />
-                  <div>
-                    <p className={styles.windowPillTime}>{formatDeliveryWindow(shipment.estimatedDeliveryAt)}</p>
-                    <p className={styles.windowPillSub}>Estimated delivery window</p>
+                    <div>
+                      <p className={styles.courierName}>
+                        {shipment.courier.name}
+                      </p>
+                      <div className={styles.courierMetaRow}>
+                        <TruckMiniIcon color={tk.textMuted} />
+                        <p className={styles.courierVehicle}>
+                          {shipment.courier.vehicle}
+                        </p>
+                      </div>
+                      <div className={styles.ratingRow}>
+                        <StarIcon color={DPMNcoloring.gold} />
+                        <span className={styles.ratingValue}>
+                          {shipment.courier.rating.toFixed(2)}
+                        </span>
+                        <span className={styles.ratingCount}>
+                          · {shipment.courier.deliveryCount} deliveries
+                        </span>
+                      </div>
+                    </div>
                   </div>
                 </div>
 
-                {/* Address — no recipient-nickname field exists yet (that needs
+                {/* Delivery window card */}
+                <div className={`${styles.windowCard} ${styles.cardHover}`}>
+                  <p className={styles.cardLabelWindow}>Delivery Window</p>
+
+                  {/* Days callout */}
+                  {shipment.status === "delivered" ? (
+                    <div className={styles.deliveredBlock}>
+                      <p className={styles.deliveredLabel}>Delivered</p>
+                      <p className={styles.deliveredDate}>
+                        {formatDateTime(shipment.deliveredAt!)}
+                      </p>
+                    </div>
+                  ) : (
+                    <div className={styles.daysAwayBlock}>
+                      <span className={styles.daysAwayNumber}>
+                        {daysAway(shipment.estimatedDeliveryAt)}
+                      </span>
+                      <div>
+                        <p className={styles.daysAwayLabel}>days away</p>
+                        <p className={styles.daysAwayDate}>
+                          {formatDayMonth(shipment.estimatedDeliveryAt)}
+                        </p>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Time window: so this window is derived as ±2h around that real timestamp rather than a fixed clock range unrelated to the actual date. */}
+                  <div className={styles.windowPill}>
+                    <ClockIcon color={tk.windowAccent} />
+                    <div>
+                      <p className={styles.windowPillTime}>
+                        {formatDeliveryWindow(shipment.estimatedDeliveryAt)}
+                      </p>
+                      <p className={styles.windowPillSub}>
+                        Estimated delivery window
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Address — no recipient-nickname field exists yet (that needs
                 a User model, which doesn't exist in the backend yet; once it
                 does, shipment.userId is already in the API response to look
                 it up with). Just the real address for now. */}
-                <div className={styles.addressRow}>
-                  <LocationIcon color={tk.textMuted} />
-                  <div>
-                    <p className={styles.addressLine1}>{shipment.destinationAddress.line1}</p>
-                    <p className={styles.addressLine2}>
-                      {shipment.destinationAddress.city}, {shipment.destinationAddress.state}{" "}
-                      {shipment.destinationAddress.zip}
-                    </p>
+                  <div className={styles.addressRow}>
+                    <LocationIcon color={tk.textMuted} />
+                    <div>
+                      <p className={styles.addressLine1}>
+                        {shipment.destinationAddress.line1}
+                      </p>
+                      <p className={styles.addressLine2}>
+                        {shipment.destinationAddress.city},{" "}
+                        {shipment.destinationAddress.state}{" "}
+                        {shipment.destinationAddress.zip}
+                      </p>
+                    </div>
                   </div>
                 </div>
               </div>
-            </div>
-          </>
-        )}
-      </main>
+            </>
+          )}
+        </main>
+      </BackgroundStickers>
     </div>
   );
 }
@@ -457,7 +556,14 @@ function ImageWithFallback(props: ImgHTMLAttributes<HTMLImageElement>) {
       aria-label={alt}
     />
   ) : (
-    <img src={src} alt={alt} className={className} style={style} {...rest} onError={handleError} />
+    <img
+      src={src}
+      alt={alt}
+      className={className}
+      style={style}
+      {...rest}
+      onError={handleError}
+    />
   );
 }
 
@@ -521,7 +627,14 @@ function StopNode({
 
   return (
     <g>
-      <circle cx={x} cy={y} r={6} fill={tk.mapBg} stroke={tk.stopDot} strokeWidth="2" />
+      <circle
+        cx={x}
+        cy={y}
+        r={6}
+        fill={tk.mapBg}
+        stroke={tk.stopDot}
+        strokeWidth="2"
+      />
       <circle cx={x} cy={y} r={2.5} fill={tk.stopDot} />
       <text
         x={x}
@@ -538,12 +651,22 @@ function StopNode({
   );
 }
 
-function TimelineRow({ step, isLast }: { step: TimelineStep; isLast: boolean }) {
+function TimelineRow({
+  step,
+  isLast,
+}: {
+  step: TimelineStep;
+  isLast: boolean;
+}) {
   const isActive = step.status === "active";
   const isDone = step.status === "done";
   const isPending = step.status === "pending";
 
-  const rowClass = [styles.timelineRow, isLast && styles.timelineRowLast, isActive && styles.timelineRowActive]
+  const rowClass = [
+    styles.timelineRow,
+    isLast && styles.timelineRowLast,
+    isActive && styles.timelineRowActive,
+  ]
     .filter(Boolean)
     .join(" ");
 
@@ -565,7 +688,9 @@ function TimelineRow({ step, isLast }: { step: TimelineStep; isLast: boolean }) 
     .filter(Boolean)
     .join(" ");
 
-  const metaClass = [styles.stepMeta, isActive && styles.stepMetaActive].filter(Boolean).join(" ");
+  const metaClass = [styles.stepMeta, isActive && styles.stepMetaActive]
+    .filter(Boolean)
+    .join(" ");
 
   return (
     <div className={rowClass}>
@@ -591,7 +716,9 @@ function TimelineRow({ step, isLast }: { step: TimelineStep; isLast: boolean }) 
         <p className={metaClass}>{step.meta}</p>
       </div>
 
-      {isActive && <div className={`${styles.stepActiveDot} ${styles.blink}`} />}
+      {isActive && (
+        <div className={`${styles.stepActiveDot} ${styles.blink}`} />
+      )}
     </div>
   );
 }

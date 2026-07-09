@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { motion } from "framer-motion";
 import { DPMNcoloring } from "../lib/dpmncoloring";
 import styles from "./BackgroundStickers.module.css";
@@ -93,20 +94,27 @@ function StickerEl({ type, color, size }: { type: StickerType; color: string; si
   return <StarSvg color={color} size={size} />;
 }
 
-export function BackgroundStickers({ isDark }: { isDark: boolean }) {
+// Wraps its children in the positioning context the sticker layer needs
+// (position: relative + a full-viewport min-height), so any feature can drop
+// this in as the outermost element of a page without having to remember to
+// set that up itself.
+export function BackgroundStickers({ isDark, children }: { isDark: boolean; children: ReactNode }) {
   return (
-    <div className={`absolute inset-0 pointer-events-none overflow-hidden ${styles.stickersLayer}`}>
-      {STICKERS.map((s, i) => (
-        <motion.div
-          key={i}
-          className="absolute"
-          style={{ left: s.x, top: s.y, rotate: s.rotate, opacity: isDark ? 0.22 : 0.78 }}
-          animate={{ y: [0, -10, 0] }}
-          transition={{ duration: 3.2 + s.delay * 0.5, repeat: Infinity, ease: "easeInOut", delay: s.delay }}
-        >
-          <StickerEl type={s.type} color={s.color} size={s.size} />
-        </motion.div>
-      ))}
+    <div className={styles.stickersWrap}>
+      <div className={`absolute inset-0 pointer-events-none overflow-hidden ${styles.stickersLayer}`}>
+        {STICKERS.map((s, i) => (
+          <motion.div
+            key={i}
+            className="absolute"
+            style={{ left: s.x, top: s.y, rotate: s.rotate, opacity: isDark ? 0.22 : 0.78 }}
+            animate={{ y: [0, -10, 0] }}
+            transition={{ duration: 3.2 + s.delay * 0.5, repeat: Infinity, ease: "easeInOut", delay: s.delay }}
+          >
+            <StickerEl type={s.type} color={s.color} size={s.size} />
+          </motion.div>
+        ))}
+      </div>
+      {children}
     </div>
   );
 }
