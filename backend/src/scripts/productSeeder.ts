@@ -1,0 +1,63 @@
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import mongoose from 'mongoose';
+import { DATABASE_URL } from '../config';
+import { ProductModel } from '../models/productModel';
+
+type SeedProduct = {
+	name: string;
+	description: string;
+	price: number;
+	listingImageURL?: string;
+};
+
+function isSeedProduct(value: unknown): value is SeedProduct {
+	if (typeof value !== 'object' || value === null) {
+		return false;
+	}
+
+	const candidate = value as Record<string, unknown>;
+
+	return (
+		typeof candidate.name === 'string'
+		&& typeof candidate.description === 'string'
+		&& typeof candidate.price === 'number'
+		&& (candidate.listingImageURL === undefined || typeof candidate.listingImageURL === 'string')
+	);
+}
+
+async function loadSeedProducts(): Promise<SeedProduct[]> {
+	const seedFilePath = path.join(__dirname, 'products_seed.json');
+	const rawSeedFile = await fs.readFile(seedFilePath, 'utf8');
+	const parsedSeedFile: unknown = JSON.parse(rawSeedFile);
+
+	if (!Array.isArray(parsedSeedFile)) {
+		throw new Error('Seed file must contain an array of products.');
+	}
+
+	if (!parsedSeedFile.every(isSeedProduct)) {
+		throw new Error('Seed file contains an invalid product entry.');
+	}
+
+	return parsedSeedFile;
+}
+
+async function seedProducts(): Promise<void> {
+	await mongoose.connect(DATABASE_URL);
+
+	try {
+		const seedProducts = await loadSeedProducts();
+
+		await ProductModel.deleteMany({});
+		await ProductModel.insertMany(seedProducts);
+
+		console.log(`Seeded ${seedProducts.length} products.`);
+	} finally {
+		await mongoose.disconnect();
+	}
+}
+
+seedProducts().catch((error: unknown) => {
+	console.error('Failed to seed products:', error);
+	process.exit(1);
+});
