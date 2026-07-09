@@ -1,8 +1,28 @@
 import { useState } from "react";
+import { api } from "../api/axios";
+import { Link } from "react-router-dom";
 
 function Login() {
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
+
+    const handleLogin = async () => {
+        try {
+            const response = await api.post("/auth/login", {
+              email,
+              password,
+            });
+          
+            localStorage.setItem("user", JSON.stringify(response.data));
+            console.log("Saved user:", localStorage.getItem("user"));
+
+            console.log("Login successful!");
+            console.log(response.data);
+          } catch (error) {
+            console.error("Login failed.");
+            console.error(error);
+          }
+      };
     return (
       <div>
         <h1>DPMN</h1>
@@ -30,8 +50,14 @@ function Login() {
         <br />
         <br />
   
-        <button>Login</button>
+        <button type="button" onClick={handleLogin}>
+            Login
+        </button>
+        <p>
+            Don't have an account? <Link to="/register">Sign up</Link>
+        </p>
       </div>
+      
     );
   }
   
