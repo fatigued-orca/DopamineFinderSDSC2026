@@ -1,13 +1,23 @@
 import { useState } from "react";
 import { api } from "../api/axios";
 import { Link } from "react-router-dom";
+import "./Login.css";
 
 function Register() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [passwordError, setPasswordError] = useState("");
 
   const handleRegister = async () => {
+    if (password !== confirmPassword) {
+      setPasswordError("Passwords do not match.");
+      return;
+    }
+
+    setPasswordError("");
+
     try {
       const response = await api.post("/auth/register", {
         name,
@@ -24,45 +34,71 @@ function Register() {
   };
 
   return (
-    <div>
-      <h1>DPMN</h1>
-      <h1>Create Account</h1>
+    <main className="login-page">
+      <Link className="auth-brand" to="/" aria-label="DPMN home">
+        <span className="auth-logo">
+          <img src="/dpmn_logo.svg" alt="" />
+        </span>
+        <span>DPMN</span>
+      </Link>
 
-      <input
-        type="text"
-        placeholder="Full Name"
-        value={name}
-        onChange={(e) => setName(e.target.value)}
-      />
+      <section className="login-shell" aria-label="DPMN sign up">
+        <div className="login-stage">
+          <span className="decor decor-star">✦</span>
+          <span className="decor decor-bolt">ϟ</span>
+          <span className="decor decor-spark">✦</span>
 
-      <br />
-      <br />
+          <div className="login-card">
+            <div className="sparkle">✦</div>
 
-      <input
-        type="email"
-        placeholder="Email"
-        value={email}
-        onChange={(e) => setEmail(e.target.value)}
-      />
+            <h2>Create Account</h2>
+            <p className="subtitle">Sign up to get started</p>
 
-      <br />
-      <br />
+            <label>Full Name</label>
+            <input
+              type="text"
+              placeholder="Full Name"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+            />
 
-      <input
-        type="password"
-        placeholder="Password"
-        value={password}
-        onChange={(e) => setPassword(e.target.value)}
-      />
+            <label>Email</label>
+            <input
+              type="email"
+              placeholder="Email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+            />
 
-      <br />
-      <br />
+            <label>Password</label>
+            <input
+              type="password"
+              placeholder="Password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+            />
 
-      <button onClick={handleRegister}>Sign up</button>
-      <p>
-  Already have an account? <Link to="/">Login</Link>
-</p>
-    </div>
+            <label>Re-enter Password</label>
+            <input
+              type="password"
+              placeholder="Re-enter Password"
+              value={confirmPassword}
+              onChange={(e) => setConfirmPassword(e.target.value)}
+            />
+
+            {passwordError && <p className="form-error">{passwordError}</p>}
+
+            <button type="button" onClick={handleRegister}>
+              Sign up
+            </button>
+
+            <p className="signup-text">
+              Already have an account? <Link to="/">Login</Link>
+            </p>
+          </div>
+        </div>
+      </section>
+    </main>
   );
 }
 
