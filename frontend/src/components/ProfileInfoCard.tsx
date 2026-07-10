@@ -1,30 +1,76 @@
-type ProfileInfoCardProps = {
+type User = {
+  initials: string;
   username: string;
   email: string;
   memberSince: string;
 };
 
-export default function ProfileInfoCard({
-  username,
-  email,
-  memberSince,
-}: ProfileInfoCardProps) {
+type ProfileInfoCardProps = {
+  user: User;
+};
+
+export default function ProfileInfoCard({ user }: ProfileInfoCardProps) {
   return (
-    <article className="profile-info-card">
-      <p>
-        <span>user:</span>
-        <strong>{username}</strong>
-      </p>
+    <article className="profile-card info-card">
+      <div className="avatar-large">{user.initials}</div>
 
-      <p>
-        <span>email:</span>
-        <strong>{email}</strong>
-      </p>
+      <div className="info-list">
+        <div className="info-row">
+          <div className="info-icon blue">👤</div>
+          <div>
+            <p>username</p>
+            <strong>{user.username}</strong>
+          </div>
+        </div>
 
-      <p>
-        <span>member since:</span>
-        <strong>{memberSince}</strong>
-      </p>
+        <div className="info-row">
+          <div className="info-icon pink">✉</div>
+          <div>
+            <p>email</p>
+            <strong>{user.email}</strong>
+          </div>
+        </div>
+
+        <div className="info-row">
+          <div className="info-icon green">▣</div>
+          <div>
+            <p>member since</p>
+            <strong>{user.memberSince}</strong>
+          </div>
+        </div>
+      </div>
     </article>
   );
 }
+
+
+// type ProfileInfoCardProps = {
+//   username: string;
+//   email: string;
+//   memberSince: string;
+// };
+
+// export default function ProfileInfoCard({
+//   username,
+//   email,
+//   memberSince,
+// }: ProfileInfoCardProps) {
+//   return (
+//     <article className="profile-info-card">
+//       <p>
+//         <span>user:</span>
+//         <strong>{username}</strong>
+//       </p>
+
+//       <p>
+//         <span>email:</span>
+//         <strong>{email}</strong>
+//       </p>
+
+//       <p>
+//         <span>member since:</span>
+//         <strong>{memberSince}</strong>
+//       </p>
+//     </article>
+//   );
+// }

@@ -1,4 +1,37 @@
+* {
+  box-sizing: border-box;
+}
+
 body {
+  margin: 0;
+  font-family: Arial, Helvetica, sans-serif;
+  color: #111;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+/* Temporary compatibility rules for shared BackgroundStickers component.
+   Remove once the team standardizes Tailwind/Vite configuration. */
+.absolute {
+  position: absolute;
+}
+
+.inset-0 {
+  inset: 0;
+}
+
+.pointer-events-none {
+  pointer-events: none;
+}
+
+.overflow-hidden {
+  overflow: hidden;
+}
+
+/* body {
   margin: 0;
   font-family: Arial, Helvetica, sans-serif;
   background: #ffffff;
@@ -114,4 +147,4 @@ code {
   line-height: 135%;
   padding: 4px 8px;
   background: var(--code-bg);
-} */
+} */ 

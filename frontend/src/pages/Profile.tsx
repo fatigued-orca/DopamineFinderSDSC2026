@@ -1,4 +1,6 @@
-import Navbar from "../components/Navbar";
+import { Navbar } from "../components/Navbar";
+import { BackgroundStickers } from "../components/BackgroundStickers";
+import ProfileHeader from "../components/ProfileHeader";
 import ProfileInfoCard from "../components/ProfileInfoCard";
 import ProfileStatsCard from "../components/ProfileStatsCard";
 import PurchaseHistory, { type Purchase } from "../components/PurchaseHistory";
@@ -6,52 +8,68 @@ import "./Profile.css";
 
 export default function Profile() {
   const user = {
+    initials: "AS",
     username: "anewshoe",
-    email: "anewshoe@example.com",
-    memberSince: "July 14th, 2026",
+    email: "anewshoe@email.com",
+    memberSince: "Jul 14, 2020",
   };
 
-  const stats = {
-    totalSpent: 123456789.67,
-    mostExpensiveItemName: "Larp Item - 3 count, super super cool; bla bla bla description here bla bla...with a hyperlink attached",
+  const mostExpensiveItem = {
+    name: "Ceramic Vase — Nordic Edition",
+    price: 1000000.01,
   };
 
   const purchases: Purchase[] = [
-    { id: "1", productName: "chud item 1", status: "In Transit", price: 4.99 },
-    { id: "2", productName: "chud item 2 - a more detailed version", status: "Delivered", price: 99.99 },
-    { id: "3", productName: "chud item 3 - crazu chud version, very expensive", status: "LOST", price: 600.00 },
-    { id: "4", productName: "chud item 4 - idk, got tier", status: "Delivered", price: 123456789.67 },
+    {
+      id: "1",
+      name: "Ceramic Vase",
+      date: "Jul 3, 2026",
+      status: "In Transit",
+      price: 400.99,
+    },
+    {
+      id: "2",
+      name: "Cozy Throw Blanket",
+      date: "Jun 28, 2026",
+      status: "Delivered",
+      price: 0,
+    },
+    {
+      id: "3",
+      name: "Mini Mushroom Lamp",
+      date: "Jun 20, 2024",
+      status: "Delivered",
+      price: 4.99,
+    },
+    {
+      id: "4",
+      name: "Pastel Desk Organizer",
+      date: "Jun 12, 2024",
+      status: "Delivered",
+      price: 10.99,
+    },
   ];
 
   return (
-    <>
-      <Navbar />
+    <BackgroundStickers isDark={false}>
+      <div className="profile-shell">
+        <Navbar />
 
-      <main className="profile-page">
-        <section className="profile-heading-row">
-          <h1>Hi anewshoe!</h1>
-          <button className="settings-button">Settings</button>
-        </section>
+        <main className="profile-page">
+          <ProfileHeader />
 
-        <section className="welcome-message">
-          <p>Some random welcomingish comment to see all the user's stats.</p>
-        </section>
+          <section className="profile-top-grid">
+            <ProfileInfoCard user={user} />
 
-        <section className="profile-summary">
-          <ProfileInfoCard
-            username={user.username}
-            email={user.email}
-            memberSince={user.memberSince}
-          />
+            <ProfileStatsCard
+              totalSpent={mostExpensiveItem.price}
+              itemName={mostExpensiveItem.name}
+            />
+          </section>
 
-          <ProfileStatsCard
-            totalSpent={stats.totalSpent}
-            mostExpensiveItemName={stats.mostExpensiveItemName}
-          />
-        </section>
-
-        <PurchaseHistory purchases={purchases} />
-      </main>
-    </>
+          <PurchaseHistory purchases={purchases} />
+        </main>
+      </div>
+    </BackgroundStickers>
   );
 }
