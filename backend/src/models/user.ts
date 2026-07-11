@@ -3,6 +3,8 @@ import type { RegisterUserInput } from '../types/user';
 
 export interface User extends Omit<RegisterUserInput, 'password'> {
   passwordHash: string;
+  passwordResetTokenHash?: string;
+  passwordResetExpiresAt?: Date;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -22,6 +24,12 @@ const userSchema = new Schema<User>(
     passwordHash: {
       type: String,
       required: true,
+    },
+    passwordResetTokenHash: {
+      type: String,
+    },
+    passwordResetExpiresAt: {
+      type: Date,
     },
     name: {
       type: String,
