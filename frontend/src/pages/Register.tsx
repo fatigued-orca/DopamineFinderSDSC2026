@@ -1,6 +1,7 @@
 import { useState } from "react";
+import { isAxiosError } from "axios";
 import { api } from "../api/axios";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import "./Login.css";
 
 function Register() {
@@ -9,6 +10,8 @@ function Register() {
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [passwordError, setPasswordError] = useState("");
+  const [isRegistering, setIsRegistering] = useState(false);
+  const navigate = useNavigate();
 
   const handleRegister = async () => {
     if (password !== confirmPassword) {
@@ -17,6 +20,7 @@ function Register() {
     }
 
     setPasswordError("");
+    setIsRegistering(true);
 
     try {
       const response = await api.post("/auth/register", {
@@ -25,11 +29,22 @@ function Register() {
         password,
       });
 
+      localStorage.setItem("user", JSON.stringify(response.data));
       console.log("Register successful!");
       console.log(response.data);
+      navigate("/logged-in");
     } catch (error) {
       console.error("Register failed.");
       console.error(error);
+      if (isAxiosError(error) && !error.response) {
+        setPasswordError("could not connect to server");
+      } else if (isAxiosError(error) && error.response?.status === 409) {
+        setPasswordError("email is already registered");
+      } else {
+        setPasswordError("could not create account");
+      }
+    } finally {
+      setIsRegistering(false);
     }
   };
 
@@ -88,8 +103,8 @@ function Register() {
 
             {passwordError && <p className="form-error">{passwordError}</p>}
 
-            <button type="button" onClick={handleRegister}>
-              Sign up
+            <button type="button" onClick={handleRegister} disabled={isRegistering}>
+              {isRegistering ? "Creating account..." : "Sign up"}
             </button>
 
             <p className="signup-text">

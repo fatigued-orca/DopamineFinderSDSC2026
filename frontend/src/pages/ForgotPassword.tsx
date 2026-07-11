@@ -1,13 +1,34 @@
 import { useState } from "react";
+import { isAxiosError } from "axios";
+import { api } from "../api/axios";
 import { Link } from "react-router-dom";
 import "./Login.css";
 
 function ForgotPassword() {
   const [email, setEmail] = useState("");
   const [message, setMessage] = useState("");
+  const [error, setError] = useState("");
+  const [isSending, setIsSending] = useState(false);
 
-  const handleReset = () => {
-    setMessage("If this email exists, a reset link will be sent.");
+  const handleReset = async () => {
+    setMessage("");
+    setError("");
+    setIsSending(true);
+
+    try {
+      const response = await api.post("/auth/forgot-password", { email });
+      setMessage(response.data.message);
+    } catch (requestError) {
+      console.error("Password reset request failed.");
+      console.error(requestError);
+      if (isAxiosError(requestError) && !requestError.response) {
+        setError("could not connect to server");
+      } else {
+        setError("could not send reset email");
+      }
+    } finally {
+      setIsSending(false);
+    }
   };
 
   return (
@@ -42,9 +63,10 @@ function ForgotPassword() {
             />
 
             {message && <p className="form-note">{message}</p>}
+            {error && <p className="form-error">{error}</p>}
 
-            <button type="button" onClick={handleReset}>
-              Send reset link
+            <button type="button" onClick={handleReset} disabled={isSending}>
+              {isSending ? "Sending..." : "Send reset link"}
             </button>
 
             <p className="signup-text">

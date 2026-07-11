@@ -204,6 +204,11 @@
   background: #8df000;
 }
 
+.login-card button:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
 .login-card button:focus-visible {
   outline: 3px solid rgba(255, 47, 132, 0.35);
   outline-offset: 3px;
@@ -301,6 +306,95 @@
   transform: translateY(5px);
 }
 
+.google-chooser {
+  margin-top: 14px;
+  padding: 14px;
+  border: 2px solid #e5e5e5;
+  border-radius: 12px;
+  background: #ffffff;
+}
+
+.google-chooser-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+  color: #151515;
+}
+
+.login-card .google-chooser-header button {
+  width: 28px;
+  height: 28px;
+  margin: 0;
+  border-radius: 999px;
+  background: #f4f4f4;
+  color: #555555;
+  font-size: 18px;
+  line-height: 1;
+}
+
+.google-empty {
+  color: #828282;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.login-card .google-account {
+  width: 100%;
+  height: auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 8px 0 0;
+  padding: 10px;
+  border: 2px solid #eeeeee;
+  border-radius: 12px;
+  background: #ffffff;
+  text-align: left;
+}
+
+.login-card .google-account:hover {
+  background: #f8f8f8;
+}
+
+.google-account > span {
+  width: 34px;
+  height: 34px;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  background: #8a19ff;
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 900;
+}
+
+.google-account div {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.google-account strong,
+.google-account small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.google-account strong {
+  color: #151515;
+  font-size: 14px;
+}
+
+.google-account small {
+  color: #777777;
+  font-size: 13px;
+  font-weight: 700;
+}
+
 .signup-text {
   margin: 28px 0 0;
   text-align: center;
@@ -337,6 +431,12 @@
 .forgot-card {
   padding-top: 58px;
   padding-bottom: 46px;
+}
+
+.success-card {
+  padding-top: 70px;
+  padding-bottom: 70px;
+  text-align: center;
 }
 
 .sparkle,
