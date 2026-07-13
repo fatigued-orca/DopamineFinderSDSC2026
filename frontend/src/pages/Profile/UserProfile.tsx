@@ -1,10 +1,10 @@
 import { useEffect, useState } from "react";
-import { Navbar } from "../components/Shared/Navbar";
-import { BackgroundStickers } from "../components/Shared/BackgroundStickers";
-import ProfileHeader from "../components/Profile/ProfileHeader";
-import ProfileInfoCard from "../components/Profile/ProfileInfoCard";
-import ProfileStatsCard from "../components/Profile/ProfileStatsCard";
-import PurchaseHistory, { type Purchase } from "../components/Profile/PurchaseHistory";
+import { Navbar } from "../../components/Shared/Navbar";
+import { BackgroundStickers } from "../../components/Shared/BackgroundStickers";
+import ProfileHeader from "../../components/Profile/ProfileHeader";
+import ProfileInfoCard from "../../components/Profile/ProfileInfoCard";
+import ProfileStatsCard from "../../components/Profile/ProfileStatsCard";
+import PurchaseHistory, { type Purchase } from "../../components/Profile/PurchaseHistory";
 import "./Profile.css";
 
 type ProfileApiData = {

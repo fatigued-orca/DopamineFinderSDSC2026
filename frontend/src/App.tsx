@@ -1,7 +1,13 @@
-import Profile from "./pages/Profile";
+import { BrowserRouter, Route, Routes } from "react-router";
+import ProfilePage from "./pages/Profile/UserProfile";
 
-function App() {
-  return <Profile />;
+
+export default function App() {
+  return (
+    <BrowserRouter>
+      <Routes>
+        <Route path="/track/:shipmentId" element={<ProfilePage />} />
+      </Routes>
+    </BrowserRouter>
+  );
 }
-
-export default App;
