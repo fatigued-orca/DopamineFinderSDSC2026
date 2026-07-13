@@ -2,8 +2,6 @@ import type { NextFunction, Request, Response } from "express";
 import { Types } from "mongoose";
 import { HttpError } from "../utils/httpError";
 
-const URL_PATTERN = /^https?:\/\/.+/;
-
 function isNonEmptyString(value: unknown, maxLength: number): value is string {
   return typeof value === "string" && value.trim().length > 0 && value.trim().length <= maxLength;
 }
@@ -36,17 +34,6 @@ export function validateCreateShipmentsBody(request: Request, _response: Respons
   for (const item of items as Record<string, unknown>[]) {
     if (typeof item.productId !== "string" || !Types.ObjectId.isValid(item.productId)) {
       next(new HttpError(400, "Each item requires a valid productId."));
-      return;
-    }
-    if (!isNonEmptyString(item.name, 200)) {
-      next(new HttpError(400, "Each item requires a non-empty name."));
-      return;
-    }
-    if (
-      item.productImageURL !== undefined &&
-      (typeof item.productImageURL !== "string" || !URL_PATTERN.test(item.productImageURL))
-    ) {
-      next(new HttpError(400, "Each item's productImageURL must be a valid http(s) URL."));
       return;
     }
   }

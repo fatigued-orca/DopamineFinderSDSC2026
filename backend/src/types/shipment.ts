@@ -19,8 +19,6 @@ export interface Courier {
 
 export interface ShipmentItemInput {
   productId: string;
-  name: string;
-  productImageURL?: string;
 }
 
 export interface CreateShipmentsInput {

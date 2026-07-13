@@ -7,8 +7,6 @@ import type { Courier, RouteStop } from "../types/shipment";
 export interface Shipment {
   trackingNumber: string;
   productId: Types.ObjectId;
-  productName: string;
-  productImageURL?: string;
   // Snapshot of the shipping address resolved by the caller at
   // shipment-creation time, so a later address edit elsewhere doesn't
   // change an in-flight shipment's destination
@@ -50,8 +48,6 @@ const shipmentSchema = new Schema<Shipment>(
   {
     trackingNumber: { type: String, required: true, unique: true, trim: true },
     productId: { type: Schema.Types.ObjectId, required: true, ref: "Product" },
-    productName: { type: String, required: true, trim: true },
-    productImageURL: { type: String, trim: true, match: /^https?:\/\/.+/ },
     destinationAddress: { type: addressSchema, required: true },
     courier: { type: courierSchema, required: true },
     route: {

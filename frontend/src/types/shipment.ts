@@ -23,7 +23,9 @@ export interface ShipmentView {
   id: string;
   trackingNumber: string;
   productId: string;
-  productName: string;
+  // Resolved live from the real Product by the backend, not stored on the
+  // shipment — undefined if the referenced product no longer exists.
+  productName?: string;
   productImageURL?: string;
   destinationAddress: Address;
   courier: Courier;
@@ -39,8 +41,6 @@ export interface ShipmentView {
 
 export interface ShipmentItemInput {
   productId: string;
-  name: string;
-  productImageURL?: string;
 }
 
 export interface CreateShipmentsInput {

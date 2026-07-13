@@ -1,5 +1,6 @@
 import mongoose, { Types, type ClientSession } from "mongoose";
 import { ShipmentModel, type ShipmentDocument } from "../models/shipment";
+import { ProductModel, type ProductDocument } from "../models/productModel";
 import type { Address } from "../types/address";
 import type { CreateShipmentsInput, ShipmentItemInput } from "../types/shipment";
 import { computeShipmentProgress } from "../utils/shipmentStatus";
@@ -13,6 +14,13 @@ const MAX_TRANSIT_DAYS = 10;
 
 function randomBetween(min: number, max: number): number {
   return min + Math.random() * (max - min);
+}
+
+// Shipment only stores a productId reference — name/image are resolved from
+// the real Product here rather than snapshotted onto the shipment.
+async function fetchProductsById(productIds: Types.ObjectId[]): Promise<Map<string, ProductDocument>> {
+  const products = await ProductModel.find({ _id: { $in: productIds } }).exec();
+  return new Map(products.map((product) => [product.id, product]));
 }
 
 async function createShipmentForItem(
@@ -30,8 +38,6 @@ async function createShipmentForItem(
       {
         trackingNumber: generateTrackingNumber(),
         productId: new Types.ObjectId(item.productId),
-        productName: item.name.trim(),
-        productImageURL: item.productImageURL,
         destinationAddress,
         courier: pickCourier(),
         route: generateRoute(shippedAt, estimatedDeliveryAt),
@@ -52,6 +58,15 @@ async function createShipmentForItem(
 // the returned shipments' ids itself. `placedAt` is "now" — the moment this
 // is called is the moment tracking considers the package placed.
 export async function createShipmentsForOrder(input: CreateShipmentsInput) {
+  const productIds = input.items.map((item) => new Types.ObjectId(item.productId));
+  const products = await fetchProductsById(productIds);
+
+  for (const item of input.items) {
+    if (!products.has(item.productId)) {
+      throw new HttpError(400, `No product found for productId ${item.productId}.`);
+    }
+  }
+
   const placedAt = new Date();
 
   const session = await mongoose.startSession();
@@ -70,21 +85,21 @@ export async function createShipmentsForOrder(input: CreateShipmentsInput) {
       return created;
     });
 
-    return shipments.map((shipment) => toShipmentView(shipment, placedAt));
+    return shipments.map((shipment) => toShipmentView(shipment, products.get(shipment.productId.toString()), placedAt));
   } finally {
     await session.endSession();
   }
 }
 
-export function toShipmentView(shipment: ShipmentDocument, now: Date) {
+export function toShipmentView(shipment: ShipmentDocument, product: ProductDocument | undefined, now: Date) {
   const progress = computeShipmentProgress(shipment.route, now);
 
   return {
     id: shipment.id,
     trackingNumber: shipment.trackingNumber,
     productId: shipment.productId,
-    productName: shipment.productName,
-    productImageURL: shipment.productImageURL,
+    productName: product?.name,
+    productImageURL: product?.listingImageURL,
     // .id is Mongoose's built-in string virtual over the subdocument's _id
     // (available now that addressSchema no longer disables _id).
     destinationAddress: {
@@ -134,7 +149,9 @@ export async function getShipmentByTrackingNumber(trackingNumber: string) {
     // transition — hook the showcase-add here once that feature exists.
   }
 
-  return toShipmentView(shipment!, now);
+  const product = await ProductModel.findById(shipment!.productId).exec();
+
+  return toShipmentView(shipment!, product ?? undefined, now);
 }
 
 // The app has no screen that lists a filtered subset of shipments, this
@@ -143,6 +160,7 @@ export async function getShipmentByTrackingNumber(trackingNumber: string) {
 export async function listAllShipments() {
   const shipments = await ShipmentModel.find({}).sort({ createdAt: -1 }).exec();
   const now = new Date();
+  const products = await fetchProductsById(shipments.map((shipment) => shipment.productId));
 
-  return shipments.map((shipment) => toShipmentView(shipment, now));
+  return shipments.map((shipment) => toShipmentView(shipment, products.get(shipment.productId.toString()), now));
 }
