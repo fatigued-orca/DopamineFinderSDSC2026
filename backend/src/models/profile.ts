@@ -47,10 +47,6 @@ const profileSchema = new Schema<Profile>(
             lowercase: true,
             maxlength: 100
         },
-        // dateJoined: {
-        //     type: Date,
-        //     required: true
-        // }
     },
     {
         timestamps: true,

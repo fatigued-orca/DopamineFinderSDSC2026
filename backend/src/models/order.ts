@@ -75,11 +75,8 @@ const orderSchema = new Schema<Order>(
 			trim: true,
 			enum: [ //establishes set status values for now
                 'placed',
-                'processing', 
-                'shipped',
-                'out_for_delivery', 
-                'delivered', 
-                'cancelled',
+                'shipped', 
+                'delivered',
                 'lost'
             ],
 			default: 'placed',
@@ -89,11 +86,6 @@ const orderSchema = new Schema<Order>(
 			required: true,
 			min: 0,
 		},
-		// placedAt: {
-			// type: Date,
-			// required: true,
-			// default: Date.now,
-		// },
 	},
 	{
 		timestamps: true,

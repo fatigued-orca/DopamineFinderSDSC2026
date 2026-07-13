@@ -10,6 +10,6 @@ const profileRoutes = Router();
 
 profileRoutes.get('/:userId', getProfile);
 profileRoutes.put('/:userId', validateProfileBody, updateProfile);
-profileRoutes.get('/:userId/purchases', getPurchaseHistory);
+profileRoutes.get('/purchases/:userId', getPurchaseHistory);
 
 export { profileRoutes };
