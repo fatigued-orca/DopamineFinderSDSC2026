@@ -4,10 +4,10 @@ import ProfilePage from "./pages/Profile/UserProfile";
 
 export default function App() {
   return (
-    <BrowserRouter>
+    // <BrowserRouter>
       <Routes>
-        <Route path="/track/:shipmentId" element={<ProfilePage />} />
+        <Route path="/profile/:userId" element={<ProfilePage />} />
       </Routes>
-    </BrowserRouter>
+    // </BrowserRouter>
   );
 }

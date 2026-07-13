@@ -5,7 +5,7 @@ import ProfileHeader from "../../components/Profile/ProfileHeader";
 import ProfileInfoCard from "../../components/Profile/ProfileInfoCard";
 import ProfileStatsCard from "../../components/Profile/ProfileStatsCard";
 import PurchaseHistory, { type Purchase } from "../../components/Profile/PurchaseHistory";
-import "./Profile.css";
+import "./UserProfile.css";
 
 type ProfileApiData = {
   _id: string;
