@@ -21,8 +21,7 @@ export interface Courier {
 // on the backend). Dates arrive as ISO strings over JSON, not Date objects.
 export interface ShipmentView {
   id: string;
-  orderId: string;
-  userId: string;
+  trackingNumber: string;
   productId: string;
   productName: string;
   productImageURL?: string;
@@ -45,8 +44,6 @@ export interface ShipmentItemInput {
 }
 
 export interface CreateShipmentsInput {
-  orderId: string;
-  userId: string;
   shippingAddress: Address;
   items: ShipmentItemInput[];
 }

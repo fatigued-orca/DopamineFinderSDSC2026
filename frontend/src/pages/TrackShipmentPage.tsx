@@ -1,31 +1,14 @@
-import {
-  useState,
-  useEffect,
-  type CSSProperties,
-  type ImgHTMLAttributes,
-} from "react";
+import { useState, useEffect, type CSSProperties, type ImgHTMLAttributes } from "react";
 import { useParams } from "react-router";
 import { useShipment } from "../hooks/useShipment";
 import { catmullRomToBezierPath, scaleStop } from "../lib/routePath";
 import { buildTimeline, type TimelineStep } from "../lib/timeline";
-import {
-  daysAway,
-  formatDayMonth,
-  formatDateTime,
-  formatDeliveryWindow,
-} from "../lib/format";
+import { daysAway, formatDayMonth, formatDateTime, formatDeliveryWindow } from "../lib/format";
 import type { ShipmentStatus } from "../types/shipment";
 import styles from "./TrackShipmentPage.module.css";
 import { Navbar } from "../components/Navbar";
 import { BackgroundStickers } from "../components/BackgroundStickers";
-import {
-  BoxIcon,
-  ClockIcon,
-  LocationIcon,
-  TruckIcon,
-  TruckMiniIcon,
-  StarIcon,
-} from "../components/icons";
+import { BoxIcon, ClockIcon, LocationIcon, TruckIcon, TruckMiniIcon, StarIcon } from "../components/icons";
 import { DPMNcoloring } from "../lib/dpmncoloring";
 
 // ── Theme tokens ──────────────────────────────────────────────────────────────
@@ -192,8 +175,8 @@ const STATUS_LABELS: Record<ShipmentStatus, string> = {
 
 // ── TrackShipmentPage ────────────────────────────────────────────────────────
 export function TrackShipmentPage() {
-  const { shipmentId } = useParams<{ shipmentId: string }>();
-  const { shipment, isLoading, error } = useShipment(shipmentId);
+  const { trackingNumber } = useParams<{ trackingNumber: string }>();
+  const { shipment, isLoading, error } = useShipment(trackingNumber);
 
   const [isDark, setIsDark] = useState(false);
   const [pulse, setPulse] = useState(0);
@@ -214,13 +197,9 @@ export function TrackShipmentPage() {
   // 0-1; scaleStop maps them into this map's pixel viewBox, and
   // catmullRomToBezierPath draws a smooth line through however many stops
   // this particular shipment has (2-6 stops, not a fixed number).
-  const routePoints = shipment
-    ? shipment.route.map((stop) => scaleStop(stop, VBW, VBH))
-    : [];
+  const routePoints = shipment ? shipment.route.map((stop) => scaleStop(stop, VBW, VBH)) : [];
   const routeD = catmullRomToBezierPath(routePoints);
-  const courierPos = shipment
-    ? scaleStop(shipment.courierPosition, VBW, VBH)
-    : { x: 0, y: 0 };
+  const courierPos = shipment ? scaleStop(shipment.courierPosition, VBW, VBH) : { x: 0, y: 0 };
 
   return (
     <div className={styles.page} style={themeVars(tk)}>
@@ -230,9 +209,7 @@ export function TrackShipmentPage() {
         {/* ── PAGE CONTENT ── */}
         <main className={styles.main}>
           {isLoading && <CenteredMessage text="Loading shipment…" />}
-          {!isLoading && (error || !shipment) && (
-            <CenteredMessage text={error ?? "Shipment not found."} />
-          )}
+          {!isLoading && (error || !shipment) && <CenteredMessage text={error ?? "Shipment not found."} />}
           {!isLoading && shipment && (
             <>
               {/* ── Header ── */}
@@ -256,13 +233,9 @@ export function TrackShipmentPage() {
 
                     {/* Title + meta */}
                     <div className={styles.titleMeta}>
-                      <p className={styles.orderNumber}>Order #{shipment.id}</p>
-                      <p className={styles.productName}>
-                        {shipment.productName}
-                      </p>
-                      <p className={styles.placedDate}>
-                        Placed {formatDayMonth(shipment.placedAt)}
-                      </p>
+                      <p className={styles.orderNumber}>Order #{shipment.trackingNumber}</p>
+                      <p className={styles.productName}>{shipment.productName}</p>
+                      <p className={styles.placedDate}>Placed {formatDayMonth(shipment.placedAt)}</p>
                     </div>
                   </div>
 
@@ -270,9 +243,7 @@ export function TrackShipmentPage() {
                   <div className={styles.hdrArrival}>
                     <p className={styles.arrivingLabel}>Arriving</p>
                     <p className={styles.arriveTime}>
-                      {formatDayMonth(
-                        shipment.deliveredAt ?? shipment.estimatedDeliveryAt,
-                      )}
+                      {formatDayMonth(shipment.deliveredAt ?? shipment.estimatedDeliveryAt)}
                     </p>
                     <StatusBadge label={STATUS_LABELS[shipment.status]} />
                   </div>
@@ -288,19 +259,8 @@ export function TrackShipmentPage() {
                   style={{ display: "block" }}
                 >
                   <defs>
-                    <linearGradient
-                      id="routeGrad"
-                      x1="0%"
-                      y1="0%"
-                      x2="100%"
-                      y2="0%"
-                    >
-                      <stop
-                        offset="50%"
-                        stopColor={
-                          isDark ? DPMNcoloring.lime : DPMNcoloring.pink
-                        }
-                      />
+                    <linearGradient id="routeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                      <stop offset="50%" stopColor={isDark ? DPMNcoloring.lime : DPMNcoloring.pink} />
                       <stop offset="100%" stopColor={DPMNcoloring.orange} />
                     </linearGradient>
                     <filter id="glow">
@@ -313,14 +273,7 @@ export function TrackShipmentPage() {
                   </defs>
 
                   {/* Map bg */}
-                  <rect
-                    x="10"
-                    y="8"
-                    width={VBW - 20}
-                    height={VBH - 16}
-                    rx="10"
-                    fill={tk.mapBg}
-                  />
+                  <rect x="10" y="8" width={VBW - 20} height={VBH - 16} rx="10" fill={tk.mapBg} />
 
                   {/* Route glow layer */}
                   <path
@@ -350,13 +303,7 @@ export function TrackShipmentPage() {
                       label={stop.label}
                       labelPos={i % 2 === 0 ? "below" : "above"}
                       tk={tk}
-                      icon={
-                        stop.key === "warehouse"
-                          ? "warehouse"
-                          : stop.key === "your_door"
-                            ? "house"
-                            : undefined
-                      }
+                      icon={stop.key === "warehouse" ? "warehouse" : stop.key === "your_door" ? "house" : undefined}
                     />
                   ))}
 
@@ -390,19 +337,8 @@ export function TrackShipmentPage() {
                       opacity={0.3}
                     />
                     {/* Filled marker */}
-                    <circle
-                      cx={0}
-                      cy={0}
-                      r={9}
-                      fill={tk.courierMarker}
-                      filter="url(#glow)"
-                    />
-                    <circle
-                      cx={0}
-                      cy={0}
-                      r={3.5}
-                      fill={isDark ? "#0A0A0A" : "#FFFFFF"}
-                    />
+                    <circle cx={0} cy={0} r={9} fill={tk.courierMarker} filter="url(#glow)" />
+                    <circle cx={0} cy={0} r={3.5} fill={isDark ? "#0A0A0A" : "#FFFFFF"} />
                     <text
                       x={0}
                       y={-19}
@@ -421,11 +357,7 @@ export function TrackShipmentPage() {
               {/* ── Timeline ── */}
               <div className={`${styles.timelineCard} ${styles.cardHover}`}>
                 {buildTimeline(shipment).map((step, i, arr) => (
-                  <TimelineRow
-                    key={i}
-                    step={step}
-                    isLast={i === arr.length - 1}
-                  />
+                  <TimelineRow key={i} step={step} isLast={i === arr.length - 1} />
                 ))}
               </div>
 
@@ -436,28 +368,18 @@ export function TrackShipmentPage() {
                   <p className={styles.cardLabel}>Courier</p>
                   <div className={styles.courierRow}>
                     <div className={styles.avatarRing}>
-                      <div className={styles.courierAvatar}>
-                        {shipment.courier.name.charAt(0)}
-                      </div>
+                      <div className={styles.courierAvatar}>{shipment.courier.name.charAt(0)}</div>
                     </div>
                     <div>
-                      <p className={styles.courierName}>
-                        {shipment.courier.name}
-                      </p>
+                      <p className={styles.courierName}>{shipment.courier.name}</p>
                       <div className={styles.courierMetaRow}>
                         <TruckMiniIcon color={tk.textMuted} />
-                        <p className={styles.courierVehicle}>
-                          {shipment.courier.vehicle}
-                        </p>
+                        <p className={styles.courierVehicle}>{shipment.courier.vehicle}</p>
                       </div>
                       <div className={styles.ratingRow}>
                         <StarIcon color={DPMNcoloring.gold} />
-                        <span className={styles.ratingValue}>
-                          {shipment.courier.rating.toFixed(2)}
-                        </span>
-                        <span className={styles.ratingCount}>
-                          · {shipment.courier.deliveryCount} deliveries
-                        </span>
+                        <span className={styles.ratingValue}>{shipment.courier.rating.toFixed(2)}</span>
+                        <span className={styles.ratingCount}>· {shipment.courier.deliveryCount} deliveries</span>
                       </div>
                     </div>
                   </div>
@@ -471,20 +393,14 @@ export function TrackShipmentPage() {
                   {shipment.status === "delivered" ? (
                     <div className={styles.deliveredBlock}>
                       <p className={styles.deliveredLabel}>Delivered</p>
-                      <p className={styles.deliveredDate}>
-                        {formatDateTime(shipment.deliveredAt!)}
-                      </p>
+                      <p className={styles.deliveredDate}>{formatDateTime(shipment.deliveredAt!)}</p>
                     </div>
                   ) : (
                     <div className={styles.daysAwayBlock}>
-                      <span className={styles.daysAwayNumber}>
-                        {daysAway(shipment.estimatedDeliveryAt)}
-                      </span>
+                      <span className={styles.daysAwayNumber}>{daysAway(shipment.estimatedDeliveryAt)}</span>
                       <div>
                         <p className={styles.daysAwayLabel}>days away</p>
-                        <p className={styles.daysAwayDate}>
-                          {formatDayMonth(shipment.estimatedDeliveryAt)}
-                        </p>
+                        <p className={styles.daysAwayDate}>{formatDayMonth(shipment.estimatedDeliveryAt)}</p>
                       </div>
                     </div>
                   )}
@@ -493,12 +409,8 @@ export function TrackShipmentPage() {
                   <div className={styles.windowPill}>
                     <ClockIcon color={tk.windowAccent} />
                     <div>
-                      <p className={styles.windowPillTime}>
-                        {formatDeliveryWindow(shipment.estimatedDeliveryAt)}
-                      </p>
-                      <p className={styles.windowPillSub}>
-                        Estimated delivery window
-                      </p>
+                      <p className={styles.windowPillTime}>{formatDeliveryWindow(shipment.estimatedDeliveryAt)}</p>
+                      <p className={styles.windowPillSub}>Estimated delivery window</p>
                     </div>
                   </div>
 
@@ -509,12 +421,9 @@ export function TrackShipmentPage() {
                   <div className={styles.addressRow}>
                     <LocationIcon color={tk.textMuted} />
                     <div>
-                      <p className={styles.addressLine1}>
-                        {shipment.destinationAddress.line1}
-                      </p>
+                      <p className={styles.addressLine1}>{shipment.destinationAddress.line1}</p>
                       <p className={styles.addressLine2}>
-                        {shipment.destinationAddress.city},{" "}
-                        {shipment.destinationAddress.state}{" "}
+                        {shipment.destinationAddress.city}, {shipment.destinationAddress.state}{" "}
                         {shipment.destinationAddress.zip}
                       </p>
                     </div>
@@ -556,14 +465,7 @@ function ImageWithFallback(props: ImgHTMLAttributes<HTMLImageElement>) {
       aria-label={alt}
     />
   ) : (
-    <img
-      src={src}
-      alt={alt}
-      className={className}
-      style={style}
-      {...rest}
-      onError={handleError}
-    />
+    <img src={src} alt={alt} className={className} style={style} {...rest} onError={handleError} />
   );
 }
 
@@ -627,14 +529,7 @@ function StopNode({
 
   return (
     <g>
-      <circle
-        cx={x}
-        cy={y}
-        r={6}
-        fill={tk.mapBg}
-        stroke={tk.stopDot}
-        strokeWidth="2"
-      />
+      <circle cx={x} cy={y} r={6} fill={tk.mapBg} stroke={tk.stopDot} strokeWidth="2" />
       <circle cx={x} cy={y} r={2.5} fill={tk.stopDot} />
       <text
         x={x}
@@ -651,22 +546,12 @@ function StopNode({
   );
 }
 
-function TimelineRow({
-  step,
-  isLast,
-}: {
-  step: TimelineStep;
-  isLast: boolean;
-}) {
+function TimelineRow({ step, isLast }: { step: TimelineStep; isLast: boolean }) {
   const isActive = step.status === "active";
   const isDone = step.status === "done";
   const isPending = step.status === "pending";
 
-  const rowClass = [
-    styles.timelineRow,
-    isLast && styles.timelineRowLast,
-    isActive && styles.timelineRowActive,
-  ]
+  const rowClass = [styles.timelineRow, isLast && styles.timelineRowLast, isActive && styles.timelineRowActive]
     .filter(Boolean)
     .join(" ");
 
@@ -688,9 +573,7 @@ function TimelineRow({
     .filter(Boolean)
     .join(" ");
 
-  const metaClass = [styles.stepMeta, isActive && styles.stepMetaActive]
-    .filter(Boolean)
-    .join(" ");
+  const metaClass = [styles.stepMeta, isActive && styles.stepMetaActive].filter(Boolean).join(" ");
 
   return (
     <div className={rowClass}>
@@ -716,9 +599,7 @@ function TimelineRow({
         <p className={metaClass}>{step.meta}</p>
       </div>
 
-      {isActive && (
-        <div className={`${styles.stepActiveDot} ${styles.blink}`} />
-      )}
+      {isActive && <div className={`${styles.stepActiveDot} ${styles.blink}`} />}
     </div>
   );
 }

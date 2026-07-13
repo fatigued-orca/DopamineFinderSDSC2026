@@ -9,17 +9,7 @@ function isNonEmptyString(value: unknown, maxLength: number): value is string {
 }
 
 export function validateCreateShipmentsBody(request: Request, _response: Response, next: NextFunction): void {
-  const { orderId, userId, shippingAddress, items } = request.body as Record<string, unknown>;
-
-  if (typeof orderId !== "string" || !Types.ObjectId.isValid(orderId)) {
-    next(new HttpError(400, "orderId is required and must be a valid id."));
-    return;
-  }
-
-  if (typeof userId !== "string" || !Types.ObjectId.isValid(userId)) {
-    next(new HttpError(400, "userId is required and must be a valid id."));
-    return;
-  }
+  const { shippingAddress, items } = request.body as Record<string, unknown>;
 
   if (typeof shippingAddress !== "object" || shippingAddress === null) {
     next(new HttpError(400, "shippingAddress is required."));

@@ -3,7 +3,7 @@ import { ShipmentModel, type ShipmentDocument } from "../models/shipment";
 import type { Address } from "../types/address";
 import type { CreateShipmentsInput, ShipmentItemInput } from "../types/shipment";
 import { computeShipmentProgress } from "../utils/shipmentStatus";
-import { generateRoute, pickCourier } from "../utils/routeGenerator";
+import { generateRoute, generateTrackingNumber, pickCourier } from "../utils/routeGenerator";
 import { HttpError } from "../utils/httpError";
 
 const MIN_SHIP_DELAY_MS = 1000 * 60 * 60 * 2; // 2 hours after checkout
@@ -16,8 +16,6 @@ function randomBetween(min: number, max: number): number {
 }
 
 async function createShipmentForItem(
-  orderId: Types.ObjectId,
-  userId: Types.ObjectId,
   destinationAddress: Address,
   item: ShipmentItemInput,
   placedAt: Date,
@@ -30,8 +28,7 @@ async function createShipmentForItem(
   const [shipment] = await ShipmentModel.create(
     [
       {
-        orderId,
-        userId,
+        trackingNumber: generateTrackingNumber(),
         productId: new Types.ObjectId(item.productId),
         productName: item.name.trim(),
         productImageURL: item.productImageURL,
@@ -51,19 +48,10 @@ async function createShipmentForItem(
 }
 
 // Called by whoever finalizes a purchase (checkout, once it exists) right
-// after they create their own Order record. `placedAt` is "now" — the moment
-// this is called is the moment tracking considers the package placed.
+// after they create their own Order record — that Order is expected to hold
+// the returned shipments' ids itself. `placedAt` is "now" — the moment this
+// is called is the moment tracking considers the package placed.
 export async function createShipmentsForOrder(input: CreateShipmentsInput) {
-  if (!Types.ObjectId.isValid(input.orderId)) {
-    throw new HttpError(400, "Invalid order id.");
-  }
-
-  if (!Types.ObjectId.isValid(input.userId)) {
-    throw new HttpError(400, "Invalid user id.");
-  }
-
-  const orderId = new Types.ObjectId(input.orderId);
-  const userId = new Types.ObjectId(input.userId);
   const placedAt = new Date();
 
   const session = await mongoose.startSession();
@@ -76,7 +64,7 @@ export async function createShipmentsForOrder(input: CreateShipmentsInput) {
       // one in-flight operation at a time, so running these creates
       // concurrently on it is undefined behavior per the MongoDB driver.
       for (const item of input.items) {
-        created.push(await createShipmentForItem(orderId, userId, input.shippingAddress, item, placedAt, txnSession));
+        created.push(await createShipmentForItem(input.shippingAddress, item, placedAt, txnSession));
       }
 
       return created;
@@ -93,12 +81,19 @@ export function toShipmentView(shipment: ShipmentDocument, now: Date) {
 
   return {
     id: shipment.id,
-    orderId: shipment.orderId,
-    userId: shipment.userId,
+    trackingNumber: shipment.trackingNumber,
     productId: shipment.productId,
     productName: shipment.productName,
     productImageURL: shipment.productImageURL,
-    destinationAddress: shipment.destinationAddress,
+    // .id is Mongoose's built-in string virtual over the subdocument's _id
+    // (available now that addressSchema no longer disables _id).
+    destinationAddress: {
+      id: shipment.destinationAddress.id,
+      line1: shipment.destinationAddress.line1,
+      city: shipment.destinationAddress.city,
+      state: shipment.destinationAddress.state,
+      zip: shipment.destinationAddress.zip,
+    },
     courier: shipment.courier,
     route: shipment.route,
     placedAt: shipment.placedAt,
@@ -111,12 +106,14 @@ export function toShipmentView(shipment: ShipmentDocument, now: Date) {
   };
 }
 
-export async function getShipmentById(shipmentId: string) {
-  if (!Types.ObjectId.isValid(shipmentId)) {
-    throw new HttpError(400, "Invalid shipment id.");
+const TRACKING_NUMBER_PATTERN = /^DPMN-[A-Z0-9]{10}$/i;
+
+export async function getShipmentByTrackingNumber(trackingNumber: string) {
+  if (!TRACKING_NUMBER_PATTERN.test(trackingNumber)) {
+    throw new HttpError(400, "Invalid tracking number.");
   }
 
-  let shipment = await ShipmentModel.findById(shipmentId).exec();
+  let shipment = await ShipmentModel.findOne({ trackingNumber }).exec();
 
   if (!shipment) {
     throw new HttpError(404, "Shipment not found.");
@@ -132,7 +129,7 @@ export async function getShipmentById(shipmentId: string) {
       { new: true },
     ).exec();
 
-    shipment = updated ?? (await ShipmentModel.findById(shipmentId).exec());
+    shipment = updated ?? (await ShipmentModel.findOne({ trackingNumber }).exec());
     // TODO(museum-showcase): this is the one-time "just became delivered"
     // transition — hook the showcase-add here once that feature exists.
   }
@@ -140,31 +137,9 @@ export async function getShipmentById(shipmentId: string) {
   return toShipmentView(shipment!, now);
 }
 
-export async function listShipmentsForOrder(orderId: string) {
-  if (!Types.ObjectId.isValid(orderId)) {
-    throw new HttpError(400, "Invalid order id.");
-  }
-
-  const shipments = await ShipmentModel.find({ orderId }).exec();
-  const now = new Date();
-
-  return shipments.map((shipment) => toShipmentView(shipment, now));
-}
-
-export async function listShipmentsForUser(userId: string) {
-  if (!Types.ObjectId.isValid(userId)) {
-    throw new HttpError(400, "Invalid user id.");
-  }
-
-  const shipments = await ShipmentModel.find({ userId }).sort({ createdAt: -1 }).exec();
-  const now = new Date();
-
-  return shipments.map((shipment) => toShipmentView(shipment, now));
-}
-
-// Unfiltered — the app has no screen that lists every shipment across every
-// user, this exists purely so development can browse/spot-check seeded data
-// without knowing an orderId/userId/shipmentId up front.
+// The app has no screen that lists a filtered subset of shipments, this
+// exists purely so development can browse/spot-check seeded data without
+// knowing a tracking number up front.
 export async function listAllShipments() {
   const shipments = await ShipmentModel.find({}).sort({ createdAt: -1 }).exec();
   const now = new Date();

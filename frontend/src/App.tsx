@@ -5,7 +5,7 @@ export default function App() {
   return (
     <BrowserRouter>
       <Routes>
-        <Route path="/track/:shipmentId" element={<TrackShipmentPage />} />
+        <Route path="/track/:trackingNumber" element={<TrackShipmentPage />} />
       </Routes>
     </BrowserRouter>
   );

@@ -24,8 +24,6 @@ export interface ShipmentItemInput {
 }
 
 export interface CreateShipmentsInput {
-  orderId: string;
-  userId: string;
   shippingAddress: Address;
   items: ShipmentItemInput[];
 }
