@@ -1,54 +1,174 @@
-import { Navbar } from "../components/Navbar";
-import { BackgroundStickers } from "../components/BackgroundStickers";
-import ProfileHeader from "../components/ProfileHeader";
-import ProfileInfoCard from "../components/ProfileInfoCard";
-import ProfileStatsCard from "../components/ProfileStatsCard";
-import PurchaseHistory, { type Purchase } from "../components/PurchaseHistory";
+import { useEffect, useState } from "react";
+import { Navbar } from "../components/Shared/Navbar";
+import { BackgroundStickers } from "../components/Shared/BackgroundStickers";
+import ProfileHeader from "../components/Profile/ProfileHeader";
+import ProfileInfoCard from "../components/Profile/ProfileInfoCard";
+import ProfileStatsCard from "../components/Profile/ProfileStatsCard";
+import PurchaseHistory, { type Purchase } from "../components/Profile/PurchaseHistory";
 import "./Profile.css";
 
+type ProfileApiData = {
+  _id: string;
+  userId: string;
+  firstName: string;
+  lastName: string;
+  username: string;
+  email: string;
+  createdAt: string;
+  updatedAt: string;
+};
+
+type MostExpensiveItem = {
+  productId: string;
+  productName: string;
+  productImageURL?: string;
+  priceAtPurchase: number;
+  quantity: number;
+};
+
+type StatsApiData = {
+  totalSpent: number;
+  mostExpensiveItem: MostExpensiveItem | null;
+};
+
+type PurchaseApiData = {
+  orderId: string;
+  productId: string;
+  productName: string;
+  productImageURL?: string;
+  priceAtPurchase: number;
+  quantity: number;
+  status: string;
+  purchasedAt: string;
+};
+
+const API_BASE_URL = "http://localhost:4000/api/profile";
+const TEST_USER_ID = "507f1f77bcf86cd799439011";
+
+function getCurrentUserId(): string {
+  // TODO: Replace with user ID from login/signup feature.
+  return TEST_USER_ID;
+}
+
+const userId = getCurrentUserId();
+
 export default function Profile() {
+  const [profile, setProfile] = useState<ProfileApiData | null>(null);
+  const [stats, setStats] = useState<StatsApiData | null>(null);
+  const [purchases, setPurchases] = useState<Purchase[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    async function fetchProfileData() {
+      try {
+        setIsLoading(true);
+        setError(null);
+
+        const response = await fetch(`${API_BASE_URL}/${userId}`);
+
+        const result = await response.json();
+
+        if (!response.ok) {
+          throw new Error(result?.message ?? "Failed to load profile information.");
+        }
+
+        const profileResult = result as {
+          profile: ProfileApiData;
+          stats: StatsApiData;
+          purchaseHistory: PurchaseApiData[];
+        };
+
+        setProfile(profileResult.profile);
+        setStats(profileResult.stats);
+
+        const formattedPurchases: Purchase[] =
+          profileResult.purchaseHistory
+            .slice(0, 4)
+            .map((purchase) => ({
+              id: `${purchase.orderId}-${purchase.productId}`,
+              name: purchase.productName,
+              date: new Date(
+                purchase.purchasedAt,
+              ).toLocaleDateString("en-US", {
+                month: "short",
+                day: "numeric",
+                year: "numeric",
+              }),
+              status: formatPurchaseStatus(purchase.status),
+              price:
+                purchase.priceAtPurchase * purchase.quantity,
+            }));
+
+        setPurchases(formattedPurchases);
+      } catch (error: unknown) {
+        console.error("Profile fetch failed:", error);
+
+        setError(
+          error instanceof Error
+            ? error.message
+            : "An unexpected error occurred.",
+        );
+      } finally {
+        setIsLoading(false);
+      }
+    }
+
+    void fetchProfileData();
+  }, []);
+
+  //Temp loading page 
+  if (isLoading) {
+    return (
+      <BackgroundStickers isDark={false}>
+        <div className="profile-shell">
+          <Navbar />
+          <main className="profile-page">
+            <p>Loading profile...</p>
+          </main>
+        </div>
+      </BackgroundStickers>
+    );
+  }
+
+  //errors
+  if (error) {
+    return (
+      <BackgroundStickers isDark={false}>
+        <div className="profile-shell">
+          <Navbar />
+          <main className="profile-page">
+            <p>{error}</p>
+          </main>
+        </div>
+      </BackgroundStickers>
+    );
+  }
+
+  if (!profile || !stats) {
+    return (
+      <BackgroundStickers isDark={false}>
+        <div className="profile-shell">
+          <Navbar />
+          <main className="profile-page">
+            <p>Profile data is unavailable.</p>
+          </main>
+        </div>
+      </BackgroundStickers>
+    );
+  }
+
   const user = {
-    initials: "AS",
-    username: "anewshoe",
-    email: "anewshoe@email.com",
-    memberSince: "Jul 14, 2020",
+    initials: `${profile.firstName.charAt(0)}${profile.lastName.charAt(0)}`.toUpperCase(),
+    username: profile.username,
+    email: profile.email,
+    memberSince: new Date(profile.createdAt).toLocaleDateString("en-US", {
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+    }),
   };
 
-  const mostExpensiveItem = {
-    name: "Ceramic Vase — Nordic Edition",
-    price: 1000000.01,
-  };
-
-  const purchases: Purchase[] = [
-    {
-      id: "1",
-      name: "Ceramic Vase",
-      date: "Jul 3, 2026",
-      status: "In Transit",
-      price: 400.99,
-    },
-    {
-      id: "2",
-      name: "Cozy Throw Blanket",
-      date: "Jun 28, 2026",
-      status: "Delivered",
-      price: 0,
-    },
-    {
-      id: "3",
-      name: "Mini Mushroom Lamp",
-      date: "Jun 20, 2024",
-      status: "Delivered",
-      price: 4.99,
-    },
-    {
-      id: "4",
-      name: "Pastel Desk Organizer",
-      date: "Jun 12, 2024",
-      status: "Delivered",
-      price: 10.99,
-    },
-  ];
 
   return (
     <BackgroundStickers isDark={false}>
@@ -62,8 +182,8 @@ export default function Profile() {
             <ProfileInfoCard user={user} />
 
             <ProfileStatsCard
-              totalSpent={mostExpensiveItem.price}
-              itemName={mostExpensiveItem.name}
+              totalSpent={stats.totalSpent}
+              itemName={stats.mostExpensiveItem?.productName ?? "No purchases yet"}
             />
           </section>
 
@@ -72,4 +192,23 @@ export default function Profile() {
       </div>
     </BackgroundStickers>
   );
+}
+
+function formatPurchaseStatus(status: string): Purchase["status"]{
+  switch (status.trim().toLowerCase()) {
+    case "placed":
+      return "Placed";
+
+    case "shipped":
+      return "Shipped";
+
+    case "delivered":
+      return "Delivered";
+
+    case "lost":
+      return "Lost";
+
+    default: return "Unknown..."
+
+  }
 }

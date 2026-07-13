@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { motion } from "framer-motion";
-import { DPMNcoloring } from "../lib/dpmncoloring";
+import { DPMNcoloring } from "../../lib/dpmncoloring";
 import styles from "./BackgroundStickers.module.css";
 
 // ─── Sticker SVG shapes ───────────────────────────────────────────────────────

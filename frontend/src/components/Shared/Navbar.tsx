@@ -1,7 +1,7 @@
 import { useState, type KeyboardEvent } from "react";
 import styles from "./Navbar.module.css";
 import { CartIcon, CloseIcon, HomeIcon, MenuIcon, UsersIcon } from "./icons";
-import dpmnLogo from "../assets/dpmn_logo.svg";
+import dpmnLogo from "../../assets/dpmn_logo.svg";
 
 const NAV_ITEMS = ["Home", "Cart", "Profile"] as const;
 export type NavItemLabel = (typeof NAV_ITEMS)[number];

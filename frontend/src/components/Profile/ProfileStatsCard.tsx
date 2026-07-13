@@ -3,10 +3,7 @@ type ProfileStatsCardProps = {
   itemName: string;
 };
 
-export default function ProfileStatsCard({
-  totalSpent,
-  itemName,
-}: ProfileStatsCardProps) {
+export default function ProfileStatsCard({totalSpent,itemName,}:  ProfileStatsCardProps) {
   return (
     <article className="profile-card stats-card">
       <div className="total-spent">

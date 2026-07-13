@@ -2,7 +2,7 @@ export type Purchase = {
   id: string;
   name: string;
   date: string;
-  status: "Delivered" | "In Transit";
+  status: "Placed" | "Shipped" | "Out for Delivery" | "Delivered" | "Lost" | "Unknown..."; 
   price: number;
 };
 
@@ -30,12 +30,13 @@ export default function PurchaseHistory({ purchases }: PurchaseHistoryProps) {
 
             <span
               className={
-                purchase.status === "Delivered"
-                  ? "status delivered"
-                  : "status transit"
+                purchase.status === "Delivered" ? "status delivered" : purchase.status === "Lost"
+                  ? "status lost" : "status transit"
               }
             >
-              {purchase.status === "Delivered" ? "✓" : "▣"} {purchase.status}
+              {purchase.status === "Delivered" ? "✓" : purchase.status === "Lost"
+                  ? "☹" : "▣"}{" "}
+              {purchase.status}
             </span>
 
             <div className="purchase-actions">
