@@ -27,6 +27,10 @@ export interface ShipmentView {
   // shipment — undefined if the referenced product no longer exists.
   productName?: string;
   productImageURL?: string;
+  quantity: number;
+  // Unit price snapshotted from Product.price at creation time — won't
+  // reflect later Product price changes.
+  priceAtPurchase: number;
   destinationAddress: Address;
   courier: Courier;
   route: RouteStop[];
@@ -41,6 +45,7 @@ export interface ShipmentView {
 
 export interface ShipmentItemInput {
   productId: string;
+  quantity: number;
 }
 
 export interface CreateShipmentsInput {

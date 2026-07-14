@@ -26,6 +26,7 @@ async function fetchProductsById(productIds: Types.ObjectId[]): Promise<Map<stri
 async function createShipmentForItem(
   destinationAddress: Address,
   item: ShipmentItemInput,
+  product: ProductDocument,
   placedAt: Date,
   session: ClientSession,
 ): Promise<ShipmentDocument> {
@@ -38,6 +39,10 @@ async function createShipmentForItem(
       {
         trackingNumber: generateTrackingNumber(),
         productId: new Types.ObjectId(item.productId),
+        quantity: item.quantity,
+        // Read from the real Product, never trusted from client input — the
+        // server is the source of truth for what was actually paid.
+        priceAtPurchase: product.price,
         destinationAddress,
         courier: pickCourier(),
         route: generateRoute(shippedAt, estimatedDeliveryAt),
@@ -58,11 +63,17 @@ async function createShipmentForItem(
 // the returned shipments' ids itself. `placedAt` is "now" — the moment this
 // is called is the moment tracking considers the package placed.
 export async function createShipmentsForOrder(input: CreateShipmentsInput) {
-  const productIds = input.items.map((item) => new Types.ObjectId(item.productId));
-  const products = await fetchProductsById(productIds);
+  // Normalized once here so a client-supplied id with different casing
+  // (still a valid ObjectId, just not canonically lowercase) matches the
+  // map keys below instead of being wrongly rejected as "not found."
+  const items = input.items.map((item) => ({
+    item,
+    normalizedProductId: new Types.ObjectId(item.productId).toString(),
+  }));
+  const products = await fetchProductsById(items.map(({ normalizedProductId }) => new Types.ObjectId(normalizedProductId)));
 
-  for (const item of input.items) {
-    if (!products.has(item.productId)) {
+  for (const { item, normalizedProductId } of items) {
+    if (!products.has(normalizedProductId)) {
       throw new HttpError(400, `No product found for productId ${item.productId}.`);
     }
   }
@@ -78,8 +89,16 @@ export async function createShipmentsForOrder(input: CreateShipmentsInput) {
       // Sequential, not Promise.all: a single ClientSession only supports
       // one in-flight operation at a time, so running these creates
       // concurrently on it is undefined behavior per the MongoDB driver.
-      for (const item of input.items) {
-        created.push(await createShipmentForItem(input.shippingAddress, item, placedAt, txnSession));
+      for (const { item, normalizedProductId } of items) {
+        created.push(
+          await createShipmentForItem(
+            input.shippingAddress,
+            item,
+            products.get(normalizedProductId)!,
+            placedAt,
+            txnSession,
+          ),
+        );
       }
 
       return created;
@@ -100,6 +119,8 @@ export function toShipmentView(shipment: ShipmentDocument, product: ProductDocum
     productId: shipment.productId,
     productName: product?.name,
     productImageURL: product?.listingImageURL,
+    quantity: shipment.quantity,
+    priceAtPurchase: shipment.priceAtPurchase,
     // .id is Mongoose's built-in string virtual over the subdocument's _id
     // (available now that addressSchema no longer disables _id).
     destinationAddress: {

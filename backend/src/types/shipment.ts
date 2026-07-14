@@ -19,6 +19,7 @@ export interface Courier {
 
 export interface ShipmentItemInput {
   productId: string;
+  quantity: number;
 }
 
 export interface CreateShipmentsInput {

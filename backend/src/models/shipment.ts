@@ -7,6 +7,10 @@ import type { Courier, RouteStop } from "../types/shipment";
 export interface Shipment {
   trackingNumber: string;
   productId: Types.ObjectId;
+  quantity: number;
+  // Unit price snapshotted from Product.price at creation time, so a later
+  // price change doesn't retroactively alter this shipment's transaction history.
+  priceAtPurchase: number;
   // Snapshot of the shipping address resolved by the caller at
   // shipment-creation time, so a later address edit elsewhere doesn't
   // change an in-flight shipment's destination
@@ -48,6 +52,8 @@ const shipmentSchema = new Schema<Shipment>(
   {
     trackingNumber: { type: String, required: true, unique: true, trim: true },
     productId: { type: Schema.Types.ObjectId, required: true, ref: "Product" },
+    quantity: { type: Number, required: true, min: 1 },
+    priceAtPurchase: { type: Number, required: true, min: 0 },
     destinationAddress: { type: addressSchema, required: true },
     courier: { type: courierSchema, required: true },
     route: {

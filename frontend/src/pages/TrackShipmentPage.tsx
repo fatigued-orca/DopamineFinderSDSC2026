@@ -415,9 +415,9 @@ export function TrackShipmentPage() {
                   </div>
 
                   {/* Address — no recipient-nickname field exists yet (that needs
-                a User model, which doesn't exist in the backend yet; once it
-                does, shipment.userId is already in the API response to look
-                it up with). Just the real address for now. */}
+                a User model, which doesn't exist in the backend yet, and a
+                shipment carries no userId to look one up with). Just the
+                real address for now. */}
                   <div className={styles.addressRow}>
                     <LocationIcon color={tk.textMuted} />
                     <div>

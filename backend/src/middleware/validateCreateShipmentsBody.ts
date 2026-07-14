@@ -36,6 +36,10 @@ export function validateCreateShipmentsBody(request: Request, _response: Respons
       next(new HttpError(400, "Each item requires a valid productId."));
       return;
     }
+    if (typeof item.quantity !== "number" || !Number.isInteger(item.quantity) || item.quantity < 1) {
+      next(new HttpError(400, "Each item requires a quantity that is a positive integer."));
+      return;
+    }
   }
 
   next();
