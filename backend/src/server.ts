@@ -8,6 +8,7 @@ import { notFoundHandler } from './middleware/notFound';
 import { checkoutCartRoutes } from './routes/checkoutCartRoutes';
 import { checkoutRoutes } from './routes/checkoutRoutes';
 import { productRoutes } from './routes/productRoutes';
+import { orderRoutes } from './routes/orderRoutes';
 import { trainingNoteRoutes } from './routes/trainingNoteRoutes';
 
 dns.setServers(['8.8.8.8', '1.1.1.1']); // hard coded DNS servers to solve runtime errors
@@ -27,6 +28,7 @@ async function startServer(): Promise<void> {
 	app.use('/api/products', productRoutes);
 	app.use('/api/checkout', checkoutRoutes);
 	app.use('/api/checkout/cart', checkoutCartRoutes);
+	app.use('/api/orders', orderRoutes);
 	app.use('/api/training-notes', trainingNoteRoutes);
 	app.use(notFoundHandler);
 	app.use(errorHandler);
