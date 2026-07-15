@@ -3,6 +3,7 @@ export interface ProductInput {
     description: string;
     price: number;
     listingImageURL?: string;
+    department: DepartmentTypes;
 }
 
 export interface ProductResponse {
@@ -11,6 +12,22 @@ export interface ProductResponse {
     description: string;
     price: number;
     listingImageURL?: string;
+    department: DepartmentTypes;
     createdAt: Date;
     updatedAt: Date;
 }
+
+export const DEPARTMENT_TYPES = [
+	'Miscellaneous',
+	'Beauty And Personal Care',
+	'Electronics',
+	'Grocery And Pantry',
+	'Home And Furniture',
+	'Home Decor',
+	'Kitchen And Dining',
+	"Men's Clothing",
+	"Men's Footwear",
+	'Watches And Accessories',
+] as const;
+
+export type DepartmentTypes = (typeof DEPARTMENT_TYPES)[number];
