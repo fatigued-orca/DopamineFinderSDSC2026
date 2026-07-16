@@ -1,13 +1,17 @@
 .profile-shell {
   position: relative;
-  z-index: 1;
+  z-index: -1;
   min-height: 100vh;
-  background: transparent;
+  background: white;
 }
 
 .profile-shell > * {
   position: relative;
   z-index: 1;
+}
+
+.profile-shell h1, .profile-shell h2, .profile-shell h3{
+  font-weight: bold;
 }
 
 .active-profile,
