@@ -1,0 +1,27 @@
+import type { Request, Response } from 'express';
+import { createShipmentsForOrder, getShipmentByTrackingNumber, listAllShipments } from '../services/shipmentService';
+import { HttpError } from '../utils/httpError';
+
+// Express 5 forwards a rejected promise from an async handler to the error
+// middleware on its own, so these don't need the asyncHandler wrapper that
+// Express 4-era code required.
+export async function createShipmentsHandler(request: Request, response: Response) {
+	const shipments = await createShipmentsForOrder(request.body);
+	response.status(201).json(shipments);
+}
+
+export async function getShipmentByTrackingNumberHandler(request: Request, response: Response) {
+	const { trackingNumber } = request.params;
+
+	if (Array.isArray(trackingNumber)) {
+		throw new HttpError(400, 'Invalid tracking number.');
+	}
+
+	const shipment = await getShipmentByTrackingNumber(trackingNumber);
+	response.json(shipment);
+}
+
+export async function listAllShipmentsHandler(request: Request, response: Response) {
+	const shipments = await listAllShipments();
+	response.json(shipments);
+}
