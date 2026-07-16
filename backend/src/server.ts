@@ -4,8 +4,8 @@ import mongoose from "mongoose";
 import { DATABASE_URL, PORT } from "./config";
 import { errorHandler } from "./middleware/errorHandler";
 import { notFoundHandler } from "./middleware/notFound";
-import { productRoutes } from "./routes/productRoutes";
 import { shipmentRoutes } from "./routes/shipmentRoutes";
+import { productRoutes } from "./routes/productRoutes";
 import { trainingNoteRoutes } from "./routes/trainingNoteRoutes";
 
 async function startServer(): Promise<void> {

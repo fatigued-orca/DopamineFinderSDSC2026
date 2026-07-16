@@ -1,0 +1,195 @@
+.pageWrapper {
+  min-height: 100vh;
+  background-color: #FAFAFA;
+  font-family: 'Inter', system-ui, sans-serif;
+  color: #0A0A0A;
+}
+
+.contentWrapper {
+  max-width: 1440px;
+  margin: 0 auto;
+  background-color: #FFFFFF;
+  box-shadow: 0 0 20px rgba(0,0,0,0.03);
+}
+
+.main {
+  padding: 48px;
+  display: flex;
+  flex-direction: column;
+  gap: 64px;
+}
+
+/* --- Hero Section --- */
+.heroSection {
+  display: flex;
+  gap: 48px;
+  min-height: 400px;
+}
+
+.heroCard {
+  flex: 0 0 380px;
+  background: linear-gradient(135deg, #0a0a0a 0%, #1f2937 100%);
+  color: #FFFFFF;
+  padding: 48px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  border-radius: 16px;
+  box-shadow: 0 12px 24px rgba(0,0,0,0.08);
+}
+
+.heroTitle {
+  margin: 0;
+  font-size: 48px;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.04em;
+}
+
+.heroDivider {
+  height: 4px;
+  width: 64px;
+  background: #ff006d; /* Avalon's Nav Pink */
+  margin: 24px 0;
+  border-radius: 2px;
+}
+
+.heroButton {
+  width: fit-content;
+  background-color: #ff006d;
+  color: #FFFFFF;
+  padding: 12px 32px;
+  border-radius: 999px; /* Pill shape matching search bar */
+  font-size: 14px;
+  font-weight: 700;
+  border: none;
+  cursor: pointer;
+  transition: transform 0.2s, background-color 0.2s;
+}
+
+.heroButton:hover {
+  background-color: #d1005a;
+  transform: translateY(-2px);
+}
+
+.heroImagePlaceholder {
+  flex: 1 1 0%;
+  background: linear-gradient(45deg, #f3f4f6, #e5e7eb);
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1.5px solid rgba(0, 0, 0, 0.08);
+}
+
+/* --- Product Sections --- */
+.categorySection {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.sectionTitle {
+  margin: 0;
+  color: #0A0A0A;
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.productGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.card {
+  border: 1.5px solid rgba(0, 0, 0, 0.08);
+  border-radius: 12px;
+  background-color: #FFFFFF;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  transition: box-shadow 0.2s, border-color 0.2s;
+}
+
+.card:hover {
+  box-shadow: 0 8px 24px rgba(0,0,0,0.06);
+  border-color: rgba(0,0,0,0.15);
+}
+
+.cardImage {
+  height: 200px;
+  background-color: #F9FAFB;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-bottom: 1.5px solid rgba(0, 0, 0, 0.04);
+}
+
+.cardContent {
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.cardButton {
+  background-color: transparent;
+  color: #0a0a0a;
+  border: 1.5px solid rgba(0,0,0,0.1);
+  border-radius: 8px;
+  padding: 10px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.cardButton:hover {
+  border-color: #01befe; /* Avalon's Nav Cyan */
+  color: #01befe;
+}
+
+/* --- Footer --- */
+.footer {
+  background-color: #0a0a0a;
+  color: #FFFFFF;
+  padding: 64px 48px;
+  display: grid;
+  grid-template-columns: 1.4fr 1fr 1fr;
+  gap: 32px;
+  border-top: 4px solid #01befe;
+}
+
+
+/* --- Horizontal Scroll Row --- */
+.scrollableRow {
+  display: flex;
+  gap: 24px;
+  overflow-x: auto;
+  padding-bottom: 16px; /* Gives the scrollbar a little breathing room */
+  scroll-snap-type: x mandatory; /* Makes it snap nicely when scrolling */
+}
+
+/* Customizing the scrollbar to look sleek */
+.scrollableRow::-webkit-scrollbar {
+  height: 8px;
+}
+.scrollableRow::-webkit-scrollbar-track {
+  background: #F3F4F6;
+  border-radius: 999px;
+}
+.scrollableRow::-webkit-scrollbar-thumb {
+  background: #D1D5DC;
+  border-radius: 999px;
+}
+.scrollableRow::-webkit-scrollbar-thumb:hover {
+  background: #9CA3AF;
+}
+
+.scrollCard {
+  /* Forces the card to be the EXACT same width as the 4-column grid layout */
+  flex: 0 0 calc((100% - 72px) / 4); 
+  scroll-snap-align: start;
+}
