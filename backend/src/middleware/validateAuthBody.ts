@@ -52,13 +52,3 @@ export function validateResetPasswordBody(request: Request, _response: Response,
 
   next();
 }
-
-export function validateGoogleChooserLoginBody(request: Request, _response: Response, next: NextFunction) {
-  const { email } = request.body;
-
-  if (!email || typeof email !== 'string') {
-    throw new HttpError(400, 'Email is required.');
-  }
-
-  next();
-}

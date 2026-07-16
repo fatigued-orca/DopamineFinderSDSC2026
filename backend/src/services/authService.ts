@@ -105,23 +105,3 @@ export async function changePassword(input: {
 
   return toUserResponse(user);
 }
-
-export async function listGoogleChooserUsers(): Promise<Array<Pick<UserResponse, 'id' | 'email' | 'name'>>> {
-  const users = await UserModel.find({}, { email: 1, name: 1 }).sort({ email: 1 }).exec();
-
-  return users.map((user) => ({
-    id: user.id,
-    email: user.email,
-    name: user.name,
-  }));
-}
-
-export async function loginWithGoogleChooser(email: string): Promise<UserResponse> {
-  const user = await UserModel.findOne({ email: email.toLowerCase().trim() }).exec();
-
-  if (!user) {
-    throw new HttpError(404, 'User not found.');
-  }
-
-  return toUserResponse(user);
-}

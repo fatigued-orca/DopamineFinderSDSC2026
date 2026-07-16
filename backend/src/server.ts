@@ -6,6 +6,7 @@ import { errorHandler } from './middleware/errorHandler';
 import { notFoundHandler } from './middleware/notFound';
 import { trainingNoteRoutes } from './routes/trainingNoteRoutes';
 import { authRoutes } from './routes/authRoutes';
+import { devUserRoutes } from './routes/devUserRoutes';
 
 async function startServer(): Promise<void> {
 	await mongoose.connect(DATABASE_URL);
@@ -14,10 +15,6 @@ async function startServer(): Promise<void> {
 
 	app.use(cors());
 	app.use(express.json());
-	app.use((request, _response, next) => {
-		console.log(`${request.method} ${request.path}`);
-		next();
-	});
 
 	app.get('/', (_request, response) => {
 		response.json({ status: 'ok', message: 'Backend is running.' });
@@ -25,6 +22,7 @@ async function startServer(): Promise<void> {
 
 	app.use('/api/training-notes', trainingNoteRoutes);
 	app.use('/api/auth', authRoutes);
+	app.use('/api/dev', devUserRoutes);
 
 	app.use(notFoundHandler);
 	app.use(errorHandler);
