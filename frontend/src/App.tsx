@@ -1,6 +1,6 @@
 import { Route, Routes } from "react-router";
 import ProfilePage from "./pages/Profile/UserProfile";
-import './App.css'
+import './app.css'
 
 export default function App() {
   return (
