@@ -1,26 +1,11 @@
-import { useEffect, useState, useRef } from 'react';
-import type { ShipmentView } from './types/shipment';
+import { useRef } from 'react';
 import { Navbar } from './components/Navbar';
 import styles from './LandingPage.module.css';
 
 export default function LandingPage() {
-  const [shipments, setShipments] = useState<ShipmentView[]>([]);
   
   // 1. We create a "ref" to tag the Discover section
   const discoverSectionRef = useRef<HTMLElement>(null);
-
-  useEffect(() => {
-    fetch('http://localhost:4000/api/shipments/user/507f1f77bcf86cd799439011')
-      .then((res) => {
-        if (!res.ok) throw new Error(`Request failed with status ${res.status}`);
-        return res.json();
-      })
-      .then((data) => setShipments(Array.isArray(data) ? data : []))
-      .catch((err) => {
-        console.error('Error loading shipments:', err);
-        setShipments([]);
-      });
-  }, []);
 
   // 2. This function triggers the smooth scroll down to the tagged section
   const scrollToDiscover = () => {
