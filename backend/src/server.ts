@@ -4,6 +4,7 @@ import mongoose from 'mongoose';
 import { DATABASE_URL, PORT } from './config';
 import { errorHandler } from './middleware/errorHandler';
 import { notFoundHandler } from './middleware/notFound';
+import { shipmentRoutes } from './routes/shipmentRoutes';
 import { productRoutes } from './routes/productRoutes';
 import { trainingNoteRoutes } from './routes/trainingNoteRoutes';
 
@@ -21,6 +22,7 @@ async function startServer(): Promise<void> {
 
 	app.use('/api/products', productRoutes);
 	app.use('/api/training-notes', trainingNoteRoutes);
+	app.use('/api/shipments', shipmentRoutes);
 	app.use(notFoundHandler);
 	app.use(errorHandler);
 

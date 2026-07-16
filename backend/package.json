@@ -7,6 +7,7 @@
     "start": "ts-node-dev --respawn --transpile-only src/server.ts",
     "dev": "ts-node-dev --respawn --transpile-only src/server.ts",
     "seed:products": "ts-node-dev --transpile-only src/scripts/productSeeder.ts",
+    "update:product-departments": "ts-node-dev --transpile-only src/scripts/updateProductDepartments.ts",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "keywords": [],
