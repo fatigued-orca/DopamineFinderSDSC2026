@@ -1,0 +1,140 @@
+import { useState } from "react";
+import { isAxiosError } from "axios";
+import { api } from "../api/axios";
+import { Link, useNavigate } from "react-router-dom";
+import "./Login.css";
+
+function Register() {
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [passwordError, setPasswordError] = useState("");
+  const [isRegistering, setIsRegistering] = useState(false);
+  const navigate = useNavigate();
+
+  const handleRegister = async () => {
+    if (password !== confirmPassword) {
+      setPasswordError("Passwords do not match.");
+      return;
+    }
+
+    setPasswordError("");
+    setIsRegistering(true);
+
+    try {
+      const response = await api.post("/auth/register", {
+        name,
+        email,
+        password,
+      });
+
+      localStorage.setItem("user", JSON.stringify(response.data));
+      console.log("Register successful!");
+      console.log(response.data);
+      navigate("/logged-in");
+    } catch (error) {
+      console.error("Register failed.");
+      console.error(error);
+      if (isAxiosError(error) && !error.response) {
+        setPasswordError("could not connect to server");
+      } else if (isAxiosError(error) && error.response?.status === 409) {
+        setPasswordError("email is already registered");
+      } else {
+        setPasswordError("could not create account");
+      }
+    } finally {
+      setIsRegistering(false);
+    }
+  };
+
+  return (
+    <main className="login-page">
+      <Link className="auth-brand" to="/" aria-label="DPMN home">
+        <span className="auth-logo">
+          <img src="/dpmn_logo.svg" alt="" />
+        </span>
+        <span>DPMN</span>
+      </Link>
+
+      <section className="login-shell" aria-label="DPMN sign up">
+        <div className="login-stage">
+          <span className="decor decor-star">✦</span>
+          <span className="decor decor-bolt">ϟ</span>
+          <span className="decor decor-spark">✦</span>
+
+          <div className="login-card">
+            <div className="sparkle">✦</div>
+
+            <h2>Create Account</h2>
+            <p className="subtitle">Sign up to get started</p>
+
+            <label>Full Name</label>
+            <input
+              type="text"
+              placeholder="Full Name"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+            />
+
+            <label>Email</label>
+            <input
+              type="email"
+              placeholder="Email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+            />
+
+            <label>Password</label>
+            <div className="password-field">
+              <input
+                type={showPassword ? "text" : "password"}
+                placeholder="Password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+              />
+              <button
+                className="password-toggle"
+                type="button"
+                onClick={() => setShowPassword((isVisible) => !isVisible)}
+              >
+                {showPassword ? "Hide" : "Show"}
+              </button>
+            </div>
+
+            <label>Re-enter Password</label>
+            <div className="password-field">
+              <input
+                type={showConfirmPassword ? "text" : "password"}
+                placeholder="Re-enter Password"
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
+              />
+              <button
+                className="password-toggle"
+                type="button"
+                onClick={() => setShowConfirmPassword((isVisible) => !isVisible)}
+              >
+                {showConfirmPassword ? "Hide" : "Show"}
+              </button>
+            </div>
+
+            {passwordError && <p className="form-error">{passwordError}</p>}
+
+            <button type="button" onClick={handleRegister} disabled={isRegistering}>
+              {isRegistering ? "Creating account..." : "Sign up"}
+            </button>
+
+            <p className="signup-text">
+              Already have an account? <Link to="/">Login</Link>
+            </p>
+          </div>
+        </div>
+      </section>
+    </main>
+  );
+}
+
+export default Register;
