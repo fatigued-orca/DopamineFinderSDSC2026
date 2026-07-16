@@ -37,16 +37,8 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   return response.json() as Promise<T>;
 }
 
-export function getShipmentById(shipmentId: string): Promise<ShipmentView> {
-  return request<ShipmentView>(`/api/shipments/${shipmentId}`);
-}
-
-export function listShipmentsForOrder(orderId: string): Promise<ShipmentView[]> {
-  return request<ShipmentView[]>(`/api/shipments/order/${orderId}`);
-}
-
-export function listShipmentsForUser(userId: string): Promise<ShipmentView[]> {
-  return request<ShipmentView[]>(`/api/shipments/user/${userId}`);
+export function getShipmentByTrackingNumber(trackingNumber: string): Promise<ShipmentView> {
+  return request<ShipmentView>(`/api/shipments/${trackingNumber}`);
 }
 
 export function createShipments(input: CreateShipmentsInput): Promise<ShipmentView[]> {

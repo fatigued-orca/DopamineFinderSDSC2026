@@ -1,17 +1,17 @@
 import { Router } from "express";
 import {
   createShipmentsHandler,
-  getShipmentByIdHandler,
-  listShipmentsForOrderHandler,
-  listShipmentsForUserHandler,
+  getShipmentByTrackingNumberHandler,
+  listAllShipmentsHandler,
 } from "../controllers/shipmentController";
 import { validateCreateShipmentsBody } from "../middleware/validateCreateShipmentsBody";
 
 const shipmentRoutes = Router();
 
 shipmentRoutes.post("/", validateCreateShipmentsBody, createShipmentsHandler);
-shipmentRoutes.get("/order/:orderId", listShipmentsForOrderHandler);
-shipmentRoutes.get("/user/:userId", listShipmentsForUserHandler);
-shipmentRoutes.get("/:shipmentId", getShipmentByIdHandler);
+// Dev convenience — lists every shipment in the DB, for spot-checking seeded
+// data without knowing a tracking number up front.
+shipmentRoutes.get("/", listAllShipmentsHandler);
+shipmentRoutes.get("/:trackingNumber", getShipmentByTrackingNumberHandler);
 
 export { shipmentRoutes };
