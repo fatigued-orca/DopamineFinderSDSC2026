@@ -9,6 +9,8 @@ function ChangePassword() {
   const navigate = useNavigate();
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [isChanging, setIsChanging] = useState(false);
@@ -75,20 +77,38 @@ function ChangePassword() {
             <p className="subtitle">Choose a new password for your account</p>
 
             <label>New Password</label>
-            <input
-              type="password"
-              placeholder="New Password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-            />
+            <div className="password-field">
+              <input
+                type={showPassword ? "text" : "password"}
+                placeholder="New Password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+              />
+              <button
+                className="password-toggle"
+                type="button"
+                onClick={() => setShowPassword((isVisible) => !isVisible)}
+              >
+                {showPassword ? "Hide" : "Show"}
+              </button>
+            </div>
 
             <label>Re-enter Password</label>
-            <input
-              type="password"
-              placeholder="Re-enter Password"
-              value={confirmPassword}
-              onChange={(e) => setConfirmPassword(e.target.value)}
-            />
+            <div className="password-field">
+              <input
+                type={showConfirmPassword ? "text" : "password"}
+                placeholder="Re-enter Password"
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
+              />
+              <button
+                className="password-toggle"
+                type="button"
+                onClick={() => setShowConfirmPassword((isVisible) => !isVisible)}
+              >
+                {showConfirmPassword ? "Hide" : "Show"}
+              </button>
+            </div>
 
             {message && <p className="form-note">{message}</p>}
             {error && <p className="form-error">{error}</p>}

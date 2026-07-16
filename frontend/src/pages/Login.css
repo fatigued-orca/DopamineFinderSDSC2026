@@ -186,6 +186,37 @@
   box-shadow: 0 0 0 4px rgba(255, 47, 132, 0.12);
 }
 
+.password-field {
+  position: relative;
+}
+
+.password-field input {
+  padding-right: 80px;
+}
+
+.login-card .password-toggle {
+  width: auto;
+  height: 34px;
+  position: absolute;
+  top: 9px;
+  right: 9px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: 0 12px;
+  border: 2px solid #eeeeee;
+  border-radius: 9px;
+  background: #ffffff;
+  color: #ff2f84;
+  font-size: 12px;
+  font-weight: 900;
+}
+
+.login-card .password-toggle:hover {
+  background: #fff5fa;
+}
+
 .login-card button {
   width: 100%;
   height: 52px;
@@ -263,136 +294,6 @@
 .forgot-password:hover {
   background: transparent;
   text-decoration: underline;
-}
-
-.auth-divider {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin: 22px 0;
-  color: #9a9a9a;
-  font-size: 14px;
-  font-weight: 800;
-}
-
-.auth-divider::before,
-.auth-divider::after {
-  content: "";
-  height: 2px;
-  flex: 1;
-  border-radius: 999px;
-  background: #eeeeee;
-}
-
-.google-login {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  margin: 0;
-  border: 2px solid #e5e5e5;
-  background: #ffffff;
-  color: #232323;
-}
-
-.google-login:hover {
-  background: #f8f8f8;
-}
-
-.google-login svg {
-  width: 22px;
-  height: 22px;
-  flex: 0 0 auto;
-  transform: translateY(5px);
-}
-
-.google-chooser {
-  margin-top: 14px;
-  padding: 14px;
-  border: 2px solid #e5e5e5;
-  border-radius: 12px;
-  background: #ffffff;
-}
-
-.google-chooser-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 10px;
-  color: #151515;
-}
-
-.login-card .google-chooser-header button {
-  width: 28px;
-  height: 28px;
-  margin: 0;
-  border-radius: 999px;
-  background: #f4f4f4;
-  color: #555555;
-  font-size: 18px;
-  line-height: 1;
-}
-
-.google-empty {
-  color: #828282;
-  font-size: 14px;
-  font-weight: 700;
-}
-
-.login-card .google-account {
-  width: 100%;
-  height: auto;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin: 8px 0 0;
-  padding: 10px;
-  border: 2px solid #eeeeee;
-  border-radius: 12px;
-  background: #ffffff;
-  text-align: left;
-}
-
-.login-card .google-account:hover {
-  background: #f8f8f8;
-}
-
-.google-account > span {
-  width: 34px;
-  height: 34px;
-  flex: 0 0 auto;
-  display: grid;
-  place-items: center;
-  border-radius: 999px;
-  background: #8a19ff;
-  color: #ffffff;
-  font-size: 15px;
-  font-weight: 900;
-}
-
-.google-account div {
-  display: grid;
-  gap: 2px;
-  min-width: 0;
-}
-
-.google-account strong,
-.google-account small {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.google-account strong {
-  color: #151515;
-  font-size: 14px;
-}
-
-.google-account small {
-  color: #777777;
-  font-size: 13px;
-  font-weight: 700;
 }
 
 .signup-text {
