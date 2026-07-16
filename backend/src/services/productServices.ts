@@ -13,6 +13,7 @@ export async function createProduct(input: ProductInput) {
         description: input.description.trim(),
         price: input.price,
         listingImageURL: input.listingImageURL?.trim(),
+        department: input.department,
     });
     return createdProduct;
 }
@@ -77,6 +78,7 @@ export async function updateProduct(productId: string, input: ProductInput) {
             description: input.description.trim(),
             price: input.price,
             listingImageURL: input.listingImageURL?.trim(),
+            department: input.department,
         },
         { new: true, runValidators: true },
     ).exec();

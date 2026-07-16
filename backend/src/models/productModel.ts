@@ -1,10 +1,12 @@
 import { Schema, model, type HydratedDocument } from 'mongoose';
+import { DEPARTMENT_TYPES, type DepartmentTypes } from '../types/productTypes';
 
 export interface Product {
     name: string;
     description: string;
     price: number;
     listingImageURL?: string;
+    department: DepartmentTypes;
     createdAt: Date;
     updatedAt: Date;
 }
@@ -35,6 +37,11 @@ const productSchema = new Schema<Product>(
             trim: true,
             match: /^https?:\/\/.+/,
         },
+        department: {
+			type: String,
+			required: true,
+			enum: DEPARTMENT_TYPES,
+		},
     },
     {
         timestamps: true,

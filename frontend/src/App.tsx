@@ -1,12 +1,20 @@
-import { BrowserRouter, Route, Routes } from "react-router";
-import { TrackShipmentPage } from "./pages/TrackShipmentPage";
+import React from "react";
+import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
+import LandingPage from "./LandingPage"; // 1. Import your new page component
+// (Avalon's location tracker imports will be here too)
 
-export default function App() {
+function App() {
   return (
-    <BrowserRouter>
+    <Router>
       <Routes>
+        {/* 2. Map your component to the root path */}
+        <Route path="/" element={<LandingPage />} />
+
+        {/* Avalon's package tracker path mapping will be right below it */}
         <Route path="/track/:trackingNumber" element={<TrackShipmentPage />} />
       </Routes>
-    </BrowserRouter>
+    </Router>
   );
 }
+
+export default App;
