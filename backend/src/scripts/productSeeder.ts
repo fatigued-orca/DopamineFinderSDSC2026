@@ -3,12 +3,14 @@ import path from 'node:path';
 import mongoose from 'mongoose';
 import { DATABASE_URL } from '../config';
 import { ProductModel } from '../models/productModel';
+import type { DepartmentTypes } from '../types/productTypes';
 
 type SeedProduct = {
 	name: string;
 	description: string;
 	price: number;
 	listingImageURL?: string;
+	department: DepartmentTypes;
 };
 
 function isSeedProduct(value: unknown): value is SeedProduct {
@@ -23,6 +25,7 @@ function isSeedProduct(value: unknown): value is SeedProduct {
 		&& typeof candidate.description === 'string'
 		&& typeof candidate.price === 'number'
 		&& (candidate.listingImageURL === undefined || typeof candidate.listingImageURL === 'string')
+		&& typeof candidate.department === 'string'
 	);
 }
 

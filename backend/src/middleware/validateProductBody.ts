@@ -1,8 +1,9 @@
 import type { NextFunction, Request, Response } from 'express';
+import { DEPARTMENT_TYPES } from '../types/productTypes';
 import { HttpError } from '../utils/httpError';
 
 export function validateProductBody(request: Request, _response: Response, next: NextFunction): void {
-	const { name, description, price, listingImageURL } = request.body as Record<string, unknown>;
+	const { name, description, price, listingImageURL, department } = request.body as Record<string, unknown>;
 
 	if (typeof name !== 'string' || name.trim().length === 0) {
 		next(new HttpError(400, 'Name is required and must be a non-empty string.'));
@@ -53,6 +54,16 @@ export function validateProductBody(request: Request, _response: Response, next:
 			next(new HttpError(400, 'listingImageURL must be a valid URL.'));
 			return;
 		}
+	}
+
+	if (typeof department !== 'string' || department.trim().length === 0) {
+		next(new HttpError(400, 'Department is required and must be a non-empty string.'));
+		return;
+	}
+
+	if (!DEPARTMENT_TYPES.includes(department.trim() as (typeof DEPARTMENT_TYPES)[number])) {
+		next(new HttpError(400, 'Department must be one of the allowed department types.'));
+		return;
 	}
 
 	next();
