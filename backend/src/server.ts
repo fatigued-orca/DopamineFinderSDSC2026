@@ -7,6 +7,7 @@ import { notFoundHandler } from './middleware/notFound';
 import { shipmentRoutes } from './routes/shipmentRoutes';
 import { productRoutes } from './routes/productRoutes';
 import { trainingNoteRoutes } from './routes/trainingNoteRoutes';
+import { cartRoutes } from './routes/cartRoutes';
 
 async function startServer(): Promise<void> {
 	await mongoose.connect(DATABASE_URL);
@@ -23,6 +24,7 @@ async function startServer(): Promise<void> {
 	app.use('/api/products', productRoutes);
 	app.use('/api/training-notes', trainingNoteRoutes);
 	app.use('/api/shipments', shipmentRoutes);
+	app.use('/api/cart', cartRoutes);
 	app.use(notFoundHandler);
 	app.use(errorHandler);
 
