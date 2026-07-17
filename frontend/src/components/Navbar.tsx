@@ -1,4 +1,5 @@
 import { useState, type KeyboardEvent } from "react";
+import { useNavigate } from "react-router-dom";
 import styles from "./Navbar.module.css";
 import { CartIcon, CloseIcon, HomeIcon, MenuIcon, UsersIcon } from "./icons";
 import dpmnLogo from "../assets/dpmn_logo.svg";
@@ -17,6 +18,15 @@ interface NavbarProps {
 export function Navbar({ activeItem = "Profile", userFirstName = "A" }: NavbarProps) {
   const avatarInitial = userFirstName.charAt(0).toUpperCase();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const navigate = useNavigate();
+
+  const handleNavItemClick = (item: NavItemLabel) => {
+    if (item === "Cart") {
+      navigate("/cart");
+    }
+
+    setIsMobileMenuOpen(false);
+  };
 
   return (
     <nav className={styles.nav}>
@@ -42,7 +52,12 @@ export function Navbar({ activeItem = "Profile", userFirstName = "A" }: NavbarPr
         {/* Nav links — collapse into the hamburger menu below 640px */}
         <div className={styles.navLinks}>
           {NAV_ITEMS.map((item) => (
-            <NavItem key={item} label={item} active={item === activeItem} />
+            <NavItem
+              key={item}
+              label={item}
+              active={item === activeItem}
+              onClick={item === "Cart" ? () => handleNavItemClick(item) : undefined}
+            />
           ))}
         </div>
 
@@ -69,7 +84,12 @@ export function Navbar({ activeItem = "Profile", userFirstName = "A" }: NavbarPr
       {isMobileMenuOpen && (
         <div className={styles.mobileMenu}>
           {NAV_ITEMS.map((item) => (
-            <NavItem key={item} label={item} active={item === activeItem} onClick={() => setIsMobileMenuOpen(false)} />
+            <NavItem
+              key={item}
+              label={item}
+              active={item === activeItem}
+              onClick={item === "Cart" ? () => handleNavItemClick(item) : undefined}
+            />
           ))}
         </div>
       )}

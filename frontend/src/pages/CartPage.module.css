@@ -1,0 +1,286 @@
+.pageWrapper {
+  min-height: 100vh;
+  background: #fafafa;
+  color: #0a0a0a;
+  font-family: 'Inter', system-ui, sans-serif;
+}
+
+.contentWrapper {
+  max-width: 1440px;
+  min-height: 100vh;
+  margin: 0 auto;
+  background: #ffffff;
+}
+
+.main {
+  padding: 48px;
+}
+
+.header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 28px;
+}
+
+.title {
+  margin: 0;
+  font-size: 42px;
+  font-weight: 900;
+  letter-spacing: -0.04em;
+}
+
+.subtitle {
+  margin: 8px 0 0;
+  color: #6b7280;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.feedback {
+  width: fit-content;
+  margin-bottom: 20px;
+  border: 2px solid #adff02;
+  border-radius: 999px;
+  background: rgba(173, 255, 2, 0.16);
+  color: #365500;
+  padding: 8px 14px;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.feedbackError {
+  border-color: #ff006d;
+  background: rgba(255, 0, 109, 0.08);
+  color: #ff006d;
+}
+
+.cartLayout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: 28px;
+  align-items: start;
+}
+
+.items {
+  display: grid;
+  gap: 16px;
+}
+
+.cartItem {
+  display: grid;
+  grid-template-columns: 92px minmax(0, 1fr) auto auto auto;
+  align-items: center;
+  gap: 18px;
+  padding: 16px;
+  border: 2px solid rgba(0, 0, 0, 0.08);
+  border-right: 5px solid #ff9bd1;
+  border-bottom: 5px solid #ffdf35;
+  border-radius: 12px;
+  background: #ffffff;
+}
+
+.itemImage {
+  width: 92px;
+  height: 92px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background: #f9fafb;
+  overflow: hidden;
+}
+
+.itemImage img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  padding: 10px;
+  box-sizing: border-box;
+}
+
+.itemImage span {
+  color: #6b7280;
+  font-size: 28px;
+  font-weight: 900;
+}
+
+.itemInfo h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 900;
+  line-height: 1.25;
+}
+
+.itemInfo p {
+  margin: 6px 0 0;
+  color: #6b7280;
+  font-weight: 700;
+}
+
+.quantityControls {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.quantityControls button {
+  width: 34px;
+  height: 34px;
+  border: 2px solid #e5e7eb;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #0a0a0a;
+  cursor: pointer;
+  font-weight: 900;
+}
+
+.quantityControls button:disabled,
+.removeButton:disabled,
+.secondaryButton:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.quantityControls span {
+  width: 28px;
+  text-align: center;
+  font-weight: 900;
+}
+
+.lineTotal {
+  font-size: 17px;
+  font-weight: 900;
+}
+
+.removeButton,
+.secondaryButton,
+.checkoutButton,
+.primaryLink {
+  border: 0;
+  border-radius: 10px;
+  font-weight: 900;
+  text-decoration: none;
+}
+
+.removeButton,
+.secondaryButton {
+  background: #fff5fa;
+  color: #ff006d;
+  padding: 10px 14px;
+  cursor: pointer;
+}
+
+.summary {
+  position: sticky;
+  top: 82px;
+  padding: 22px;
+  border: 2px solid #bcecff;
+  border-right: 5px solid #ff9bd1;
+  border-bottom: 5px solid #ffdf35;
+  border-radius: 12px;
+  background: #ffffff;
+}
+
+.summary h2 {
+  margin: 0 0 18px;
+  font-size: 22px;
+  font-weight: 900;
+}
+
+.summaryRow {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 0;
+  border-top: 1px solid #eeeeee;
+}
+
+.summaryRow span {
+  color: #6b7280;
+  font-weight: 700;
+}
+
+.summaryRow strong {
+  font-weight: 900;
+}
+
+.checkoutButton,
+.primaryLink {
+  width: 100%;
+  display: block;
+  box-sizing: border-box;
+  margin-top: 18px;
+  padding: 14px 18px;
+  background: #9cff00;
+  color: #111111;
+  text-align: center;
+}
+
+.checkoutButton:disabled {
+  opacity: 0.72;
+}
+
+.emptyState {
+  display: grid;
+  place-items: center;
+  min-height: 360px;
+  padding: 48px;
+  border: 2px solid #bcecff;
+  border-right: 5px solid #ff9bd1;
+  border-bottom: 5px solid #ffdf35;
+  border-radius: 12px;
+  background: #ffffff;
+  text-align: center;
+}
+
+.emptyState h2,
+.emptyState p {
+  margin: 0;
+}
+
+.emptyState h2 {
+  font-size: 28px;
+  font-weight: 900;
+}
+
+.emptyState p {
+  max-width: 420px;
+  color: #6b7280;
+  font-weight: 700;
+}
+
+@media (max-width: 900px) {
+  .main {
+    padding: 28px 18px;
+  }
+
+  .header,
+  .cartLayout {
+    grid-template-columns: 1fr;
+  }
+
+  .header {
+    flex-direction: column;
+  }
+
+  .cartItem {
+    grid-template-columns: 76px minmax(0, 1fr);
+  }
+
+  .itemImage {
+    width: 76px;
+    height: 76px;
+  }
+
+  .quantityControls,
+  .lineTotal,
+  .removeButton {
+    grid-column: 2;
+    justify-self: start;
+  }
+
+  .summary {
+    position: static;
+  }
+}
