@@ -90,6 +90,18 @@ export default function CartPage() {
     <div className={styles.pageWrapper}>
       <div className={styles.contentWrapper}>
         <Navbar activeItem="Cart" />
+        <div className={styles.stickers} aria-hidden="true">
+          <span className={`${styles.sticker} ${styles.stickerSparkleYellow}`}>✦</span>
+          <span className={`${styles.sticker} ${styles.stickerBoltYellow}`}>⚡</span>
+          <span className={`${styles.sticker} ${styles.stickerStarGreen}`}>✦</span>
+          <span className={`${styles.sticker} ${styles.stickerStarOrange}`}>★</span>
+          <span className={`${styles.sticker} ${styles.stickerBoltPurple}`}>⚡</span>
+          <span className={`${styles.sticker} ${styles.stickerBoltPink}`}>⚡</span>
+          <span className={`${styles.sticker} ${styles.stickerFlowerPurple}`}>✿</span>
+          <span className={`${styles.sticker} ${styles.stickerSparklePink}`}>✦</span>
+          <span className={`${styles.sticker} ${styles.stickerSparkleBlue}`}>✦</span>
+          <span className={`${styles.sticker} ${styles.stickerFlowerOrange}`}>✿</span>
+        </div>
 
         <main className={styles.main}>
           <header className={styles.header}>
