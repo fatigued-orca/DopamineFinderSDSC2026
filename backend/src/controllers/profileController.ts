@@ -1,8 +1,9 @@
-import type { Request, Response } from 'express';
+import type { Request, Response, NextFunction } from 'express';
 import {
 	getProfilePageData,
 	getPurchaseHistoryForUser,
 	updateProfileByUserId,
+	getAllProfiles
 } from '../services/profileService';
 import { asyncHandler } from '../utils/asyncHandler';
 import { HttpError } from '../utils/httpError';
@@ -39,3 +40,16 @@ export const getPurchaseHistory = asyncHandler(async (request: Request, response
 	const purchaseHistory = await getPurchaseHistoryForUser(userId);
 	response.json(purchaseHistory);
 });
+
+export async function getAllProfilesController(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) {
+	try {
+		const profiles = await getAllProfiles();
+		res.status(200).json(profiles);
+	} catch (error) {
+		next(error);
+	}
+}

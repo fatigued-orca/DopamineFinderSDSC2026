@@ -180,6 +180,14 @@ export async function getProfilePageData(userId: string) {
 	};
 }
 
+//gets all profiles - mainly for dev purposes
+export async function getAllProfiles() {
+	return ProfileModel.find()
+	.sort({ createdAt: -1 })
+	.lean()
+	.exec();
+}
+
 //updates editable profile fields
 export async function updateProfileByUserId(userId: string, input: ProfileUpdateInput) {
 	const validUserId = validateUserId(userId);
