@@ -15,6 +15,8 @@ export default function CartPage() {
   const userId = getCartUserId();
 
   async function loadCart() {
+    setIsLoading(true);
+
     try {
       const cartView = await getCart(userId);
       setCart(cartView);
@@ -90,18 +92,6 @@ export default function CartPage() {
     <div className={styles.pageWrapper}>
       <div className={styles.contentWrapper}>
         <Navbar activeItem="Cart" />
-        <div className={styles.stickers} aria-hidden="true">
-          <span className={`${styles.sticker} ${styles.stickerSparkleYellow}`}>✦</span>
-          <span className={`${styles.sticker} ${styles.stickerBoltYellow}`}>⚡</span>
-          <span className={`${styles.sticker} ${styles.stickerStarGreen}`}>✦</span>
-          <span className={`${styles.sticker} ${styles.stickerStarOrange}`}>★</span>
-          <span className={`${styles.sticker} ${styles.stickerBoltPurple}`}>⚡</span>
-          <span className={`${styles.sticker} ${styles.stickerBoltPink}`}>⚡</span>
-          <span className={`${styles.sticker} ${styles.stickerFlowerPurple}`}>✿</span>
-          <span className={`${styles.sticker} ${styles.stickerSparklePink}`}>✦</span>
-          <span className={`${styles.sticker} ${styles.stickerSparkleBlue}`}>✦</span>
-          <span className={`${styles.sticker} ${styles.stickerFlowerOrange}`}>✿</span>
-        </div>
 
         <main className={styles.main}>
           <header className={styles.header}>
@@ -125,11 +115,23 @@ export default function CartPage() {
             <section className={styles.emptyState}>Loading cart...</section>
           ) : !cart || cart.items.length === 0 ? (
             <section className={styles.emptyState}>
-              <h2>Your cart is empty</h2>
-              <p>Add something from the home page and it will show up here.</p>
-              <Link className={styles.primaryLink} to="/">
-                Browse products
-              </Link>
+              {error ? (
+                <>
+                  <h2>Cart unavailable</h2>
+                  <p>Make sure the backend is running, then try again.</p>
+                  <button className={styles.primaryLink} type="button" onClick={loadCart}>
+                    Try again
+                  </button>
+                </>
+              ) : (
+                <>
+                  <h2>Your cart is empty</h2>
+                  <p>Add something from the home page and it will show up here.</p>
+                  <Link className={styles.primaryLink} to="/">
+                    Browse products
+                  </Link>
+                </>
+              )}
             </section>
           ) : (
             <section className={styles.cartLayout}>

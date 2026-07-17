@@ -37,6 +37,10 @@
   gap: 8px;
   margin-right: 28px;
   flex-shrink: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
 }
 
 .logoImg {

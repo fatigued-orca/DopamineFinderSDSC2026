@@ -21,9 +21,8 @@ export function Navbar({ activeItem = "Profile", userFirstName = "A" }: NavbarPr
   const navigate = useNavigate();
 
   const handleNavItemClick = (item: NavItemLabel) => {
-    if (item === "Cart") {
-      navigate("/cart");
-    }
+    if (item === "Home") navigate("/");
+    if (item === "Cart") navigate("/cart");
 
     setIsMobileMenuOpen(false);
   };
@@ -35,10 +34,15 @@ export function Navbar({ activeItem = "Profile", userFirstName = "A" }: NavbarPr
 
       <div className={styles.navRow}>
         {/* Logo */}
-        <div className={styles.logoWrap}>
+        <button
+          type="button"
+          className={styles.logoWrap}
+          onClick={() => handleNavItemClick("Home")}
+          aria-label="Go to home page"
+        >
           <img src={dpmnLogo} alt="DPMN" className={styles.logoImg} />
           <span className={styles.logo}>DPMN</span>
-        </div>
+        </button>
 
         <div className={styles.searchWrap}>
           <input
@@ -56,7 +60,7 @@ export function Navbar({ activeItem = "Profile", userFirstName = "A" }: NavbarPr
               key={item}
               label={item}
               active={item === activeItem}
-              onClick={item === "Cart" ? () => handleNavItemClick(item) : undefined}
+              onClick={item !== "Profile" ? () => handleNavItemClick(item) : undefined}
             />
           ))}
         </div>
@@ -88,7 +92,7 @@ export function Navbar({ activeItem = "Profile", userFirstName = "A" }: NavbarPr
               key={item}
               label={item}
               active={item === activeItem}
-              onClick={item === "Cart" ? () => handleNavItemClick(item) : undefined}
+              onClick={item !== "Profile" ? () => handleNavItemClick(item) : undefined}
             />
           ))}
         </div>
