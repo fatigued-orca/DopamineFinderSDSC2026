@@ -14,16 +14,16 @@ import { trainingNoteRoutes } from './routes/trainingNoteRoutes';
 dns.setServers(['8.8.8.8', '1.1.1.1']); // hard coded DNS servers to solve runtime errors
 
 async function startServer(): Promise<void> {
-	await mongoose.connect(DATABASE_URL);
+  await mongoose.connect(DATABASE_URL);
 
-	const app = express();
+  const app = express();
 
-	app.use(cors());
-	app.use(express.json());
+  app.use(cors());
+  app.use(express.json());
 
-	app.get('/', (_request, response) => {
-		response.json({ status: 'ok', message: 'Backend is running.' });
-	});
+  app.get("/", (_request, response) => {
+    response.json({ status: "ok", message: "Backend is running." });
+  });
 
 	app.use('/api/products', productRoutes);
 	app.use('/api/checkout', checkoutRoutes);
@@ -33,12 +33,12 @@ async function startServer(): Promise<void> {
 	app.use(notFoundHandler);
 	app.use(errorHandler);
 
-	app.listen(PORT, () => {
-		console.log(`Server running on port ${PORT}`);
-	});
+  app.listen(PORT, () => {
+    console.log(`Server running on port ${PORT}`);
+  });
 }
 
 startServer().catch((error: unknown) => {
-	console.error('Failed to start server:', error);
-	process.exit(1);
+  console.error("Failed to start server:", error);
+  process.exit(1);
 });

@@ -3,12 +3,17 @@ import { ProductModel } from '../models/productModel';
 import type { ProductInput } from '../types/productTypes';
 import { HttpError } from '../utils/httpError';
 
+function escapeRegex(input: string) {
+    return input.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
 export async function createProduct(input: ProductInput) {
     const createdProduct = await ProductModel.create({
         name: input.name.trim(),
         description: input.description.trim(),
         price: input.price,
         listingImageURL: input.listingImageURL?.trim(),
+        department: input.department,
     });
     return createdProduct;
 }
@@ -32,9 +37,10 @@ export async function listProducts() {
 
 export async function listProductsByNameFilter(name: string) {
     const normalizedName = name.trim();
+    const escapedName = escapeRegex(normalizedName);
 
     return ProductModel.find({
-        name: { $regex: normalizedName, $options: 'i' },
+        name: { $regex: escapedName, $options: 'i' },
     }).sort({ createdAt: -1 }).exec();
 }
 
@@ -72,6 +78,7 @@ export async function updateProduct(productId: string, input: ProductInput) {
             description: input.description.trim(),
             price: input.price,
             listingImageURL: input.listingImageURL?.trim(),
+            department: input.department,
         },
         { new: true, runValidators: true },
     ).exec();
