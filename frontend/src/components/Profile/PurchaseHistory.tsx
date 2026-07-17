@@ -4,6 +4,7 @@ export type Purchase = {
   id: string;
   trackingNumber: string;
   name: string;
+  imageURL?: string;
   date: string;
   status: "Placed" | "Shipped" | "Out for Delivery" | "Delivered" | "Lost" | "Unknown..."; 
   price: number;
@@ -19,13 +20,20 @@ export default function PurchaseHistory({ purchases }: PurchaseHistoryProps) {
     <section className="history-card">
       <div className="history-header">
         <h2>PURCHASE HISTORY</h2>
-        <button>View all</button>
+        <button type="button">View all</button>
       </div>
 
       <div className="purchase-list">
         {purchases.map((purchase) => (
           <article className="purchase-row" key={purchase.id}>
-            <div className="purchase-image"></div>
+            <div className="purchase-image">
+              {purchase.imageURL && (
+                <img
+                  src={purchase.imageURL}
+                  alt={purchase.name}
+                />
+              )}
+            </div>
 
             <div className="purchase-details">
               <h3>{purchase.name}</h3>

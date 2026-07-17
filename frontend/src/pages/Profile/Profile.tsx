@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom"; //new
-import { Navbar } from "../../components/Shared/Navbar";
-import { BackgroundStickers } from "../../components/Shared/BackgroundStickers";
+import { Navbar } from "../../components/Navbar";
+import { BackgroundStickers } from "../../components/BackgroundStickers";
 import ProfileHeader from "../../components/Profile/ProfileHeader";
 import ProfileInfoCard from "../../components/Profile/ProfileInfoCard";
 import ProfileStatsCard from "../../components/Profile/ProfileStatsCard";
@@ -46,14 +46,6 @@ type PurchaseApiData = {
 };
 
 const API_BASE_URL = "http://localhost:4000/api/profile";
-// const TEST_USER_ID = "507f1f77bcf86cd799439011";
-
-// function getCurrentUserId(): string {
-//   // TODO: Replace with user ID from login/signup feature.
-//   return TEST_USER_ID;
-// }
-
-// const userId = getCurrentUserId();
 
 export default function Profile() {
   const { userId } = useParams<{ userId: string }>(); //new
@@ -99,6 +91,7 @@ export default function Profile() {
               id: purchase.shipmentId,
               trackingNumber: purchase.trackingNumber,
               name: purchase.productName,
+              imageURL: purchase.productImageURL,
               date: new Date(
                 purchase.purchasedAt,
               ).toLocaleDateString("en-US", {
@@ -170,15 +163,16 @@ export default function Profile() {
     );
   }
 
+  const initials = `${profile.firstName.charAt(0)}${profile.lastName.charAt(0)}`.toUpperCase();
+
   const user = {
-    initials: `${profile.firstName.charAt(0)}${profile.lastName.charAt(0)}`.toUpperCase(),
     username: profile.username,
     email: profile.email,
     memberSince: new Date(profile.createdAt).toLocaleDateString("en-US", {
       month: "short",
       day: "numeric",
-      year: "numeric",
-    }),
+      year: "numeric"
+    })
   };
 
 
@@ -188,14 +182,23 @@ export default function Profile() {
         <Navbar />
 
         <main className="profile-page">
-          <ProfileHeader />
+          <ProfileHeader initials={initials} />
 
           <section className="profile-top-grid">
             <ProfileInfoCard user={user} />
 
             <ProfileStatsCard
               totalSpent={stats.totalSpent}
-              itemName={stats.mostExpensiveItem?.productName ?? "No purchases yet"}
+              itemName={
+                stats.mostExpensiveItem?.productName ??
+                "No purchases yet"
+              }
+              itemPrice={
+                stats.mostExpensiveItem?.priceAtPurchase ?? null
+              }
+              itemImageURL={
+                stats.mostExpensiveItem?.productImageURL
+              }
             />
           </section>
 
