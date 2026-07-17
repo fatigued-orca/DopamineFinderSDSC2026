@@ -129,6 +129,7 @@
   font-weight: 400;
   background: transparent;
   border-bottom: 2px solid transparent;
+  text-decoration: none;
 }
 .navItemActive {
   color: var(--nav-active, #ff006d);

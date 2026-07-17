@@ -1,10 +1,18 @@
 import { useState, type KeyboardEvent } from "react";
+import { Link } from "react-router-dom";
 import styles from "./Navbar.module.css";
-import { CartIcon, CloseIcon, HomeIcon, MenuIcon, UsersIcon } from "./icons";
+import { CartIcon, CloseIcon, HeartIcon, HomeIcon, MenuIcon, UsersIcon } from "./icons";
 import dpmnLogo from "../assets/dpmn_logo.svg";
 
-const NAV_ITEMS = ["Home", "Cart", "Profile"] as const;
+const NAV_ITEMS = ["Home", "Cart", "Profile", "Wishlist"] as const;
 export type NavItemLabel = (typeof NAV_ITEMS)[number];
+
+// Only routes that actually exist get a real link — Cart/Profile stay
+// highlight-only until those pages are built.
+const NAV_ITEM_PATHS: Partial<Record<NavItemLabel, string>> = {
+  Home: "/",
+  Wishlist: "/wishlist",
+};
 
 interface NavbarProps {
   // Which link to highlight — each feature passes the tab that represents it.
@@ -42,7 +50,7 @@ export function Navbar({ activeItem = "Profile", userFirstName = "A" }: NavbarPr
         {/* Nav links — collapse into the hamburger menu below 640px */}
         <div className={styles.navLinks}>
           {NAV_ITEMS.map((item) => (
-            <NavItem key={item} label={item} active={item === activeItem} />
+            <NavItem key={item} label={item} active={item === activeItem} to={NAV_ITEM_PATHS[item]} />
           ))}
         </div>
 
@@ -69,7 +77,13 @@ export function Navbar({ activeItem = "Profile", userFirstName = "A" }: NavbarPr
       {isMobileMenuOpen && (
         <div className={styles.mobileMenu}>
           {NAV_ITEMS.map((item) => (
-            <NavItem key={item} label={item} active={item === activeItem} onClick={() => setIsMobileMenuOpen(false)} />
+            <NavItem
+              key={item}
+              label={item}
+              active={item === activeItem}
+              to={NAV_ITEM_PATHS[item]}
+              onClick={() => setIsMobileMenuOpen(false)}
+            />
           ))}
         </div>
       )}
@@ -77,7 +91,36 @@ export function Navbar({ activeItem = "Profile", userFirstName = "A" }: NavbarPr
   );
 }
 
-function NavItem({ label, active, onClick }: { label: NavItemLabel; active: boolean; onClick?: () => void }) {
+function NavItem({
+  label,
+  active,
+  to,
+  onClick,
+}: {
+  label: NavItemLabel;
+  active: boolean;
+  to?: string;
+  onClick?: () => void;
+}) {
+  const className = `${styles.navItem} ${active ? styles.navItemActive : ""}`;
+  const content = (
+    <>
+      {label === "Home" && <HomeIcon color="currentColor" size={14} />}
+      {label === "Cart" && <CartIcon color="currentColor" size={14} />}
+      {label === "Profile" && <UsersIcon color="currentColor" size={14} />}
+      {label === "Wishlist" && <HeartIcon color="currentColor" size={14} />}
+      {label}
+    </>
+  );
+
+  if (to) {
+    return (
+      <Link className={className} to={to} onClick={onClick}>
+        {content}
+      </Link>
+    );
+  }
+
   const handleKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
     if (!onClick) return;
     if (e.key === "Enter" || e.key === " ") {
@@ -88,16 +131,13 @@ function NavItem({ label, active, onClick }: { label: NavItemLabel; active: bool
 
   return (
     <div
-      className={`${styles.navItem} ${active ? styles.navItemActive : ""}`}
+      className={className}
       onClick={onClick}
       onKeyDown={onClick ? handleKeyDown : undefined}
       role={onClick ? "button" : undefined}
       tabIndex={onClick ? 0 : undefined}
     >
-      {label === "Home" && <HomeIcon color="currentColor" size={14} />}
-      {label === "Cart" && <CartIcon color="currentColor" size={14} />}
-      {label === "Profile" && <UsersIcon color="currentColor" size={14} />}
-      {label}
+      {content}
     </div>
   );
 }
