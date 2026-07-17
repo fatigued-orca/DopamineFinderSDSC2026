@@ -1,8 +1,34 @@
 import { Types } from 'mongoose';
 import { OrderModel, type OrderDocument } from '../models/order';
+import { ShipmentModel, type ShipmentDocument } from '../models/shipment';
+import { ProductModel, type ProductDocument } from '../models/productModel';
 import { ProfileModel } from '../models/profile';
+import type { ShipmentStatus } from '../types/shipment';
 import type { ProfileUpdateInput } from '../types/profileTypes';
+import { computeShipmentProgress } from '../utils/shipmentStatus';
 import { HttpError } from '../utils/httpError';
+
+type PurchaseHistoryItem = {
+  orderId: string;
+  shipmentId: string;
+  trackingNumber: string;
+  productId: string;
+  productName: string;
+  productImageURL?: string;
+  priceAtPurchase: number;
+  quantity: number;
+  status: ShipmentStatus;
+  purchasedAt: Date;
+};
+
+type MostExpensiveItem = {
+  productId: string;
+  productName: string;
+  productImageURL?: string;
+  priceAtPurchase: number;
+  quantity: number;
+};
+
 
 //checks whether the userId from the URL is a real MongoDB ObjectId
 function validateUserId(userId: string): Types.ObjectId {
@@ -18,45 +44,110 @@ function calculateTotalSpent(orders: OrderDocument[]): number {
 	return orders.reduce((sum, order) => sum + order.totalAmount, 0);
 }
 
-////////////////TODO: implement with the merged shipment feature/////////////////////////
-function findMostExpensiveItem(): null {
-	// const allItems = orders.flatMap(order => order.items); //creates a list of all items purchased
+//finds item with highest purchase price (by single unit)
+function findMostExpensiveItem(purchaseHistory: PurchaseHistoryItem[]): MostExpensiveItem | null {
+	if (purchaseHistory.length === 0) {
+		return null;
+	}
 
-	// if (allItems.length === 0) {
-	// 	return null;
-	// }
+	const mostExpensive = purchaseHistory.reduce(
+		(currentMostExpensive, currentItem) => 
+			currentItem.priceAtPurchase > currentMostExpensive.priceAtPurchase ? currentItem : currentMostExpensive
+	);
 
-	// return allItems.reduce((mostExpensive, currentItem) =>
-	// 	currentItem.priceAtPurchase > mostExpensive.priceAtPurchase ? currentItem : mostExpensive,
-	// ); //compares the price and keeps the most expensive item on the list
-	return null;
+	return {
+		productId: mostExpensive.productId,
+		productName: mostExpensive.productName,
+		productImageURL: mostExpensive.productImageURL,
+		priceAtPurchase: mostExpensive.priceAtPurchase,
+		quantity: mostExpensive.quantity
+	};
 }
 
-//flattens list of orders into a list of all items purchased
-function buildPurchaseHistory(): [] {
-	// return orders.flatMap(order =>
-	// 	order.items.map(item => ({
-	// 		orderId: order.id,
-	// 		productId: item.productId,
-	// 		productName: item.productName,
-	// 		productImageURL: item.productImageURL,
-	// 		priceAtPurchase: item.priceAtPurchase,
-	// 		quantity: item.quantity,
-	// 		status: order.status,
-	// 		purchasedAt: order.createdAt,
-	// 	})),
-	// );
-	return [];
+//Converts orders to individual purchase history items
+//One shipment -> one purchase history row
+async function buildPurchaseHistory(orders: OrderDocument[]): Promise<PurchaseHistoryItem[]> {
+	const shipmentMap = await getShipmentsForOrders(orders);
+
+	const shipments = Array.from(shipmentMap.values());
+	const productMap = await getProductsForShipments(shipments);
+
+	const now = new Date();
+	const purchaseHistory: PurchaseHistoryItem[] = [];
+
+	for (const order of orders) {
+		for (const shipmentId of order.shipments) {
+			const shipment = shipmentMap.get(shipmentId.toString());
+
+			// An order will ref a real shipment, but skip
+			// missing records instead of crashing the whole profile eek
+			if (!shipment) {
+				continue;
+			}
+
+			const product = productMap.get(shipment.productId.toString());
+			const progress = computeShipmentProgress(shipment.route, now);
+
+			purchaseHistory.push({
+				orderId: order.id,
+				shipmentId: shipment.id,
+				trackingNumber: shipment.trackingNumber,
+				productId: shipment.productId.toString(),
+				productName: product?.name ?? "Unknown product",
+				productImageURL: product?.listingImageURL ?? undefined,
+				priceAtPurchase: shipment.priceAtPurchase,
+				quantity: shipment.quantity,
+				status: progress.status,
+				purchasedAt: shipment.placedAt
+			});
+		}
+	}
+
+	return purchaseHistory;
+
 }
-////////////////////////////////////////////////////////////////////////////////////////
+
+//loads all the shipments from an order
+async function getShipmentsForOrders(orders: OrderDocument[]): Promise<Map<string, ShipmentDocument>> {
+	const shipmentIds = orders.flatMap((order) => order.shipments.map((shipmentId) => shipmentId));
+
+	if (shipmentIds.length === 0) {
+		return new Map();
+	}
+
+	const shipments = await ShipmentModel.find({_id: { $in: shipmentIds }}).exec();
+
+	return new Map(
+		shipments.map((shipment) => [
+			shipment.id,
+			shipment,
+		]),
+	);
+}
+
+//similar to getShipmentsForOrders; loads products referenced by the shipments
+async function getProductsForShipments(shipments: ShipmentDocument[]): Promise<Map<string, ProductDocument>> {
+	const productIds = shipments.map((shipment) => shipment.productId);
+
+	if (productIds.length === 0) {
+		return new Map();
+	}
+
+	const products = await ProductModel.find({_id: { $in: productIds }}).exec();
+
+	return new Map(
+	products.map((product) => [
+		product.id,
+		product,
+	]),
+	);
+}
 
 //finds all orders for one user, newest first, then formats them into purchase history
 export async function getPurchaseHistoryForUser(userId: string) {
-	// const validUserId = validateUserId(userId);
-	// const orders = await OrderModel.find({ userId: validUserId }).sort({ createdAt: -1 }).exec();
-	// return buildPurchaseHistory(orders);
-	validateUserId(userId);
-	return buildPurchaseHistory();
+	const validUserId = validateUserId(userId);
+	const orders = await OrderModel.find({ userId: validUserId }).sort({ createdAt: -1 }).exec();
+	return buildPurchaseHistory(orders);
 }
 
 //main profile endpoint - uses all previous functions to finds orders, builds purchase history, 
@@ -64,17 +155,18 @@ export async function getPurchaseHistoryForUser(userId: string) {
 export async function getProfilePageData(userId: string) {
 	const validUserId = validateUserId(userId);
 
-	const profile = await ProfileModel.findOne({ userId: validUserId }).exec();
+	const [profile, orders] = await Promise.all(
+		[ProfileModel.findOne({ userId: validUserId }).exec(),
+		OrderModel.find({ userId: validUserId }).sort({ createdAt: -1 }).exec()]
+	);
 
 	if (!profile) {
 		throw new HttpError(404, 'Profile not found.');
 	}
 
-	const orders = await OrderModel.find({ userId: validUserId }).sort({ createdAt: -1 }).exec();
-	// const purchaseHistory = buildPurchaseHistory(orders);
-	const purchaseHistory = buildPurchaseHistory();
-	// const mostExpensiveItem = findMostExpensiveItem(orders);
-	const mostExpensiveItem = findMostExpensiveItem();
+	// const orders = await OrderModel.find({ userId: validUserId }).sort({ createdAt: -1 }).exec();
+	const purchaseHistory = await buildPurchaseHistory(orders);
+	const mostExpensiveItem = findMostExpensiveItem(purchaseHistory);
 	const totalSpent = calculateTotalSpent(orders);
 
 

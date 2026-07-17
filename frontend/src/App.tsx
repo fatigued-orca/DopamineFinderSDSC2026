@@ -2,7 +2,7 @@ import React from "react";
 import { Route, Routes } from "react-router";
 import LandingPage from "./LandingPage"; // 1. Import your new page component
 import { TrackShipmentPage } from "./pages/TrackShipmentPage";
-import ProfilePage from "./pages/Profile/UserProfile";
+import ProfilePage from "./pages/Profile/Profile";
 import './app.css'
 
 function App() {

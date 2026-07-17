@@ -1,5 +1,8 @@
+import { useNavigate } from "react-router-dom";
+
 export type Purchase = {
   id: string;
+  trackingNumber: string;
   name: string;
   date: string;
   status: "Placed" | "Shipped" | "Out for Delivery" | "Delivered" | "Lost" | "Unknown..."; 
@@ -11,6 +14,7 @@ type PurchaseHistoryProps = {
 };
 
 export default function PurchaseHistory({ purchases }: PurchaseHistoryProps) {
+  const navigate = useNavigate();
   return (
     <section className="history-card">
       <div className="history-header">
@@ -41,7 +45,9 @@ export default function PurchaseHistory({ purchases }: PurchaseHistoryProps) {
 
             <div className="purchase-actions">
               <strong>${purchase.price.toFixed(2)}</strong>
-              <button>Track</button>
+              <button type="button" onClick={() => navigate(`/track/${purchase.trackingNumber}`)}>
+                Track
+              </button>
             </div>
           </article>
         ))}

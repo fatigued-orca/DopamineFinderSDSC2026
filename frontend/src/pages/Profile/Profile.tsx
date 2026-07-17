@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react";
+import { useParams } from "react-router-dom"; //new
 import { Navbar } from "../../components/Shared/Navbar";
 import { BackgroundStickers } from "../../components/Shared/BackgroundStickers";
 import ProfileHeader from "../../components/Profile/ProfileHeader";
 import ProfileInfoCard from "../../components/Profile/ProfileInfoCard";
 import ProfileStatsCard from "../../components/Profile/ProfileStatsCard";
 import PurchaseHistory, { type Purchase } from "../../components/Profile/PurchaseHistory";
-import "./UserProfile.css";
+import "./Profile.css";
 
 type ProfileApiData = {
   _id: string;
@@ -33,6 +34,8 @@ type StatsApiData = {
 
 type PurchaseApiData = {
   orderId: string;
+  shipmentId: string;
+  trackingNumber: string;
   productId: string;
   productName: string;
   productImageURL?: string;
@@ -43,16 +46,17 @@ type PurchaseApiData = {
 };
 
 const API_BASE_URL = "http://localhost:4000/api/profile";
-const TEST_USER_ID = "507f1f77bcf86cd799439011";
+// const TEST_USER_ID = "507f1f77bcf86cd799439011";
 
-function getCurrentUserId(): string {
-  // TODO: Replace with user ID from login/signup feature.
-  return TEST_USER_ID;
-}
+// function getCurrentUserId(): string {
+//   // TODO: Replace with user ID from login/signup feature.
+//   return TEST_USER_ID;
+// }
 
-const userId = getCurrentUserId();
+// const userId = getCurrentUserId();
 
 export default function Profile() {
+  const { userId } = useParams<{ userId: string }>(); //new
   const [profile, setProfile] = useState<ProfileApiData | null>(null);
   const [stats, setStats] = useState<StatsApiData | null>(null);
   const [purchases, setPurchases] = useState<Purchase[]>([]);
@@ -61,6 +65,12 @@ export default function Profile() {
 
   useEffect(() => {
     async function fetchProfileData() {
+      if (!userId) { //new
+        setError("No user ID was provided.");
+        setIsLoading(false);
+        return;
+      }
+
       try {
         setIsLoading(true);
         setError(null);
@@ -86,7 +96,8 @@ export default function Profile() {
           profileResult.purchaseHistory
             .slice(0, 4)
             .map((purchase) => ({
-              id: `${purchase.orderId}-${purchase.productId}`,
+              id: purchase.shipmentId,
+              trackingNumber: purchase.trackingNumber,
               name: purchase.productName,
               date: new Date(
                 purchase.purchasedAt,
@@ -95,9 +106,10 @@ export default function Profile() {
                 day: "numeric",
                 year: "numeric",
               }),
-              status: formatPurchaseStatus(purchase.status),
-              price:
-                purchase.priceAtPurchase * purchase.quantity,
+              status: formatPurchaseStatus(
+                purchase.status,
+              ),
+              price: purchase.priceAtPurchase * purchase.quantity
             }));
 
         setPurchases(formattedPurchases);
@@ -115,7 +127,7 @@ export default function Profile() {
     }
 
     void fetchProfileData();
-  }, []);
+  }, [userId]); //edit
 
   //Temp loading page 
   if (isLoading) {
@@ -202,11 +214,11 @@ function formatPurchaseStatus(status: string): Purchase["status"]{
     case "shipped":
       return "Shipped";
 
+    case "out for delivery":
+      return "Out for Delivery";
+
     case "delivered":
       return "Delivered";
-
-    case "lost":
-      return "Lost";
 
     default: return "Unknown..."
 
