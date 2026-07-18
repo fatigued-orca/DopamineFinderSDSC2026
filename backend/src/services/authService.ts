@@ -11,6 +11,7 @@ function toUserResponse(user: {
   id: string;
   email: string;
   name?: string;
+  orders: { toString(): string }[];
   createdAt: Date;
   updatedAt: Date;
 }): UserResponse {
@@ -18,6 +19,7 @@ function toUserResponse(user: {
     id: user.id,
     email: user.email,
     name: user.name,
+    orders: user.orders.map((orderId) => orderId.toString()),
     createdAt: user.createdAt,
     updatedAt: user.updatedAt,
   };

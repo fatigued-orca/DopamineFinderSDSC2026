@@ -1,10 +1,11 @@
-import { Schema, model, type HydratedDocument } from 'mongoose';
+import { Schema, model, Types, type HydratedDocument } from 'mongoose';
 import type { RegisterUserInput } from '../types/user';
 
 export interface User extends Omit<RegisterUserInput, 'password'> {
   passwordHash: string;
   passwordResetTokenHash?: string;
   passwordResetExpiresAt?: Date;
+  orders: Types.ObjectId[];
   createdAt: Date;
   updatedAt: Date;
 }
@@ -35,6 +36,10 @@ const userSchema = new Schema<User>(
       type: String,
       trim: true,
       maxlength: 120,
+    },
+    orders: {
+      type: [{ type: Schema.Types.ObjectId, ref: 'Order' }],
+      default: [],
     },
   },
   {

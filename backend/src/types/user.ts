@@ -13,6 +13,7 @@ export interface RegisterUserInput {
     id: string;
     email: string;
     name?: string;
+    orders: string[];
     createdAt: Date;
     updatedAt: Date;
   }
