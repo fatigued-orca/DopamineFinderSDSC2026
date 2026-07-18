@@ -7,6 +7,8 @@ import { notFoundHandler } from './middleware/notFound';
 import { shipmentRoutes } from './routes/shipmentRoutes';
 import { productRoutes } from './routes/productRoutes';
 import { trainingNoteRoutes } from './routes/trainingNoteRoutes';
+import { authRoutes } from './routes/authRoutes';
+import { devUserRoutes } from './routes/devUserRoutes';
 
 async function startServer(): Promise<void> {
 	await mongoose.connect(DATABASE_URL);
@@ -23,10 +25,12 @@ async function startServer(): Promise<void> {
 	app.use('/api/products', productRoutes);
 	app.use('/api/training-notes', trainingNoteRoutes);
 	app.use('/api/shipments', shipmentRoutes);
+	app.use('/api/auth', authRoutes);
+	app.use('/api/dev', devUserRoutes);
 	app.use(notFoundHandler);
 	app.use(errorHandler);
 
-	app.listen(PORT, () => {
+	app.listen(PORT, '0.0.0.0', () => {
 		console.log(`Server running on port ${PORT}`);
 	});
 }
