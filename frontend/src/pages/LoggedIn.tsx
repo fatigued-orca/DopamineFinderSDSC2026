@@ -1,7 +1,16 @@
-import { Link } from "react-router-dom";
+import { useEffect } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import "./Login.css";
 
 function LoggedIn() {
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    const redirectTimer = window.setTimeout(() => navigate("/", { replace: true }), 1500);
+
+    return () => window.clearTimeout(redirectTimer);
+  }, [navigate]);
+
   return (
     <main className="login-page">
       <Link className="auth-brand" to="/" aria-label="DPMN home">
@@ -20,7 +29,7 @@ function LoggedIn() {
           <div className="login-card success-card">
             <div className="sparkle">✦</div>
             <h2>you&apos;ve logged in!</h2>
-            <p className="subtitle">Welcome to DPMN</p>
+            <p className="subtitle">Welcome to DPMN. Taking you home...</p>
           </div>
         </div>
       </section>
