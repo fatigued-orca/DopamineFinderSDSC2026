@@ -1,21 +1,28 @@
 import React from "react";
-import { Route, Routes } from "react-router";
-import LandingPage from "./LandingPage"; // 1. Import your new page component
-import { TrackShipmentPage } from "./pages/TrackShipmentPage";
+import { BrowserRouter as Router, Route, Routes } from "react-router-dom";
+import LandingPage from "./LandingPage";
+import ChangePassword from "./pages/ChangePassword";
+import ForgotPassword from "./pages/ForgotPassword";
+import LoggedIn from "./pages/LoggedIn";
+import Login from "./pages/Login";
+import Register from "./pages/Register";
 import ProfilePage from "./pages/Profile/Profile";
-import './app.css'
+import { TrackShipmentPage } from "./pages/TrackShipmentPage";
 
 function App() {
   return (
-    <Routes>
-      {/* 2. Map your component to the root path */}
-      <Route path="/" element={<LandingPage />} />
-
-      {/* Avalon's package tracker path mapping will be right below it */}
-      <Route path="/track/:trackingNumber" element={<TrackShipmentPage />} />
-
-      <Route path="/profile/:userId" element={<ProfilePage />} />
-    </Routes>
+    <Router>
+      <Routes>
+        <Route path="/" element={<LandingPage />} />
+        <Route path="/login" element={<Login />} />
+        <Route path="/register" element={<Register />} />
+        <Route path="/forgot-password" element={<ForgotPassword />} />
+        <Route path="/change-password" element={<ChangePassword />} />
+        <Route path="/logged-in" element={<LoggedIn />} />
+        <Route path="/profile/:userId" element={<ProfilePage />} />
+        <Route path="/track/:trackingNumber" element={<TrackShipmentPage />} />
+      </Routes>
+    </Router>
   );
 }
 

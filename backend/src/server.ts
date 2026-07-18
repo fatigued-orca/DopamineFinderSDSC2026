@@ -5,9 +5,11 @@ import { DATABASE_URL, PORT } from "./config";
 import dns from 'node:dns/promises';
 import { errorHandler } from "./middleware/errorHandler";
 import { notFoundHandler } from "./middleware/notFound";
-import { shipmentRoutes } from "./routes/shipmentRoutes";
+import { authRoutes } from "./routes/authRoutes";
+import { devUserRoutes } from "./routes/devUserRoutes";
 import { productRoutes } from "./routes/productRoutes";
 import { profileRoutes } from './routes/profileRoutes';
+import { shipmentRoutes } from "./routes/shipmentRoutes";
 import { trainingNoteRoutes } from "./routes/trainingNoteRoutes";
 
 async function startServer(): Promise<void> {
@@ -27,10 +29,12 @@ async function startServer(): Promise<void> {
   app.use('/api/training-notes', trainingNoteRoutes);
   app.use("/api/shipments", shipmentRoutes);
 	app.use('/api/profile', profileRoutes);
-	app.use(notFoundHandler);
-	app.use(errorHandler);
+  app.use("/api/auth", authRoutes);
+  app.use("/api/dev", devUserRoutes);
+  app.use(notFoundHandler);
+  app.use(errorHandler);
 
-  app.listen(PORT, () => {
+  app.listen(PORT, "0.0.0.0", () => {
     console.log(`Server running on port ${PORT}`);
   });
 }
