@@ -1,22 +1,22 @@
 import { useEffect, useRef, useState } from "react";
-import { ApiError, getShipmentById } from "../api/shipments";
+import { ApiError, getShipmentByTrackingNumber } from "../api/shipments";
 import type { ShipmentView } from "../types/shipment";
 
 // The backend computes status/position live from the current time, so a
 // single fetch goes stale — this polls to keep the screen updated.
 const POLL_INTERVAL_MS = 90_000;
 
-export function useShipment(shipmentId: string | undefined) {
+export function useShipment(trackingNumber: string | undefined) {
   const [shipment, setShipment] = useState<ShipmentView | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const hasDataRef = useRef(false);
 
   useEffect(() => {
-    if (!shipmentId) {
+    if (!trackingNumber) {
       setIsLoading(false);
       setShipment(null);
-      setError("No shipment id in the URL.");
+      setError("No tracking number in the URL.");
       return;
     }
 
@@ -26,7 +26,7 @@ export function useShipment(shipmentId: string | undefined) {
 
     async function load() {
       try {
-        const data = await getShipmentById(shipmentId!);
+        const data = await getShipmentByTrackingNumber(trackingNumber!);
         if (cancelled) return;
 
         hasDataRef.current = true;
@@ -56,13 +56,13 @@ export function useShipment(shipmentId: string | undefined) {
     load();
     intervalId = setInterval(load, POLL_INTERVAL_MS);
 
-    // runs when shipmentId changes or the component unmounts, so we
+    // runs when trackingNumber changes or the component unmounts, so we
     // never leave a timer running against a page that's no longer visible.
     return () => {
       cancelled = true;
       if (intervalId) clearInterval(intervalId);
     };
-  }, [shipmentId]);
+  }, [trackingNumber]);
 
   return { shipment, isLoading, error };
 }

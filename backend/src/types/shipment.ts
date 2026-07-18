@@ -19,13 +19,10 @@ export interface Courier {
 
 export interface ShipmentItemInput {
   productId: string;
-  name: string;
-  productImageURL?: string;
+  quantity: number;
 }
 
 export interface CreateShipmentsInput {
-  orderId: string;
-  userId: string;
   shippingAddress: Address;
   items: ShipmentItemInput[];
 }

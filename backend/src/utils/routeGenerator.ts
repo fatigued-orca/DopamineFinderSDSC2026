@@ -41,6 +41,18 @@ export function pickCourier(): Courier {
   return COURIERS[Math.floor(Math.random() * COURIERS.length)];
 }
 
+const TRACKING_NUMBER_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ0123456789"; // no I/O — avoids look-alike confusion
+
+// Carrier-style tracking code, e.g. "DPMN-4F8K2N7XQ1". Collisions are caught by
+// the schema's unique index; at this volume they're not worth pre-checking for.
+export function generateTrackingNumber(): string {
+  let code = "";
+  for (let i = 0; i < 10; i += 1) {
+    code += TRACKING_NUMBER_CHARS[Math.floor(Math.random() * TRACKING_NUMBER_CHARS.length)];
+  }
+  return `DPMN-${code}`;
+}
+
 function pickMidStops(): typeof MID_STOPS {
   const count = MIN_MID_STOPS + Math.floor(Math.random() * (MAX_MID_STOPS - MIN_MID_STOPS + 1));
   const shuffled = [...MID_STOPS].sort(() => Math.random() - 0.5);
