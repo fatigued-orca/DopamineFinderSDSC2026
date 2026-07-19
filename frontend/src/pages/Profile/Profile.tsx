@@ -211,19 +211,23 @@ export default function Profile() {
 
 function formatPurchaseStatus(status: string): Purchase["status"]{
   switch (status.trim().toLowerCase()) {
-    case "placed":
+    case "order placed":
+    case "order_placed":
       return "Placed";
 
     case "shipped":
       return "Shipped";
 
     case "out for delivery":
+    case "out_for_delivery":
       return "Out for Delivery";
 
     case "delivered":
       return "Delivered";
 
-    default: return "Unknown..."
+    default: 
+      console.warn("Unknown purchase status received:", status);
+      return "Unknown..."
 
   }
 }
