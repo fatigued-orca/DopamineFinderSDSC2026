@@ -6,6 +6,7 @@ export type Purchase = {
   name: string;
   imageURL?: string;
   date: string;
+  quantity: number;
   status: "Placed" | "Shipped" | "Out for Delivery" | "Delivered" | "Lost" | "Unknown..."; 
   price: number;
 };
@@ -37,7 +38,7 @@ export default function PurchaseHistory({ purchases }: PurchaseHistoryProps) {
 
             <div className="purchase-details">
               <h3>{purchase.name}</h3>
-              <p>{purchase.date}</p>
+              <p>{purchase.date} · Quantity: {purchase.quantity}</p>
             </div>
 
             <span

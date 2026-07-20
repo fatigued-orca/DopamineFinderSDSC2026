@@ -2,8 +2,7 @@ import type { Request, Response, NextFunction } from 'express';
 import {
 	getProfilePageData,
 	getPurchaseHistoryForUser,
-	updateProfileByUserId,
-	getAllProfiles
+	getAllProfileUsers
 } from '../services/profileService';
 import { asyncHandler } from '../utils/asyncHandler';
 import { HttpError } from '../utils/httpError';
@@ -19,17 +18,6 @@ export const getProfile = asyncHandler(async (request: Request, response: Respon
 	response.json(profileData);
 });
 
-export const updateProfile = asyncHandler(async (request: Request, response: Response) => {
-	const { userId } = request.params;
-
-	if (Array.isArray(userId)) {
-		throw new HttpError(400, 'Invalid user id.');
-	}
-
-	const updatedProfile = await updateProfileByUserId(userId, request.body);
-	response.json(updatedProfile);
-});
-
 export const getPurchaseHistory = asyncHandler(async (request: Request, response: Response) => {
 	const { userId } = request.params;
 
@@ -42,13 +30,13 @@ export const getPurchaseHistory = asyncHandler(async (request: Request, response
 });
 
 export async function getAllProfilesController(
-  req: Request,
-  res: Response,
-  next: NextFunction,
+	_request: Request,
+	response: Response,
+	next: NextFunction,
 ) {
 	try {
-		const profiles = await getAllProfiles();
-		res.status(200).json(profiles);
+		const users = await getAllProfileUsers();
+		response.status(200).json(users);
 	} catch (error) {
 		next(error);
 	}

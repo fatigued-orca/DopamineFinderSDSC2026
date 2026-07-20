@@ -1,5 +1,5 @@
 type User = {
-  username: string;
+  name: string;
   email: string;
   memberSince: string;
 };
@@ -16,8 +16,8 @@ export default function ProfileInfoCard({ user }: ProfileInfoCardProps) {
           <div className="info-icon blue">👤</div>
 
           <div className="info-text">
-            <p>username</p>
-            <strong>{user.username}</strong>
+            <p>Name</p>
+            <strong>{user.name}</strong>
           </div>
         </div>
 
@@ -25,7 +25,7 @@ export default function ProfileInfoCard({ user }: ProfileInfoCardProps) {
           <div className="info-icon pink">✉</div>
 
           <div className="info-text">
-            <p>email</p>
+            <p>Email</p>
             <strong>{user.email}</strong>
           </div>
         </div>
@@ -34,7 +34,7 @@ export default function ProfileInfoCard({ user }: ProfileInfoCardProps) {
           <div className="info-icon green">▣</div>
 
           <div className="info-text">
-            <p>member since</p>
+            <p>Member Since</p>
             <strong>{user.memberSince}</strong>
           </div>
         </div>

@@ -221,12 +221,18 @@
     minmax(0, 0.9fr)
     minmax(280px, 1.1fr);
   gap: 30px;
-  align-items: center;
+  align-items: start;
 }
 
 .total-spent,
 .expensive-item {
   min-width: 0;
+}
+
+.total-spent {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
 }
 
 .card-label {
@@ -258,7 +264,7 @@
 .total-amount {
   width: 100%;
   min-width: 0;
-  margin: 86px 0 0;
+  margin: 55px 0 0;
   font-weight: 800;
   line-height: 1.1;
   white-space: nowrap;

@@ -9,14 +9,11 @@ import PurchaseHistory, { type Purchase } from "../../components/Profile/Purchas
 import "./Profile.css";
 
 type ProfileApiData = {
-  _id: string;
-  userId: string;
-  firstName: string;
-  lastName: string;
-  username: string;
+  id: string;
+  name: string;
   email: string;
   createdAt: string;
-  updatedAt: string;
+  // updatedAt: string;
 };
 
 type MostExpensiveItem = {
@@ -99,6 +96,7 @@ export default function Profile() {
                 day: "numeric",
                 year: "numeric",
               }),
+              quantity: purchase.quantity,
               status: formatPurchaseStatus(
                 purchase.status,
               ),
@@ -163,10 +161,25 @@ export default function Profile() {
     );
   }
 
-  const initials = `${profile.firstName.charAt(0)}${profile.lastName.charAt(0)}`.toUpperCase();
+  function getInitials(name: string): string {
+    const parts = name.trim().split(/\s+/).filter(Boolean);
+
+    if (parts.length === 0) {
+      return "?";
+    }
+
+    if (parts.length === 1) {
+      return parts[0].charAt(0).toUpperCase();
+    }
+
+    return `${parts[0].charAt(0)}${parts[parts.length - 1].charAt(0)}`.toUpperCase();
+  }
+
+
+  const initials = getInitials(profile.name);
 
   const user = {
-    username: profile.username,
+    name: profile.name || "Unnamed user!!",
     email: profile.email,
     memberSince: new Date(profile.createdAt).toLocaleDateString("en-US", {
       month: "short",
