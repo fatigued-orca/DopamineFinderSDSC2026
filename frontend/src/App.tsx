@@ -8,12 +8,9 @@ import Login from "./pages/Login";
 import Register from "./pages/Register";
 import ProfilePage from "./pages/Profile/Profile";
 import { TrackShipmentPage } from "./pages/TrackShipmentPage";
-<<<<<<< HEAD
 // (Avalon's location tracker imports will be here too)
 import PurchaseHistoryPage from "./pages/PurchaseHistory/PurchaseHistoryPage";
 import OrderSummaryPage from "./pages/PurchaseHistory/OrderSummaryPage";
-=======
->>>>>>> feature/profile-page
 
 function App() {
   return (
