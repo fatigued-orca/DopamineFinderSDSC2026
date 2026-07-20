@@ -2,13 +2,16 @@ import cors from "cors";
 import express from "express";
 import mongoose from "mongoose";
 import { DATABASE_URL, PORT } from "./config";
+import dns from "node:dns/promises";
 import { errorHandler } from "./middleware/errorHandler";
 import { notFoundHandler } from "./middleware/notFound";
 import { shipmentRoutes } from "./routes/shipmentRoutes";
 import { productRoutes } from "./routes/productRoutes";
+import { purchaseHistoryRoutes } from "./routes/purchaseHistoryRoutes";
 import { trainingNoteRoutes } from "./routes/trainingNoteRoutes";
 
 async function startServer(): Promise<void> {
+  dns.setServers(['1.1.1.1', '8.8.8.8']);
   await mongoose.connect(DATABASE_URL);
 
   const app = express();
@@ -23,6 +26,7 @@ async function startServer(): Promise<void> {
   app.use("/api/products", productRoutes);
   app.use("/api/training-notes", trainingNoteRoutes);
   app.use("/api/shipments", shipmentRoutes);
+  app.use("/api/purchase-history", purchaseHistoryRoutes);
   app.use(notFoundHandler);
   app.use(errorHandler);
 
