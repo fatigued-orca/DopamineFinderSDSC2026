@@ -6,7 +6,7 @@ export default function ProfileHeader({ initials }: ProfileHeaderProps) {
   return (
     <section className="profile-title-row">
       <div className="profile-heading">
-        <span className="sparkle">✦</span>
+        {/* <span className="sparkle">✦</span> */}
 
         <div className="avatar-header">
           {initials}
