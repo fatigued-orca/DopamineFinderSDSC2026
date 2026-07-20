@@ -1,0 +1,8 @@
+.stickersWrap {
+  position: relative;
+  min-height: 100vh;
+}
+
+.stickersLayer {
+  z-index: 0;
+}
