@@ -1,0 +1,8 @@
+name: Local Qwen3.6-27B
+version: 1.0.0 
+schema: v1
+models:
+  - name: Qwen3.6-27B Local
+    provider: lmstudio
+    model: qwen/qwen3.6-27b
+    apiBase: http://localhost:1234/v1
