@@ -2,7 +2,6 @@ import { Router } from 'express';
 import {
 	getProfile,
 	getPurchaseHistory,
-	// updateProfile,
 	getAllProfilesController
 } from '../controllers/profileController';
 
