@@ -1,12 +1,14 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useParams } from "react-router-dom";
 import { getPublicWishlistBoardItems, listPublicWishlistBoards } from "../api/publicWishlist";
 import { ApiError } from "../api/wishlist";
+import { useWishlist } from "../hooks/useWishlist";
 import type { WishlistBoard, WishlistItemView } from "../types/wishlist";
 import styles from "./WishlistPage.module.css";
 import { Navbar } from "../components/Navbar";
 import { BackgroundStickers } from "../components/BackgroundStickers";
-import { CartIcon } from "../components/icons";
+import { CartIcon, HeartIcon } from "../components/icons";
+import { useToast, ToastStack } from "../components/Toast";
 
 const CARD_BORDER_COLORS = ["#FF006D", "#3B82F6", "#84CC16", "#8B5CF6", "#F97316", "#EAB308"];
 
@@ -20,6 +22,13 @@ export function PublicWishlistPage() {
   const [isLoadingBoards, setIsLoadingBoards] = useState(true);
   const [isLoadingItems, setIsLoadingItems] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  // The viewer's own wishlist — separate from the boards/items being browsed
+  // above, which belong to the page owner. This is what powers the heart
+  // button's "save to one of my boards" menu on each card.
+  const { userId: myUserId, boards: myBoards, items: myItems, addItem: addToMyWishlist, moveItem: moveInMyWishlist } =
+    useWishlist();
+  const { toasts, showToast } = useToast();
 
   useEffect(() => {
     if (!userId) return;
@@ -75,8 +84,23 @@ export function PublicWishlistPage() {
     };
   }, [activeBoardId]);
 
+  async function handleSaveToMyBoard(productId: string, boardId: string) {
+    const existingMine = myItems.find((mine) => mine.productId === productId);
+    if (existingMine) {
+      if (existingMine.boardId !== boardId) {
+        await moveInMyWishlist(existingMine.id, boardId);
+      }
+    } else {
+      await addToMyWishlist(productId, boardId);
+    }
+
+    const board = myBoards.find((b) => b.id === boardId);
+    if (board) showToast(`Saved to "${board.name}"`);
+  }
+
   return (
     <div className={styles.page}>
+      <ToastStack toasts={toasts} />
       <BackgroundStickers isDark={false}>
         <Navbar />
 
@@ -127,6 +151,10 @@ export function PublicWishlistPage() {
                       key={item.id}
                       item={item}
                       borderColor={CARD_BORDER_COLORS[index % CARD_BORDER_COLORS.length]}
+                      myUserId={myUserId}
+                      myBoards={myBoards}
+                      myItems={myItems}
+                      onSaveToMyBoard={(boardId) => handleSaveToMyBoard(item.productId, boardId)}
                     />
                   ))}
                 </div>
@@ -143,8 +171,38 @@ function CenteredMessage({ text }: { text: string }) {
   return <div className={styles.centeredMessage}>{text}</div>;
 }
 
-function PublicWishlistCard({ item, borderColor }: { item: WishlistItemView; borderColor: string }) {
+function PublicWishlistCard({
+  item,
+  borderColor,
+  myUserId,
+  myBoards,
+  myItems,
+  onSaveToMyBoard,
+}: {
+  item: WishlistItemView;
+  borderColor: string;
+  myUserId: string | null;
+  myBoards: WishlistBoard[];
+  myItems: WishlistItemView[];
+  onSaveToMyBoard: (boardId: string) => void;
+}) {
+  const [isSaveMenuOpen, setIsSaveMenuOpen] = useState(false);
+  const [cartQuantity, setCartQuantity] = useState(1);
+  const menuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!isSaveMenuOpen) return;
+    function handleClickOutside(e: MouseEvent) {
+      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
+        setIsSaveMenuOpen(false);
+      }
+    }
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, [isSaveMenuOpen]);
+
   const price = item.productPrice ?? 0;
+  const myMatchingItem = myItems.find((mine) => mine.productId === item.productId);
 
   return (
     <div className={styles.card} style={{ borderColor, boxShadow: `0 4px 18px -4px ${borderColor}55` }}>
@@ -163,12 +221,69 @@ function PublicWishlistCard({ item, borderColor }: { item: WishlistItemView; bor
         </div>
 
         <div className={styles.cardActions}>
-          {/* Adding another user's public wishlist item to your own cart isn't
-              wired up yet — no cart persistence exists in the app. */}
-          <button type="button" className={styles.addToCartBtn} disabled title="Coming soon">
-            <CartIcon color="white" size={13} />
-            Add to Cart
-          </button>
+          <div className={styles.quantityRow}>
+            <button
+              type="button"
+              className={styles.quantityButton}
+              onClick={() => setCartQuantity((q) => Math.max(1, q - 1))}
+              aria-label="Decrease quantity"
+            >
+              -
+            </button>
+            <div className={styles.quantityValue}>{cartQuantity}</div>
+            <button
+              type="button"
+              className={styles.quantityButton}
+              onClick={() => setCartQuantity((q) => q + 1)}
+              aria-label="Increase quantity"
+            >
+              +
+            </button>
+
+            {myUserId && (
+              <div className={styles.moveMenuWrap} ref={menuRef}>
+                <button
+                  type="button"
+                  className={styles.moveBtn}
+                  onClick={() => setIsSaveMenuOpen((open) => !open)}
+                  aria-label="Save to one of my boards"
+                >
+                  <HeartIcon color="#FF006D" size={13} />
+                </button>
+                {isSaveMenuOpen && (
+                  <div className={styles.moveMenu}>
+                    <div className={styles.moveMenuLabel}>Save to my board</div>
+                    {myBoards.map((board) => (
+                      <button
+                        key={board.id}
+                        type="button"
+                        className={`${styles.moveMenuItem} ${
+                          myMatchingItem?.boardId === board.id ? styles.moveMenuItemActive : ""
+                        }`}
+                        onClick={() => {
+                          onSaveToMyBoard(board.id);
+                          setIsSaveMenuOpen(false);
+                        }}
+                      >
+                        {board.name}
+                        {myMatchingItem?.boardId === board.id && <span className={styles.moveMenuCheck}>✓</span>}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+
+          <div className={styles.buttonRow}>
+            <button type="button" className={styles.buyButton}>
+              Buy Now
+            </button>
+            <button type="button" className={styles.cartButton}>
+              <CartIcon color="white" size={13} />
+              Add to Cart
+            </button>
+          </div>
         </div>
       </div>
     </div>

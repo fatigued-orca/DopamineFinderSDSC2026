@@ -37,7 +37,21 @@ async function findOrCreateDefaultBoard(userId: string): Promise<WishlistBoardDo
     return existingDefault;
   }
 
-  return WishlistBoardModel.create({ userId, name: DEFAULT_BOARD_NAME, isDefault: true });
+  try {
+    return await WishlistBoardModel.create({ userId, name: DEFAULT_BOARD_NAME, isDefault: true });
+  } catch (error) {
+    // Defense-in-depth: two concurrent first-time writes for a user with no
+    // default board yet can both pass the findOne check above before either
+    // create lands; the unique partial index rejects the loser, which then
+    // just fetches the winner instead of surfacing a 500.
+    if (isDuplicateKeyError(error)) {
+      const winner = await WishlistBoardModel.findOne({ userId, isDefault: true }).exec();
+      if (winner) {
+        return winner;
+      }
+    }
+    throw error;
+  }
 }
 
 // WishlistBoard is sent to the client as this view, never as the raw
@@ -86,6 +100,11 @@ export async function toggleWishlistBoardVisibility(
 }
 
 export async function listWishlistBoards(userId: string) {
+  // Every user is guaranteed a default board — create it here (not just
+  // lazily on first item-add) so a brand-new user sees "My Wishlist"
+  // immediately instead of an empty board list.
+  await findOrCreateDefaultBoard(userId);
+
   const boards = await WishlistBoardModel.find({ userId }).sort({ isDefault: -1, createdAt: 1 }).exec();
   return boards.map(toWishlistBoardView);
 }

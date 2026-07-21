@@ -326,54 +326,79 @@ body {
 }
 .cardActions {
   display: flex;
-  align-items: center;
-  gap: 6px;
+  flex-direction: column;
+  gap: 12px;
 }
-.addToCartBtn {
-  flex: 1;
+.quantityRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.quantityButton {
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(0, 0, 0, 0.12);
+  background: #ffffff;
+  font-size: 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+.quantityButton:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.08);
+}
+.quantityValue {
+  min-width: 32px;
+  height: 30px;
+  padding: 0 8px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(0, 0, 0, 0.1);
+  background: #f8fafc;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 0.85rem;
+}
+.buttonRow {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.buyButton,
+.cartButton {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
+  height: 34px;
+  border-radius: 999px;
+  border: none;
+  font-weight: 800;
   font-size: 12px;
-  font-weight: 700;
-  padding: 7px 0;
-  border-radius: 999px;
-  background: #030213;
+  letter-spacing: -0.01em;
   color: #ffffff;
-  border: none;
   cursor: pointer;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
 }
-.addToCartBtn:hover {
-  background: #1a1a2e;
+.buyButton {
+  background: linear-gradient(135deg, #ff006d, #d1005a);
+  box-shadow: 0 8px 16px rgba(255, 0, 109, 0.22);
 }
-.qtyStepper {
-  flex: 1;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 4px 10px;
-  border-radius: 999px;
-  background: #030213;
-  color: #ffffff;
+.cartButton {
+  background: #0a0a0a;
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.12);
 }
-.qtyBtn {
-  background: none;
-  border: none;
-  color: #ffffff;
-  font-size: 15px;
-  font-weight: 700;
-  cursor: pointer;
-  line-height: 1;
-  padding: 2px 6px;
-}
-.qtyValue {
-  font-size: 13px;
-  font-weight: 700;
+.buyButton:hover,
+.cartButton:hover {
+  transform: translateY(-2px);
 }
 .moveMenuWrap {
   position: relative;
   flex-shrink: 0;
+  margin-left: auto;
 }
 .moveBtn {
   width: 30px;

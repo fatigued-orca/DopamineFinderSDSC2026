@@ -5,6 +5,7 @@ import styles from "./WishlistPage.module.css";
 import { Navbar } from "../components/Navbar";
 import { BackgroundStickers } from "../components/BackgroundStickers";
 import { CartIcon, CloseIcon, HeartIcon } from "../components/icons";
+import { useToast, ToastStack } from "../components/Toast";
 import { DPMNcoloring } from "../lib/dpmncoloring";
 
 const CARD_BORDER_COLORS = [
@@ -65,6 +66,7 @@ export function WishlistPage() {
     removeItem,
   } = useWishlist();
 
+  const { toasts, showToast } = useToast();
   const [activeBoardId, setActiveBoardId] = useState<string | null>(null);
   const [sortBy, setSortBy] = useState<SortBy>("added");
   const [isNewBoardModalOpen, setIsNewBoardModalOpen] = useState(false);
@@ -101,6 +103,7 @@ export function WishlistPage() {
 
   return (
     <div className={styles.page}>
+      <ToastStack toasts={toasts} />
       <BackgroundStickers isDark={false}>
         <Navbar activeItem="Wishlist" />
 
@@ -151,7 +154,11 @@ export function WishlistPage() {
                       item={item}
                       boards={boards}
                       borderColor={CARD_BORDER_COLORS[index % CARD_BORDER_COLORS.length]}
-                      onMoveToBoard={(boardId) => moveItem(item.id, boardId)}
+                      onMoveToBoard={async (boardId) => {
+                        await moveItem(item.id, boardId);
+                        const board = boards.find((b) => b.id === boardId);
+                        if (board) showToast(`Saved to "${board.name}"`);
+                      }}
                       onRequestRemove={() => setRemoveCandidate(item)}
                     />
                   ))}
@@ -293,7 +300,7 @@ function WishlistCard({
   onRequestRemove: () => void;
 }) {
   const [isMoveMenuOpen, setIsMoveMenuOpen] = useState(false);
-  const [cartQuantity, setCartQuantity] = useState(0);
+  const [cartQuantity, setCartQuantity] = useState(1);
   const menuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -335,61 +342,64 @@ function WishlistCard({
         </div>
 
         <div className={styles.cardActions}>
-          {cartQuantity === 0 ? (
-            <button type="button" className={styles.addToCartBtn} onClick={() => setCartQuantity(1)}>
+          <div className={styles.quantityRow}>
+            <button
+              type="button"
+              className={styles.quantityButton}
+              onClick={() => setCartQuantity((q) => Math.max(1, q - 1))}
+              aria-label="Decrease quantity"
+            >
+              -
+            </button>
+            <div className={styles.quantityValue}>{cartQuantity}</div>
+            <button
+              type="button"
+              className={styles.quantityButton}
+              onClick={() => setCartQuantity((q) => q + 1)}
+              aria-label="Increase quantity"
+            >
+              +
+            </button>
+
+            <div className={styles.moveMenuWrap} ref={menuRef}>
+              <button
+                type="button"
+                className={styles.moveBtn}
+                onClick={() => setIsMoveMenuOpen((open) => !open)}
+                aria-label="Move to board"
+              >
+                <HeartIcon color="#FF006D" size={13} />
+              </button>
+              {isMoveMenuOpen && (
+                <div className={styles.moveMenu}>
+                  <div className={styles.moveMenuLabel}>Move to board</div>
+                  {boards.map((board) => (
+                    <button
+                      key={board.id}
+                      type="button"
+                      className={`${styles.moveMenuItem} ${board.id === item.boardId ? styles.moveMenuItemActive : ""}`}
+                      onClick={() => {
+                        onMoveToBoard(board.id);
+                        setIsMoveMenuOpen(false);
+                      }}
+                    >
+                      {board.name}
+                      {board.id === item.boardId && <span className={styles.moveMenuCheck}>✓</span>}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+
+          <div className={styles.buttonRow}>
+            <button type="button" className={styles.buyButton}>
+              Buy Now
+            </button>
+            <button type="button" className={styles.cartButton}>
               <CartIcon color="white" size={13} />
               Add to Cart
             </button>
-          ) : (
-            <div className={styles.qtyStepper}>
-              <button
-                type="button"
-                className={styles.qtyBtn}
-                onClick={() => setCartQuantity((q) => Math.max(0, q - 1))}
-                aria-label="Decrease quantity"
-              >
-                −
-              </button>
-              <span className={styles.qtyValue}>{cartQuantity}</span>
-              <button
-                type="button"
-                className={styles.qtyBtn}
-                onClick={() => setCartQuantity((q) => q + 1)}
-                aria-label="Increase quantity"
-              >
-                +
-              </button>
-            </div>
-          )}
-
-          <div className={styles.moveMenuWrap} ref={menuRef}>
-            <button
-              type="button"
-              className={styles.moveBtn}
-              onClick={() => setIsMoveMenuOpen((open) => !open)}
-              aria-label="Move to board"
-            >
-              <HeartIcon color="#FF006D" size={13} />
-            </button>
-            {isMoveMenuOpen && (
-              <div className={styles.moveMenu}>
-                <div className={styles.moveMenuLabel}>Move to board</div>
-                {boards.map((board) => (
-                  <button
-                    key={board.id}
-                    type="button"
-                    className={`${styles.moveMenuItem} ${board.id === item.boardId ? styles.moveMenuItemActive : ""}`}
-                    onClick={() => {
-                      onMoveToBoard(board.id);
-                      setIsMoveMenuOpen(false);
-                    }}
-                  >
-                    {board.name}
-                    {board.id === item.boardId && <span className={styles.moveMenuCheck}>✓</span>}
-                  </button>
-                ))}
-              </div>
-            )}
           </div>
         </div>
       </div>
