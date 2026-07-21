@@ -3,12 +3,8 @@ import cookieParser from "cookie-parser";
 import express from "express";
 import type { Server } from "node:http";
 import mongoose from "mongoose";
-<<<<<<< HEAD
-import { DATABASE_URL, PORT } from "./config";
-import dns from 'node:dns/promises';
-=======
 import { DATABASE_URL, FRONTEND_URL, PORT } from "./config";
->>>>>>> main
+import dns from 'node:dns/promises';
 import { errorHandler } from "./middleware/errorHandler";
 import { notFoundHandler } from "./middleware/notFound";
 import { authRoutes } from "./routes/authRoutes";
@@ -19,12 +15,8 @@ import { shipmentRoutes } from "./routes/shipmentRoutes";
 import { trainingNoteRoutes } from "./routes/trainingNoteRoutes";
 
 async function startServer(): Promise<void> {
-<<<<<<< HEAD
   dns.setServers(['1.1.1.1', '8.8.8.8']);
-  await mongoose.connect(DATABASE_URL);
-=======
   await mongoose.connect(DATABASE_URL, { serverSelectionTimeoutMS: 10_000 });
->>>>>>> main
 
   const app = express();
 
