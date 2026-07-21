@@ -22,9 +22,6 @@ function Login() {
               password,
             });
           
-            localStorage.setItem("user", JSON.stringify(response.data));
-            console.log("Saved user:", localStorage.getItem("user"));
-
             console.log("Login successful!");
             console.log(response.data);
             navigate("/logged-in");

@@ -1,13 +1,13 @@
 import React from "react";
 import { BrowserRouter as Router, Route, Routes } from "react-router-dom";
 import LandingPage from "./LandingPage";
-import { ProductViewPage } from './pages/ProductViewPage';
 import ChangePassword from "./pages/ChangePassword";
 import ForgotPassword from "./pages/ForgotPassword";
 import LoggedIn from "./pages/LoggedIn";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
 import ProfilePage from "./pages/Profile/Profile";
+import { ProductViewPage } from './pages/ProductViewPage';
 import { TrackShipmentPage } from "./pages/TrackShipmentPage";
 
 function App() {
