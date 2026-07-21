@@ -1,11 +1,14 @@
 import cors from "cors";
+import cookieParser from "cookie-parser";
 import express from "express";
 import mongoose from "mongoose";
-import { DATABASE_URL, PORT } from "./config";
+import { DATABASE_URL, FRONTEND_URL, PORT } from "./config";
 import { errorHandler } from "./middleware/errorHandler";
 import { notFoundHandler } from "./middleware/notFound";
-import { shipmentRoutes } from "./routes/shipmentRoutes";
+import { authRoutes } from "./routes/authRoutes";
+import { devUserRoutes } from "./routes/devUserRoutes";
 import { productRoutes } from "./routes/productRoutes";
+import { shipmentRoutes } from "./routes/shipmentRoutes";
 import { trainingNoteRoutes } from "./routes/trainingNoteRoutes";
 
 async function startServer(): Promise<void> {
@@ -13,8 +16,9 @@ async function startServer(): Promise<void> {
 
   const app = express();
 
-  app.use(cors());
+  app.use(cors({ origin: FRONTEND_URL, credentials: true }));
   app.use(express.json());
+  app.use(cookieParser());
 
   app.get("/", (_request, response) => {
     response.json({ status: "ok", message: "Backend is running." });
@@ -23,10 +27,12 @@ async function startServer(): Promise<void> {
   app.use("/api/products", productRoutes);
   app.use("/api/training-notes", trainingNoteRoutes);
   app.use("/api/shipments", shipmentRoutes);
+  app.use("/api/auth", authRoutes);
+  app.use("/api/dev", devUserRoutes);
   app.use(notFoundHandler);
   app.use(errorHandler);
 
-  app.listen(PORT, () => {
+  app.listen(PORT, "0.0.0.0", () => {
     console.log(`Server running on port ${PORT}`);
   });
 }
