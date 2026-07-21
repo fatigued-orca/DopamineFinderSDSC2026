@@ -28,22 +28,30 @@ export interface WishlistItemView {
 }
 
 export interface CreateWishlistBoardInput {
-  userId: string;
   name: string;
 }
 
 export interface AddWishlistItemInput {
-  userId: string;
   productId: string;
   boardId?: string;
 }
 
 export interface MoveWishlistItemInput {
-  userId: string;
   boardId: string;
 }
 
 export interface ToggleWishlistBoardVisibilityInput {
-  userId: string;
   isPublic: boolean;
+}
+
+// Response shape of GET /api/wishlist/public/boards/:boardId/items.
+export interface PublicWishlistBoardItems {
+  board: WishlistBoard;
+  items: WishlistItemView[];
+}
+
+// Response shape of GET /api/wishlist/public/users/:userId/boards.
+export interface PublicWishlistBoardsResponse {
+  owner: { id: string; name: string | null };
+  boards: WishlistBoard[];
 }

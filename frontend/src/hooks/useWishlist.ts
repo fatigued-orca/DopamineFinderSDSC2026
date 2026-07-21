@@ -5,6 +5,7 @@ import {
   createWishlistBoard,
   deleteWishlistBoard,
   deleteWishlistItem,
+  getCurrentUserId,
   listWishlistBoards,
   listWishlistItems,
   moveWishlistItem,
@@ -12,32 +13,27 @@ import {
 } from "../api/wishlist";
 import type { WishlistBoard, WishlistItemView } from "../types/wishlist";
 
-// Mirrors what feature/login-auth's Login page stores after a successful
-// login: localStorage.setItem("user", JSON.stringify(response.data)).
-function getCurrentUserId(): string | null {
-  const raw = localStorage.getItem("user");
-  if (!raw) {
-    return null;
-  }
-  return (JSON.parse(raw) as { id: string }).id;
-}
-
 export function useWishlist() {
-  const [userId] = useState(getCurrentUserId);
+  const [userId, setUserId] = useState<string | null>(null);
   const [boards, setBoards] = useState<WishlistBoard[]>([]);
   const [items, setItems] = useState<WishlistItemView[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   const refresh = useCallback(async () => {
-    if (!userId) {
-      setIsLoading(false);
-      return;
-    }
-
     try {
       setIsLoading(true);
-      const [boardList, itemList] = await Promise.all([listWishlistBoards(userId), listWishlistItems(userId)]);
+      const currentUserId = await getCurrentUserId();
+      setUserId(currentUserId);
+
+      if (!currentUserId) {
+        setBoards([]);
+        setItems([]);
+        setError(null);
+        return;
+      }
+
+      const [boardList, itemList] = await Promise.all([listWishlistBoards(), listWishlistItems()]);
       setBoards(boardList);
       setItems(itemList);
       setError(null);
@@ -46,7 +42,7 @@ export function useWishlist() {
     } finally {
       setIsLoading(false);
     }
-  }, [userId]);
+  }, []);
 
   useEffect(() => {
     refresh();
@@ -55,7 +51,7 @@ export function useWishlist() {
   const createBoard = useCallback(
     async (name: string) => {
       if (!userId) return;
-      const board = await createWishlistBoard({ userId, name });
+      const board = await createWishlistBoard({ name });
       setBoards((current) => [...current, board]);
       return board;
     },
@@ -65,7 +61,7 @@ export function useWishlist() {
   const deleteBoard = useCallback(
     async (boardId: string) => {
       if (!userId) return;
-      await deleteWishlistBoard(boardId, userId);
+      await deleteWishlistBoard(boardId);
       // Items on the deleted board get reassigned to the default board on
       // the backend, so a full refresh is the simplest way to pick that up.
       await refresh();
@@ -76,7 +72,7 @@ export function useWishlist() {
   const toggleBoardVisibility = useCallback(
     async (boardId: string, isPublic: boolean) => {
       if (!userId) return;
-      const updated = await toggleWishlistBoardVisibility(boardId, { userId, isPublic });
+      const updated = await toggleWishlistBoardVisibility(boardId, { isPublic });
       setBoards((current) => current.map((board) => (board.id === boardId ? updated : board)));
     },
     [userId],
@@ -85,7 +81,7 @@ export function useWishlist() {
   const addItem = useCallback(
     async (productId: string, boardId?: string) => {
       if (!userId) return;
-      const item = await addWishlistItem({ userId, productId, boardId });
+      const item = await addWishlistItem({ productId, boardId });
       setItems((current) => {
         const withoutExisting = current.filter((existing) => existing.id !== item.id);
         return [...withoutExisting, item];
@@ -98,7 +94,7 @@ export function useWishlist() {
   const moveItem = useCallback(
     async (itemId: string, boardId: string) => {
       if (!userId) return;
-      const updated = await moveWishlistItem(itemId, { userId, boardId });
+      const updated = await moveWishlistItem(itemId, { boardId });
       setItems((current) => current.map((item) => (item.id === itemId ? updated : item)));
     },
     [userId],
@@ -107,7 +103,7 @@ export function useWishlist() {
   const removeItem = useCallback(
     async (itemId: string) => {
       if (!userId) return;
-      await deleteWishlistItem(itemId, userId);
+      await deleteWishlistItem(itemId);
       setItems((current) => current.filter((item) => item.id !== itemId));
     },
     [userId],

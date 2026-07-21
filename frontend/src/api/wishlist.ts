@@ -1,3 +1,5 @@
+import { isAxiosError } from "axios";
+import { api } from "./axios";
 import type {
   AddWishlistItemInput,
   CreateWishlistBoardInput,
@@ -6,12 +8,6 @@ import type {
   WishlistBoard,
   WishlistItemView,
 } from "../types/wishlist";
-
-const BASE_URL = import.meta.env.VITE_API_URL;
-
-if (!BASE_URL) {
-  throw new Error("VITE_API_URL is not set. Add it to your .env file (e.g. VITE_API_URL=http://localhost:3000).");
-}
 
 // Thrown whenever the backend responds with a non-2xx status. Carries the
 // HTTP status code plus whatever message the backend put in { error }
@@ -24,80 +20,95 @@ export class ApiError extends Error {
   }
 }
 
-async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(`${BASE_URL}${path}`, {
-    headers: { "Content-Type": "application/json" },
-    ...init,
-  });
-
-  if (!response.ok) {
-    let message = response.statusText;
-    try {
-      const body = await response.json();
-      message = body.error ?? message;
-    } catch {
-      // response body wasn't JSON — fall back to the status text
-    }
-    throw new ApiError(response.status, message);
+function toApiError(error: unknown): ApiError {
+  if (isAxiosError(error)) {
+    const message = (error.response?.data as { error?: string } | undefined)?.error ?? error.message;
+    return new ApiError(error.response?.status ?? 0, message);
   }
-
-  return response.json() as Promise<T>;
+  return new ApiError(0, "Something went wrong.");
 }
 
-export function createWishlistBoard(input: CreateWishlistBoardInput): Promise<WishlistBoard> {
-  return request<WishlistBoard>("/api/wishlist/boards", {
-    method: "POST",
-    body: JSON.stringify(input),
-  });
+// Resolves the current logged-in user's id from the login feature's
+// existing session cookie via GET /auth/me. Returns null if the cookie is
+// missing/expired (401) rather than throwing, since "not logged in" is an
+// expected state here, not an error.
+export async function getCurrentUserId(): Promise<string | null> {
+  try {
+    const { data } = await api.get<{ id: string }>("/auth/me");
+    return data.id;
+  } catch (error) {
+    if (isAxiosError(error) && error.response?.status === 401) {
+      return null;
+    }
+    throw toApiError(error);
+  }
 }
 
-export function listWishlistBoards(userId: string): Promise<WishlistBoard[]> {
-  return request<WishlistBoard[]>(`/api/wishlist/boards?userId=${encodeURIComponent(userId)}`);
+export async function createWishlistBoard(input: CreateWishlistBoardInput): Promise<WishlistBoard> {
+  try {
+    return (await api.post<WishlistBoard>("/wishlist/boards", input)).data;
+  } catch (error) {
+    throw toApiError(error);
+  }
 }
 
-export function deleteWishlistBoard(
+export async function listWishlistBoards(): Promise<WishlistBoard[]> {
+  try {
+    return (await api.get<WishlistBoard[]>("/wishlist/boards")).data;
+  } catch (error) {
+    throw toApiError(error);
+  }
+}
+
+export async function deleteWishlistBoard(
   boardId: string,
-  userId: string,
 ): Promise<{ deletedBoardId: string; reassignedItemCount: number }> {
-  return request(`/api/wishlist/boards/${boardId}?userId=${encodeURIComponent(userId)}`, {
-    method: "DELETE",
-  });
+  try {
+    return (await api.delete(`/wishlist/boards/${boardId}`)).data;
+  } catch (error) {
+    throw toApiError(error);
+  }
 }
 
-export function toggleWishlistBoardVisibility(
+export async function toggleWishlistBoardVisibility(
   boardId: string,
   input: ToggleWishlistBoardVisibilityInput,
 ): Promise<WishlistBoard> {
-  return request<WishlistBoard>(`/api/wishlist/boards/${boardId}/visibility`, {
-    method: "PATCH",
-    body: JSON.stringify(input),
-  });
-}
-
-export function addWishlistItem(input: AddWishlistItemInput): Promise<WishlistItemView> {
-  return request<WishlistItemView>("/api/wishlist/items", {
-    method: "POST",
-    body: JSON.stringify(input),
-  });
-}
-
-export function listWishlistItems(userId: string, boardId?: string): Promise<WishlistItemView[]> {
-  const query = new URLSearchParams({ userId });
-  if (boardId) {
-    query.set("boardId", boardId);
+  try {
+    return (await api.patch<WishlistBoard>(`/wishlist/boards/${boardId}/visibility`, input)).data;
+  } catch (error) {
+    throw toApiError(error);
   }
-  return request<WishlistItemView[]>(`/api/wishlist/items?${query.toString()}`);
 }
 
-export function moveWishlistItem(itemId: string, input: MoveWishlistItemInput): Promise<WishlistItemView> {
-  return request<WishlistItemView>(`/api/wishlist/items/${itemId}/board`, {
-    method: "PATCH",
-    body: JSON.stringify(input),
-  });
+export async function addWishlistItem(input: AddWishlistItemInput): Promise<WishlistItemView> {
+  try {
+    return (await api.post<WishlistItemView>("/wishlist/items", input)).data;
+  } catch (error) {
+    throw toApiError(error);
+  }
 }
 
-export function deleteWishlistItem(itemId: string, userId: string): Promise<{ deletedItemId: string }> {
-  return request(`/api/wishlist/items/${itemId}?userId=${encodeURIComponent(userId)}`, {
-    method: "DELETE",
-  });
+export async function listWishlistItems(boardId?: string): Promise<WishlistItemView[]> {
+  try {
+    return (await api.get<WishlistItemView[]>("/wishlist/items", { params: boardId ? { boardId } : undefined })).data;
+  } catch (error) {
+    throw toApiError(error);
+  }
+}
+
+export async function moveWishlistItem(itemId: string, input: MoveWishlistItemInput): Promise<WishlistItemView> {
+  try {
+    return (await api.patch<WishlistItemView>(`/wishlist/items/${itemId}/board`, input)).data;
+  } catch (error) {
+    throw toApiError(error);
+  }
+}
+
+export async function deleteWishlistItem(itemId: string): Promise<{ deletedItemId: string }> {
+  try {
+    return (await api.delete(`/wishlist/items/${itemId}`)).data;
+  } catch (error) {
+    throw toApiError(error);
+  }
 }

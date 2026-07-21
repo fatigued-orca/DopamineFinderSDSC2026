@@ -9,6 +9,7 @@ import Register from "./pages/Register";
 import { ProductViewPage } from './pages/ProductViewPage';
 import { TrackShipmentPage } from "./pages/TrackShipmentPage";
 import { WishlistPage } from "./pages/WishlistPage";
+import { PublicWishlistPage } from "./pages/PublicWishlistPage";
 
 function App() {
   return (
@@ -23,6 +24,7 @@ function App() {
         <Route path="/products/:productId" element={<ProductViewPage />} />
         <Route path="/track/:trackingNumber" element={<TrackShipmentPage />} />
         <Route path="/wishlist" element={<WishlistPage />} />
+        <Route path="/users/:userId/wishlist" element={<PublicWishlistPage />} />
       </Routes>
     </Router>
   );

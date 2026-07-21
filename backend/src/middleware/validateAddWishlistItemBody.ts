@@ -3,12 +3,7 @@ import { Types } from "mongoose";
 import { HttpError } from "../utils/httpError";
 
 export function validateAddWishlistItemBody(request: Request, _response: Response, next: NextFunction): void {
-  const { userId, productId, boardId } = request.body as Record<string, unknown>;
-
-  if (typeof userId !== "string" || !Types.ObjectId.isValid(userId)) {
-    next(new HttpError(400, "A valid userId is required."));
-    return;
-  }
+  const { productId, boardId } = request.body as Record<string, unknown>;
 
   if (typeof productId !== "string" || !Types.ObjectId.isValid(productId)) {
     next(new HttpError(400, "A valid productId is required."));

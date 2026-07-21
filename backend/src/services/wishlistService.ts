@@ -57,20 +57,24 @@ export function toWishlistBoardView(board: WishlistBoardDocument) {
   };
 }
 
-export async function createWishlistBoard(input: CreateWishlistBoardInput) {
-  await assertUserExists(input.userId);
+export async function createWishlistBoard(userId: string, input: CreateWishlistBoardInput) {
+  await assertUserExists(userId);
 
-  const board = await WishlistBoardModel.create({ userId: input.userId, name: input.name, isDefault: false });
+  const board = await WishlistBoardModel.create({ userId, name: input.name, isDefault: false });
   return toWishlistBoardView(board);
 }
 
-export async function toggleWishlistBoardVisibility(boardId: string, input: ToggleWishlistBoardVisibilityInput) {
+export async function toggleWishlistBoardVisibility(
+  userId: string,
+  boardId: string,
+  input: ToggleWishlistBoardVisibilityInput,
+) {
   if (!Types.ObjectId.isValid(boardId)) {
     throw new HttpError(400, "Invalid board id.");
   }
 
   const board = await WishlistBoardModel.findOneAndUpdate(
-    { _id: boardId, userId: input.userId },
+    { _id: boardId, userId },
     { isPublic: input.isPublic },
     { returnDocument: "after" },
   ).exec();
@@ -139,8 +143,8 @@ export function toWishlistItemView(item: WishlistItemDocument, product: ProductD
   };
 }
 
-export async function addWishlistItem(input: AddWishlistItemInput) {
-  const { userId, productId } = input;
+export async function addWishlistItem(userId: string, input: AddWishlistItemInput) {
+  const { productId } = input;
 
   await assertUserExists(userId);
 
@@ -205,12 +209,12 @@ export async function listWishlistItems(userId: string, boardId?: string) {
   return items.map((item) => toWishlistItemView(item, products.get(item.productId.toString())));
 }
 
-export async function moveWishlistItem(itemId: string, input: MoveWishlistItemInput) {
+export async function moveWishlistItem(userId: string, itemId: string, input: MoveWishlistItemInput) {
   if (!Types.ObjectId.isValid(itemId)) {
     throw new HttpError(400, "Invalid item id.");
   }
 
-  const { userId, boardId } = input;
+  const { boardId } = input;
 
   const board = await WishlistBoardModel.findOne({ _id: boardId, userId }).exec();
   if (!board) {
@@ -241,4 +245,51 @@ export async function deleteWishlistItem(userId: string, itemId: string) {
   }
 
   return { deletedItemId: item.id };
+}
+
+export async function listPublicWishlistBoards(ownerUserId: string) {
+  if (!Types.ObjectId.isValid(ownerUserId)) {
+    throw new HttpError(400, "Invalid userId.");
+  }
+
+  const owner = await UserModel.findById(ownerUserId).exec();
+  if (!owner) {
+    throw new HttpError(404, "User not found.");
+  }
+
+  const boards = await WishlistBoardModel.find({ userId: ownerUserId, isPublic: true })
+    .sort({ isDefault: -1, createdAt: 1 })
+    .exec();
+
+  return {
+    owner: { id: owner.id, name: owner.name ?? null },
+    boards: boards.map(toWishlistBoardView),
+  };
+}
+
+async function findPublicBoardOrThrow(boardId: string): Promise<WishlistBoardDocument> {
+  if (!Types.ObjectId.isValid(boardId)) {
+    throw new HttpError(400, "Invalid board id.");
+  }
+
+  const board = await WishlistBoardModel.findOne({ _id: boardId, isPublic: true }).exec();
+  if (!board) {
+    // Same 404 whether the board doesn't exist or exists but is private —
+    // never leaks which, same convention as the owner-scoped queries above.
+    throw new HttpError(404, "Board not found or is no longer public.");
+  }
+
+  return board;
+}
+
+export async function listPublicWishlistItems(boardId: string) {
+  const board = await findPublicBoardOrThrow(boardId);
+
+  const items = await WishlistItemModel.find({ boardId: board._id }).sort({ createdAt: -1 }).exec();
+  const products = await fetchProductsById(items.map((item) => item.productId));
+
+  return {
+    board: toWishlistBoardView(board),
+    items: items.map((item) => toWishlistItemView(item, products.get(item.productId.toString()))),
+  };
 }
