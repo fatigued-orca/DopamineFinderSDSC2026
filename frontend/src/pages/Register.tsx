@@ -31,7 +31,6 @@ function Register() {
         password,
       });
 
-      localStorage.setItem("user", JSON.stringify(response.data));
       console.log("Register successful!");
       console.log(response.data);
       navigate("/logged-in");

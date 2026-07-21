@@ -33,11 +33,10 @@ function ChangePassword() {
     setIsChanging(true);
 
     try {
-      const response = await api.post("/auth/reset-password", {
+      await api.post("/auth/reset-password", {
         token,
         password,
       });
-      localStorage.setItem("user", JSON.stringify(response.data));
       setMessage("Password changed.");
       navigate("/logged-in");
     } catch (requestError) {

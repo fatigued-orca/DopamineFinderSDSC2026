@@ -18,3 +18,10 @@ frontend/.vite/
 
 # VS Code
 .vscode/
+
+# Continue agent configs
+continue.config.json
+continue.keybindings.json
+continue.settings.json
+.continue/agents/
+

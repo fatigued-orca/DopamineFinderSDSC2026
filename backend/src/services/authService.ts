@@ -61,6 +61,16 @@ export async function loginUser(input: LoginUserInput): Promise<UserResponse> {
   return toUserResponse(user);
 }
 
+export async function getUserById(userId: string): Promise<UserResponse> {
+  const user = await UserModel.findById(userId).exec();
+
+  if (!user) {
+    throw new HttpError(401, 'Authenticated user no longer exists.');
+  }
+
+  return toUserResponse(user);
+}
+
 function hashResetToken(token: string): string {
   return crypto.createHash('sha256').update(token).digest('hex');
 }
