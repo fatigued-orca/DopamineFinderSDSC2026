@@ -212,6 +212,9 @@ export default function Profile() {
               itemImageURL={
                 stats.mostExpensiveItem?.productImageURL
               }
+              productId={
+                stats.mostExpensiveItem?.productId
+              }
             />
           </section>
 

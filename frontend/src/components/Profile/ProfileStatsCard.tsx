@@ -1,12 +1,16 @@
 import { useEffect, useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
+
 type ProfileStatsCardProps = {
   totalSpent: number;
   itemName: string;
   itemPrice: number | null;
   itemImageURL?: string;
+  productId?: string;
 };
 
-export default function ProfileStatsCard({ totalSpent, itemName, itemPrice, itemImageURL }: ProfileStatsCardProps) {
+export default function ProfileStatsCard({ totalSpent, itemName, itemPrice, itemImageURL, productId }: ProfileStatsCardProps) {
+  const navigate = useNavigate();
   const formattedTotal = totalSpent.toLocaleString("en-US", {
     style: "currency",
     currency: "USD",
@@ -87,7 +91,11 @@ export default function ProfileStatsCard({ totalSpent, itemName, itemPrice, item
               </p>
             )}
 
-            <button type="button">
+            <button type="button" disabled={!productId} onClick={() => {
+              if (productId) {
+                navigate(`/products/${productId}`);
+              }
+            }}>
               View item
             </button>
           </div>
