@@ -1,0 +1,59 @@
+import type { Request, Response } from 'express';
+import {
+  changePassword,
+  getUserById,
+  loginUser,
+  registerUser,
+  requestPasswordReset,
+} from '../services/authService';
+import { asyncHandler } from '../utils/asyncHandler';
+import type { AuthenticatedRequest } from '../middleware/requireAuth';
+import { SESSION_COOKIE_NAME, SESSION_MAX_AGE_MS, createSessionToken } from '../utils/authSession';
+
+function setSessionCookie(response: Response, userId: string): void {
+  response.cookie(SESSION_COOKIE_NAME, createSessionToken(userId), {
+    httpOnly: true,
+    sameSite: 'lax',
+    secure: process.env.NODE_ENV === 'production',
+    maxAge: SESSION_MAX_AGE_MS,
+    path: '/',
+  });
+}
+
+export const register = asyncHandler(async (request: Request, response: Response) => {
+  const user = await registerUser(request.body);
+  setSessionCookie(response, user.id);
+  response.status(201).json(user);
+});
+
+export const login = asyncHandler(async (request: Request, response: Response) => {
+  const user = await loginUser(request.body);
+  setSessionCookie(response, user.id);
+  response.json(user);
+});
+
+export const getCurrentUser = asyncHandler(async (request: Request, response: Response) => {
+  const user = await getUserById((request as AuthenticatedRequest).userId);
+  response.json(user);
+});
+
+export const logout = asyncHandler(async (_request: Request, response: Response) => {
+  response.clearCookie(SESSION_COOKIE_NAME, {
+    httpOnly: true,
+    sameSite: 'lax',
+    secure: process.env.NODE_ENV === 'production',
+    path: '/',
+  });
+  response.status(204).send();
+});
+
+export const forgotPassword = asyncHandler(async (request: Request, response: Response) => {
+  await requestPasswordReset(request.body.email);
+  response.json({ message: 'If this email exists, a reset link will be sent.' });
+});
+
+export const resetPassword = asyncHandler(async (request: Request, response: Response) => {
+  const user = await changePassword(request.body);
+  setSessionCookie(response, user.id);
+  response.json(user);
+});
