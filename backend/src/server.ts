@@ -1,7 +1,8 @@
 import cors from "cors";
+import cookieParser from "cookie-parser";
 import express from "express";
 import mongoose from "mongoose";
-import { DATABASE_URL, PORT } from "./config";
+import { DATABASE_URL, FRONTEND_URL, PORT } from "./config";
 import { errorHandler } from "./middleware/errorHandler";
 import { notFoundHandler } from "./middleware/notFound";
 import { authRoutes } from "./routes/authRoutes";
@@ -15,8 +16,9 @@ async function startServer(): Promise<void> {
 
   const app = express();
 
-  app.use(cors());
+  app.use(cors({ origin: FRONTEND_URL, credentials: true }));
   app.use(express.json());
+  app.use(cookieParser());
 
   app.get("/", (_request, response) => {
     response.json({ status: "ok", message: "Backend is running." });
