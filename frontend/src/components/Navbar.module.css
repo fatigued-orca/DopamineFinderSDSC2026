@@ -114,6 +114,60 @@
   letter-spacing: 0.04em;
   flex-shrink: 0;
   border: 2px solid var(--avatar-ring, rgba(0, 0, 0, 0.1));
+  padding: 0;
+  cursor: pointer;
+}
+
+.accountMenuWrap {
+  position: relative;
+}
+
+.accountMenu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  min-width: 180px;
+  background: var(--surface, #ffffff);
+  border: 1.5px solid var(--border, rgba(0, 0, 0, 0.1));
+  border-radius: 12px;
+  box-shadow: 0 12px 28px -8px rgba(0, 0, 0, 0.2);
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  z-index: 60;
+}
+
+.accountMenuLabel {
+  padding: 8px 10px 6px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text, #0a0a0a);
+  border-bottom: 1px solid var(--border, rgba(0, 0, 0, 0.08));
+  margin-bottom: 4px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.accountMenuItem {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: none;
+  background: transparent;
+  color: var(--text, #0a0a0a);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.accountMenuItem:hover {
+  background: var(--nav-active-bg, rgba(255, 0, 109, 0.06));
+  color: var(--nav-active, #ff006d);
 }
 
 .navItem {
