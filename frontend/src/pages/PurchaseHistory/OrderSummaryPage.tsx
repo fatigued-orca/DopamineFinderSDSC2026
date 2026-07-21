@@ -141,7 +141,7 @@ export default function OrderSummaryPage() {
               )
             }
           >
-            ← Back to Purchase History
+            ← BACK TO PURCHASE HISTORY
           </button>
 
           <header className="order-summary-title">
@@ -185,7 +185,17 @@ export default function OrderSummaryPage() {
                   </div>
 
                   <div className="summary-product-info">
-                    <h3>{item.productName}</h3>
+                    <h3>
+                      <button
+                        type="button"
+                        className="product-title-link"
+                        onClick={() =>
+                          navigate(`/products/${item.productId}`)
+                        }
+                      >
+                        {item.productName}
+                      </button>
+                    </h3>
 
                     {item.quantity > 1 && (
                       <p>

@@ -233,7 +233,7 @@ export default function PurchaseHistoryPage() {
               navigate(`/profile/${userId}`)
             }
           >
-            ← Back to Profile
+            ← BACK TO PROFILE
           </button>
 
           <header className="purchase-history-title">
@@ -310,7 +310,7 @@ export default function PurchaseHistoryPage() {
 
                       {order.items.length > 4 && (
                         <span className="additional-items">
-                          ...
+                          ···
                         </span>
                       )}
                     </div>

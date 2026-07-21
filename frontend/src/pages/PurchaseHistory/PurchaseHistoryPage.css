@@ -33,6 +33,7 @@
   font-family: inherit;
   font-size: 15px;
   cursor: pointer;
+  font-weight: bold;
 }
 
 .purchase-history-title,
@@ -65,7 +66,7 @@
   padding: 14px 22px;
   border: 2px solid #8f72ff;
   border-radius: 18px;
-  background: #e8dcff;
+  background: linear-gradient(to right, #e8dcff, #dfcdff);
   box-shadow: 5px 5px 0 #774bd9;
 }
 
@@ -154,7 +155,8 @@
   height: 62px;
   overflow: hidden;
   border-radius: 5px;
-  background: #858585;
+  background: #fafafa;
+  box-shadow: 0 0 5px 0 rgba(124, 121, 125, 0.3);
   color: #444;
   font-size: 29px;
 }
@@ -169,9 +171,9 @@
 
 .additional-items {
   padding: 0 2px;
-  color: #888;
-  font-size: 28px;
-  font-weight: 800;
+  color: #bbbbbb;
+  font-size: 20px;
+  font-weight: 500;
 }
 
 .order-id,
@@ -183,11 +185,11 @@
 .view-order-button {
   justify-self: start;
   padding: 9px 12px;
-  border: 2px solid #c49f16;
+  border: 2px solid #e6b607;
   border-radius: 8px;
-  background: #f3df5f;
-  color: #947414;
-  font-weight: 800;
+  background: #ffde3e;
+  color: #ad880c;
+  font-weight: 700;
   cursor: pointer;
   white-space: nowrap;
 }
@@ -221,7 +223,7 @@
 }
 
 .history-pagination button.active {
-  background: #e4a0ba;
+  background: linear-gradient(to bottom, #e4a0ba, #da8ba9);
   color: white;
 }
 
@@ -261,9 +263,31 @@
   height: 90px;
   overflow: hidden;
   border-radius: 5px;
-  background: #bbb;
-  color: #777;
-  font-size: 38px;
+  background: #fafafa;
+  box-shadow: 0 0 5px 0 rgba(124, 121, 125, 0.3);
+  color: #444;
+}
+
+.product-title-link {
+  background: none;
+  border: none;
+  padding: 0;
+  margin: 0;
+
+  font: inherit;
+  font-weight: 700;
+  color: #8c13c0;
+
+  cursor: pointer;
+  text-align: left;
+}
+
+.product-title-link:hover{
+  text-decoration: underline;
+}
+
+.history-back-link:hover{
+  text-decoration: underline;
 }
 
 .summary-product-info {
