@@ -36,5 +36,19 @@ function parseDatabaseUrl(value: string | undefined): string {
 	return value;
 }
 
+function getJwtSecret(value: string | undefined): string {
+	if (value) {
+		return value;
+	}
+
+	if (process.env.NODE_ENV === 'production') {
+		throw new Error('Missing required environment variable: JWT_SECRET');
+	}
+
+	return 'development-only-change-me';
+}
+
 export const PORT = parsePort(process.env.PORT);
 export const DATABASE_URL = parseDatabaseUrl(process.env.DATABASE_URL);
+export const FRONTEND_URL = process.env.FRONTEND_URL ?? 'http://localhost:5173';
+export const JWT_SECRET = getJwtSecret(process.env.JWT_SECRET);
