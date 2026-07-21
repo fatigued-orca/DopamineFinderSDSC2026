@@ -1,6 +1,7 @@
 import React from "react";
 import { BrowserRouter as Router, Route, Routes } from "react-router-dom";
 import LandingPage from "./LandingPage";
+import { ProductViewPage } from './pages/ProductViewPage';
 import ChangePassword from "./pages/ChangePassword";
 import ForgotPassword from "./pages/ForgotPassword";
 import LoggedIn from "./pages/LoggedIn";
@@ -20,6 +21,9 @@ function App() {
         <Route path="/change-password" element={<ChangePassword />} />
         <Route path="/logged-in" element={<LoggedIn />} />
         <Route path="/profile/:userId" element={<ProfilePage />} />
+        <Route path="/products/:productId" element={<ProductViewPage />} />
+        
+        {/* Avalon's package tracker path mapping will be right below it */}
         <Route path="/track/:trackingNumber" element={<TrackShipmentPage />} />
       </Routes>
     </Router>
