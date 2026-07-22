@@ -5,34 +5,45 @@ import {
   createWishlistBoard,
   deleteWishlistBoard,
   deleteWishlistItem,
-  getCurrentUserId,
   listWishlistBoards,
   listWishlistItems,
   moveWishlistItem,
   toggleWishlistBoardVisibility,
 } from "../api/wishlist";
+import { useCurrentUser } from "./useCurrentUser";
 import type { WishlistBoard, WishlistItemView } from "../types/wishlist";
 
-export function useWishlist() {
-  const [userId, setUserId] = useState<string | null>(null);
+interface UseWishlistOptions {
+  // When true, boards/items aren't fetched automatically on mount — call
+  // the returned ensureLoaded() when the data is actually needed (e.g. a
+  // heart menu is opened). Used by PublicWishlistPage so browsing someone
+  // else's public boards doesn't always also fetch the viewer's own.
+  lazy?: boolean;
+}
+
+export function useWishlist(options?: UseWishlistOptions) {
+  const { user, isLoading: isUserLoading } = useCurrentUser();
+  const userId = user?.id ?? null;
+  const lazy = options?.lazy ?? false;
+
   const [boards, setBoards] = useState<WishlistBoard[]>([]);
   const [items, setItems] = useState<WishlistItemView[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
+  const [isDataLoading, setIsDataLoading] = useState(!lazy);
+  const [hasLoadedData, setHasLoadedData] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const refresh = useCallback(async () => {
+  const loadData = useCallback(async () => {
+    if (!userId) {
+      setBoards([]);
+      setItems([]);
+      setError(null);
+      setIsDataLoading(false);
+      setHasLoadedData(true);
+      return;
+    }
+
     try {
-      setIsLoading(true);
-      const currentUserId = await getCurrentUserId();
-      setUserId(currentUserId);
-
-      if (!currentUserId) {
-        setBoards([]);
-        setItems([]);
-        setError(null);
-        return;
-      }
-
+      setIsDataLoading(true);
       const [boardList, itemList] = await Promise.all([listWishlistBoards(), listWishlistItems()]);
       setBoards(boardList);
       setItems(itemList);
@@ -40,13 +51,28 @@ export function useWishlist() {
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Something went wrong loading your wishlist.");
     } finally {
-      setIsLoading(false);
+      setIsDataLoading(false);
+      setHasLoadedData(true);
     }
-  }, []);
+  }, [userId]);
 
+  const refresh = useCallback(async () => {
+    await loadData();
+  }, [loadData]);
+
+  // Non-lazy mode loads immediately once we know who's logged in. Lazy mode
+  // waits for an explicit ensureLoaded() call instead.
   useEffect(() => {
+    if (isUserLoading || lazy) return;
     refresh();
-  }, [refresh]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isUserLoading, userId, lazy]);
+
+  const ensureLoaded = useCallback(() => {
+    if (!hasLoadedData && !isUserLoading) {
+      loadData();
+    }
+  }, [hasLoadedData, isUserLoading, loadData]);
 
   const createBoard = useCallback(
     async (name: string) => {
@@ -113,8 +139,9 @@ export function useWishlist() {
     userId,
     boards,
     items,
-    isLoading,
+    isLoading: isUserLoading || isDataLoading,
     error,
+    ensureLoaded,
     createBoard,
     deleteBoard,
     toggleBoardVisibility,

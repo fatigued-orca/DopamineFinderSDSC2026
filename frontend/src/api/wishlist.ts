@@ -28,22 +28,6 @@ function toApiError(error: unknown): ApiError {
   return new ApiError(0, "Something went wrong.");
 }
 
-// Resolves the current logged-in user's id from the login feature's
-// existing session cookie via GET /auth/me. Returns null if the cookie is
-// missing/expired (401) rather than throwing, since "not logged in" is an
-// expected state here, not an error.
-export async function getCurrentUserId(): Promise<string | null> {
-  try {
-    const { data } = await api.get<{ id: string }>("/auth/me");
-    return data.id;
-  } catch (error) {
-    if (isAxiosError(error) && error.response?.status === 401) {
-      return null;
-    }
-    throw toApiError(error);
-  }
-}
-
 export async function createWishlistBoard(input: CreateWishlistBoardInput): Promise<WishlistBoard> {
   try {
     return (await api.post<WishlistBoard>("/wishlist/boards", input)).data;

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import { getPublicWishlistBoardItems, listPublicWishlistBoards } from "../api/publicWishlist";
 import { ApiError } from "../api/wishlist";
 import { useWishlist } from "../hooks/useWishlist";
@@ -12,8 +12,16 @@ import { useToast, ToastStack } from "../components/Toast";
 
 const CARD_BORDER_COLORS = ["#FF006D", "#3B82F6", "#84CC16", "#8B5CF6", "#F97316", "#EAB308"];
 
+// Every wishlist mutation can fail (expired session, a delete-delete race,
+// a validation error) — this turns that into a message the user actually
+// sees instead of a silent, console-only unhandled rejection.
+function errorMessage(error: unknown): string {
+  return error instanceof ApiError ? error.message : "Something went wrong. Please try again.";
+}
+
 export function PublicWishlistPage() {
   const { userId } = useParams<{ userId: string }>();
+  const navigate = useNavigate();
 
   const [ownerName, setOwnerName] = useState<string | null>(null);
   const [boards, setBoards] = useState<WishlistBoard[]>([]);
@@ -25,10 +33,26 @@ export function PublicWishlistPage() {
 
   // The viewer's own wishlist — separate from the boards/items being browsed
   // above, which belong to the page owner. This is what powers the heart
-  // button's "save to one of my boards" menu on each card.
-  const { userId: myUserId, boards: myBoards, items: myItems, addItem: addToMyWishlist, moveItem: moveInMyWishlist } =
-    useWishlist();
+  // button's "save to one of my boards" menu on each card. Loaded lazily
+  // (only once a heart menu is first opened) since most page visits won't
+  // need it.
+  const {
+    userId: myUserId,
+    boards: myBoards,
+    items: myItems,
+    addItem: addToMyWishlist,
+    moveItem: moveInMyWishlist,
+    ensureLoaded: ensureMyWishlistLoaded,
+    isLoading: isLoadingMyWishlist,
+  } = useWishlist({ lazy: true });
   const { toasts, showToast } = useToast();
+
+  // Viewing your own public link redirects to real wishlist
+  useEffect(() => {
+    if (myUserId && userId && myUserId === userId) {
+      navigate("/wishlist", { replace: true });
+    }
+  }, [myUserId, userId, navigate]);
 
   useEffect(() => {
     if (!userId) return;
@@ -86,16 +110,24 @@ export function PublicWishlistPage() {
 
   async function handleSaveToMyBoard(productId: string, boardId: string) {
     const existingMine = myItems.find((mine) => mine.productId === productId);
-    if (existingMine) {
-      if (existingMine.boardId !== boardId) {
-        await moveInMyWishlist(existingMine.id, boardId);
-      }
-    } else {
-      await addToMyWishlist(productId, boardId);
+    const board = myBoards.find((b) => b.id === boardId);
+
+    if (existingMine && existingMine.boardId === boardId) {
+      if (board) showToast(`Already on "${board.name}"`);
+      return;
     }
 
-    const board = myBoards.find((b) => b.id === boardId);
-    if (board) showToast(`Saved to "${board.name}"`);
+    try {
+      if (existingMine) {
+        await moveInMyWishlist(existingMine.id, boardId);
+      } else {
+        await addToMyWishlist(productId, boardId);
+      }
+
+      if (board) showToast(`Saved to "${board.name}"`);
+    } catch (error) {
+      showToast(errorMessage(error));
+    }
   }
 
   return (
@@ -154,6 +186,8 @@ export function PublicWishlistPage() {
                       myUserId={myUserId}
                       myBoards={myBoards}
                       myItems={myItems}
+                      isLoadingMyBoards={isLoadingMyWishlist}
+                      onOpenSaveMenu={ensureMyWishlistLoaded}
                       onSaveToMyBoard={(boardId) => handleSaveToMyBoard(item.productId, boardId)}
                     />
                   ))}
@@ -177,6 +211,8 @@ function PublicWishlistCard({
   myUserId,
   myBoards,
   myItems,
+  isLoadingMyBoards,
+  onOpenSaveMenu,
   onSaveToMyBoard,
 }: {
   item: WishlistItemView;
@@ -184,6 +220,8 @@ function PublicWishlistCard({
   myUserId: string | null;
   myBoards: WishlistBoard[];
   myItems: WishlistItemView[];
+  isLoadingMyBoards: boolean;
+  onOpenSaveMenu: () => void;
   onSaveToMyBoard: (boardId: string) => void;
 }) {
   const [isSaveMenuOpen, setIsSaveMenuOpen] = useState(false);
@@ -245,7 +283,10 @@ function PublicWishlistCard({
                 <button
                   type="button"
                   className={styles.moveBtn}
-                  onClick={() => setIsSaveMenuOpen((open) => !open)}
+                  onClick={() => {
+                    setIsSaveMenuOpen((open) => !open);
+                    onOpenSaveMenu();
+                  }}
                   aria-label="Save to one of my boards"
                 >
                   <HeartIcon color="#FF006D" size={13} />
@@ -253,7 +294,10 @@ function PublicWishlistCard({
                 {isSaveMenuOpen && (
                   <div className={styles.moveMenu}>
                     <div className={styles.moveMenuLabel}>Save to my board</div>
-                    {myBoards.map((board) => (
+                    {isLoadingMyBoards && myBoards.length === 0 ? (
+                      <div className={styles.moveMenuLabel}>Loading your boards…</div>
+                    ) : (
+                      myBoards.map((board) => (
                       <button
                         key={board.id}
                         type="button"
@@ -268,7 +312,8 @@ function PublicWishlistCard({
                         {board.name}
                         {myMatchingItem?.boardId === board.id && <span className={styles.moveMenuCheck}>✓</span>}
                       </button>
-                    ))}
+                      ))
+                    )}
                   </div>
                 )}
               </div>

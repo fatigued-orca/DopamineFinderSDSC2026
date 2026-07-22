@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ImgHTMLAttributes } from "react";
+import { ApiError } from "../api/wishlist";
 import { useWishlist } from "../hooks/useWishlist";
 import type { WishlistBoard, WishlistItemView } from "../types/wishlist";
 import styles from "./WishlistPage.module.css";
@@ -7,6 +8,13 @@ import { BackgroundStickers } from "../components/BackgroundStickers";
 import { CartIcon, CloseIcon, HeartIcon } from "../components/icons";
 import { useToast, ToastStack } from "../components/Toast";
 import { DPMNcoloring } from "../lib/dpmncoloring";
+
+// Every wishlist mutation can fail (expired session, a delete-delete race,
+// a validation error) — this turns that into a message the user actually
+// sees instead of a silent, console-only unhandled rejection.
+function errorMessage(error: unknown): string {
+  return error instanceof ApiError ? error.message : "Something went wrong. Please try again.";
+}
 
 const CARD_BORDER_COLORS = [
   DPMNcoloring.pink,
@@ -85,20 +93,28 @@ export function WishlistPage() {
   const visibleItems = activeBoard ? sortItems(items.filter((item) => item.boardId === activeBoard.id), sortBy) : [];
 
   async function handleCreateBoard(name: string) {
-    const board = await createBoard(name);
-    if (board) {
-      setActiveBoardId(board.id);
+    try {
+      const board = await createBoard(name);
+      if (board) {
+        setActiveBoardId(board.id);
+      }
+      setIsNewBoardModalOpen(false);
+    } catch (error) {
+      showToast(errorMessage(error));
     }
-    setIsNewBoardModalOpen(false);
   }
 
   async function handleConfirmDeleteBoard() {
     if (!deleteBoardCandidate) return;
-    await deleteBoard(deleteBoardCandidate.id);
-    if (activeBoardId === deleteBoardCandidate.id) {
-      setActiveBoardId(null);
+    try {
+      await deleteBoard(deleteBoardCandidate.id);
+      if (activeBoardId === deleteBoardCandidate.id) {
+        setActiveBoardId(null);
+      }
+      setDeleteBoardCandidate(null);
+    } catch (error) {
+      showToast(errorMessage(error));
     }
-    setDeleteBoardCandidate(null);
   }
 
   return (
@@ -135,7 +151,13 @@ export function WishlistPage() {
                   board={activeBoard}
                   sortBy={sortBy}
                   onSortChange={setSortBy}
-                  onToggleVisibility={(isPublic) => toggleBoardVisibility(activeBoard.id, isPublic)}
+                  onToggleVisibility={async (isPublic) => {
+                    try {
+                      await toggleBoardVisibility(activeBoard.id, isPublic);
+                    } catch (error) {
+                      showToast(errorMessage(error));
+                    }
+                  }}
                   onDeleteBoard={() => setDeleteBoardCandidate(activeBoard)}
                 />
               )}
@@ -155,9 +177,17 @@ export function WishlistPage() {
                       boards={boards}
                       borderColor={CARD_BORDER_COLORS[index % CARD_BORDER_COLORS.length]}
                       onMoveToBoard={async (boardId) => {
-                        await moveItem(item.id, boardId);
                         const board = boards.find((b) => b.id === boardId);
-                        if (board) showToast(`Saved to "${board.name}"`);
+                        if (item.boardId === boardId) {
+                          if (board) showToast(`Already on "${board.name}"`);
+                          return;
+                        }
+                        try {
+                          await moveItem(item.id, boardId);
+                          if (board) showToast(`Saved to "${board.name}"`);
+                        } catch (error) {
+                          showToast(errorMessage(error));
+                        }
                       }}
                       onRequestRemove={() => setRemoveCandidate(item)}
                     />
@@ -179,10 +209,13 @@ export function WishlistPage() {
         item={removeCandidate}
         onClose={() => setRemoveCandidate(null)}
         onConfirm={async () => {
-          if (removeCandidate) {
+          if (!removeCandidate) return;
+          try {
             await removeItem(removeCandidate.id);
+            setRemoveCandidate(null);
+          } catch (error) {
+            showToast(errorMessage(error));
           }
-          setRemoveCandidate(null);
         }}
       />
 
