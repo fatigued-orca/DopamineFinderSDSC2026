@@ -8,6 +8,8 @@ import Login from "./pages/Login";
 import Register from "./pages/Register";
 import { ProductViewPage } from './pages/ProductViewPage';
 import { TrackShipmentPage } from "./pages/TrackShipmentPage";
+import { ProductListingPage } from "./pages/ProductListingPage";
+// (Avalon's location tracker imports will be here too)
 
 function App() {
   return (
@@ -20,7 +22,8 @@ function App() {
         <Route path="/change-password" element={<ChangePassword />} />
         <Route path="/logged-in" element={<LoggedIn />} />
         <Route path="/products/:productId" element={<ProductViewPage />} />
-        
+        <Route path="/products" element={<ProductListingPage />} />
+
         {/* Avalon's package tracker path mapping will be right below it */}
         <Route path="/track/:trackingNumber" element={<TrackShipmentPage />} />
       </Routes>

@@ -1,7 +1,10 @@
-import { useState, type KeyboardEvent } from "react";
+import { useEffect, useState, type FormEvent, type KeyboardEvent } from "react";
+import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import styles from "./Navbar.module.css";
 import { CartIcon, CloseIcon, HomeIcon, MenuIcon, UsersIcon } from "./icons";
 import dpmnLogo from "../assets/dpmn_logo.svg";
+
+const PRODUCT_LISTING_PATH = "/products";
 
 const NAV_ITEMS = ["Home", "Cart", "Profile"] as const;
 export type NavItemLabel = (typeof NAV_ITEMS)[number];
@@ -18,6 +21,37 @@ export function Navbar({ activeItem = "Profile", userFirstName = "A" }: NavbarPr
   const avatarInitial = userFirstName.charAt(0).toUpperCase();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
+  const navigate = useNavigate();
+  const location = useLocation();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const isOnProductListing = location.pathname === PRODUCT_LISTING_PATH;
+
+  // This is the app's only search input, so its draft mirrors the URL's
+  // `search` param while on the PLP (e.g. back/forward navigation), and
+  // resets to blank on any other page rather than showing a stale query.
+  const [searchDraft, setSearchDraft] = useState(() => (isOnProductListing ? searchParams.get("search") ?? "" : ""));
+
+  useEffect(() => {
+    setSearchDraft(isOnProductListing ? searchParams.get("search") ?? "" : "");
+  }, [isOnProductListing, searchParams]);
+
+  function handleSearchSubmit(event: FormEvent) {
+    event.preventDefault();
+    const trimmed = searchDraft.trim();
+
+    if (isOnProductListing) {
+      setSearchParams((prev) => {
+        const next = new URLSearchParams(prev);
+        if (trimmed) next.set("search", trimmed);
+        else next.delete("search");
+        next.delete("page");
+        return next;
+      });
+    } else {
+      navigate(trimmed ? `${PRODUCT_LISTING_PATH}?search=${encodeURIComponent(trimmed)}` : PRODUCT_LISTING_PATH);
+    }
+  }
+
   return (
     <nav className={styles.nav}>
       {/* Rainbow stripe */}
@@ -25,19 +59,21 @@ export function Navbar({ activeItem = "Profile", userFirstName = "A" }: NavbarPr
 
       <div className={styles.navRow}>
         {/* Logo */}
-        <div className={styles.logoWrap}>
+        <Link to="/" className={styles.logoWrap}>
           <img src={dpmnLogo} alt="DPMN" className={styles.logoImg} />
           <span className={styles.logo}>DPMN</span>
-        </div>
+        </Link>
 
-        <div className={styles.searchWrap}>
+        <form className={styles.searchWrap} onSubmit={handleSearchSubmit} role="search">
           <input
             className={styles.searchInput}
             type="search"
             placeholder="Search Products"
             aria-label="Search Products"
+            value={searchDraft}
+            onChange={(e) => setSearchDraft(e.target.value)}
           />
-        </div>
+        </form>
 
         {/* Nav links — collapse into the hamburger menu below 640px */}
         <div className={styles.navLinks}>
