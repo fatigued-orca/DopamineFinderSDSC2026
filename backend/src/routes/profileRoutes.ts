@@ -4,13 +4,14 @@ import {
 	getPurchaseHistory,
 	getAllProfilesController
 } from '../controllers/profileController';
+import { requireAuth } from "../middleware/requireAuth";
 
 const profileRoutes = Router();
 
 //dev-only: does not contribute to site
-profileRoutes.get("/", getAllProfilesController);
+profileRoutes.get("/all", getAllProfilesController);
 
-profileRoutes.get('/purchases/:userId', getPurchaseHistory);
-profileRoutes.get('/:userId', getProfile);
+profileRoutes.get('/purchases', requireAuth, getPurchaseHistory);
+profileRoutes.get('/', requireAuth, getProfile);
 
 export { profileRoutes };

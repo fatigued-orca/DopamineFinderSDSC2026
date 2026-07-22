@@ -29,7 +29,7 @@ type MostExpensiveItem = {
 };
 
 
-//checks whether the userId from the URL is a real MongoDB ObjectId
+//Checks whether the authenticated user's ID is a valid MongoDB ObjectId
 function validateUserId(userId: string): Types.ObjectId {
 	if (!Types.ObjectId.isValid(userId)) {
 		throw new HttpError(400, 'Invalid user id.');

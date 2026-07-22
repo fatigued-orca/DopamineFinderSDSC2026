@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useParams } from "react-router-dom"; //new
+// import { useParams } from "react-router-dom";
 import { Navbar } from "../../components/Navbar";
 import { BackgroundStickers } from "../../components/BackgroundStickers";
 import ProfileHeader from "../../components/Profile/ProfileHeader";
@@ -45,7 +45,7 @@ type PurchaseApiData = {
 const API_BASE_URL = "http://localhost:4000/api/profile";
 
 export default function Profile() {
-  const { userId } = useParams<{ userId: string }>(); //new
+  // const { userId } = useParams<{ userId: string }>(); 
   const [profile, setProfile] = useState<ProfileApiData | null>(null);
   const [stats, setStats] = useState<StatsApiData | null>(null);
   const [purchases, setPurchases] = useState<Purchase[]>([]);
@@ -54,21 +54,19 @@ export default function Profile() {
 
   useEffect(() => {
     async function fetchProfileData() {
-      if (!userId) { //new
-        setError("No user ID was provided.");
-        setIsLoading(false);
-        return;
-      }
 
       try {
         setIsLoading(true);
         setError(null);
 
-        const response = await fetch(`${API_BASE_URL}/${userId}`);
+        const response = await fetch(API_BASE_URL, {credentials: "include"});
 
-        const result = await response.json();
+        const result = await response.json().catch(() => null);
 
         if (!response.ok) {
+          if (response.status == 401) {
+            throw new Error("You must log in to view your profile."); 
+          }
           throw new Error(result?.message ?? "Failed to load profile information.");
         }
 
@@ -97,9 +95,7 @@ export default function Profile() {
                 year: "numeric",
               }),
               quantity: purchase.quantity,
-              status: formatPurchaseStatus(
-                purchase.status,
-              ),
+              status: formatPurchaseStatus(purchase.status),
               price: purchase.priceAtPurchase * purchase.quantity
             }));
 
@@ -118,9 +114,9 @@ export default function Profile() {
     }
 
     void fetchProfileData();
-  }, [userId]); //edit
+  }, []); 
 
-  //Temp loading page 
+  //loading page 
   if (isLoading) {
     return (
       <BackgroundStickers isDark={false}>

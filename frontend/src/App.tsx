@@ -20,7 +20,7 @@ function App() {
         <Route path="/forgot-password" element={<ForgotPassword />} />
         <Route path="/change-password" element={<ChangePassword />} />
         <Route path="/logged-in" element={<LoggedIn />} />
-        <Route path="/profile/:userId" element={<ProfilePage />} />
+        <Route path="/profile" element={<ProfilePage />} />
         <Route path="/products/:productId" element={<ProductViewPage />} />
         
         {/* Avalon's package tracker path mapping will be right below it */}
