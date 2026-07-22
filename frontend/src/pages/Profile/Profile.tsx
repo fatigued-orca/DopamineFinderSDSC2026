@@ -126,7 +126,7 @@ export default function Profile() {
       <BackgroundStickers isDark={false}>
         <div className="profile-shell">
           <Navbar />
-          <main className="profile-page">
+          <main className="profile-page page-message">
             <p>Loading profile...</p>
           </main>
         </div>

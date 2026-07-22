@@ -71,6 +71,19 @@
   padding: 36px 0 54px;
 }
 
+.page-message {
+  min-height: calc(100vh - 500px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.page-message p {
+  margin: 0;
+  font-weight: 600;
+}
+
 .profile-title-row {
   display: flex;
   justify-content: space-between;
