@@ -53,10 +53,10 @@ export function Navbar({ activeItem = "Profile" }: NavbarProps) {
 
       <div className={styles.navRow}>
         {/* Logo */}
-        <div className={styles.logoWrap}>
+        <Link to="/" className={styles.logoWrap}>
           <img src={dpmnLogo} alt="DPMN" className={styles.logoImg} />
           <span className={styles.logo}>DPMN</span>
-        </div>
+        </Link>
 
         <div className={styles.searchWrap}>
           <input

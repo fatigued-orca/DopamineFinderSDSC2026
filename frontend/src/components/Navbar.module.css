@@ -37,6 +37,8 @@
   gap: 8px;
   margin-right: 28px;
   flex-shrink: 0;
+  text-decoration: none;
+  color: inherit;
 }
 
 .logoImg {
