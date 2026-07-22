@@ -138,8 +138,10 @@ export function PublicWishlistPage() {
 
         <main className={styles.main}>
           <div className={styles.header}>
-            <h1 className={styles.title}>{ownerName ? `${ownerName}'s Wishlist` : "Wishlist"}</h1>
-            <p className={styles.subtitle}>Browse their public wishlist boards</p>
+            <div>
+              <h1 className={styles.title}>{ownerName ? `${ownerName}'s Wishlist` : "Wishlist"}</h1>
+              <p className={styles.subtitle}>Browse their public wishlist boards</p>
+            </div>
           </div>
 
           {isLoadingBoards && <CenteredMessage text="Loading wishlist…" />}

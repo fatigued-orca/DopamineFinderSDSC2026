@@ -5,7 +5,7 @@ import type { WishlistBoard, WishlistItemView } from "../types/wishlist";
 import styles from "./WishlistPage.module.css";
 import { Navbar } from "../components/Navbar";
 import { BackgroundStickers } from "../components/BackgroundStickers";
-import { CartIcon, CloseIcon, HeartIcon } from "../components/icons";
+import { CartIcon, CloseIcon, HeartIcon, LinkIcon } from "../components/icons";
 import { useToast, ToastStack } from "../components/Toast";
 import { DPMNcoloring } from "../lib/dpmncoloring";
 
@@ -104,6 +104,17 @@ export function WishlistPage() {
     }
   }
 
+  async function handleShareLink() {
+    if (!userId) return;
+    const link = `${window.location.origin}/users/${userId}/wishlist`;
+    try {
+      await navigator.clipboard.writeText(link);
+      showToast("Link copied!");
+    } catch {
+      showToast(link);
+    }
+  }
+
   async function handleConfirmDeleteBoard() {
     if (!deleteBoardCandidate) return;
     try {
@@ -125,11 +136,19 @@ export function WishlistPage() {
 
         <main className={styles.main}>
           <div className={styles.header}>
-            <h1 className={styles.title}>My Wishlist</h1>
-            <p className={styles.subtitle}>
-              {items.length} {items.length === 1 ? "item" : "items"} across {boards.length}{" "}
-              {boards.length === 1 ? "board" : "boards"}
-            </p>
+            <div>
+              <h1 className={styles.title}>My Wishlist</h1>
+              <p className={styles.subtitle}>
+                {items.length} {items.length === 1 ? "item" : "items"} across {boards.length}{" "}
+                {boards.length === 1 ? "board" : "boards"}
+              </p>
+            </div>
+            {userId && (
+              <button type="button" className={styles.shareLinkBtn} onClick={handleShareLink}>
+                <LinkIcon color="#0a0a0a" size={14} />
+                Share My Wishlist
+              </button>
+            )}
           </div>
 
           {!userId && <CenteredMessage text="Log in to see your wishlist." />}

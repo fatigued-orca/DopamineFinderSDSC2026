@@ -40,7 +40,30 @@ body {
 
 /* ── Header ── */
 .header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
   margin-bottom: 20px;
+}
+.shareLinkBtn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 8px 16px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(0, 0, 0, 0.1);
+  background-color: #ffffff;
+  color: #0a0a0a;
+  cursor: pointer;
+  transition: border-color 0.15s ease;
+}
+.shareLinkBtn:hover {
+  border-color: rgba(0, 0, 0, 0.25);
 }
 .title {
   font-size: 28px;
