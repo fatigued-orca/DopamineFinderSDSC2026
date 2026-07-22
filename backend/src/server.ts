@@ -11,6 +11,7 @@ import { devUserRoutes } from "./routes/devUserRoutes";
 import { productRoutes } from "./routes/productRoutes";
 import { shipmentRoutes } from "./routes/shipmentRoutes";
 import { trainingNoteRoutes } from "./routes/trainingNoteRoutes";
+import { reviewRoutes } from "./routes/reviewRoutes";
 
 async function startServer(): Promise<void> {
   await mongoose.connect(DATABASE_URL, { serverSelectionTimeoutMS: 10_000 });
@@ -26,6 +27,7 @@ async function startServer(): Promise<void> {
   });
 
   app.use("/api/products", productRoutes);
+  app.use("/api/reviews", reviewRoutes);
   app.use("/api/training-notes", trainingNoteRoutes);
   app.use("/api/shipments", shipmentRoutes);
   app.use("/api/auth", authRoutes);
