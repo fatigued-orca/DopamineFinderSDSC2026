@@ -199,7 +199,7 @@ export default function PurchaseHistoryPage() {
       <BackgroundStickers isDark={false}>
         <div className="purchase-history-shell">
           <Navbar />
-          <main className="purchase-history-page">
+          <main className="purchase-history-page page-message">
             <p>Loading purchase history...</p>
           </main>
         </div>

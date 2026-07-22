@@ -1,18 +1,10 @@
-import {
-  useEffect,
-  useState,
-} from "react";
-import {
-  useNavigate,
-  useParams,
-} from "react-router-dom";
+import { useEffect, useState } from "react";
+import { useNavigate, useParams } from "react-router-dom";
 import { Navbar } from "../../components/Navbar";
 import { BackgroundStickers } from "../../components/BackgroundStickers";
-import type {
-  OrderSummaryResponse,
-  PurchaseHistoryOrder,
-} from "../../types/purchaseHistory";
+import type { OrderSummaryResponse, PurchaseHistoryOrder } from "../../types/purchaseHistory";
 import "./PurchaseHistoryPage.css";
+import receiptIcon from "../../assets/receipt_icon.svg";
 
 const API_BASE_URL =
   "http://localhost:4000/api/purchase-history";
@@ -91,8 +83,8 @@ export default function OrderSummaryPage() {
       <BackgroundStickers isDark={false}>
         <div className="purchase-history-shell">
           <Navbar />
-          <main className="order-summary-page">
-            <p>Loading order summary...</p>
+          <main className="order-summary-page page-message">
+            <p >Loading order summary...</p>
           </main>
         </div>
       </BackgroundStickers>
@@ -242,7 +234,7 @@ export default function OrderSummaryPage() {
               className="order-total-icon"
               aria-hidden="true"
             >
-              ▤
+            <img src={receiptIcon} alt="DPMN" width = "40" height = "auto" />
             </div>
 
             <div className="order-total-details">
