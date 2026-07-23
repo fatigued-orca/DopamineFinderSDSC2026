@@ -90,7 +90,7 @@ export function ProductViewPage() {
 			addToCartButtonRef.current,
 			{
 				imageUrl: shootingStarGif,
-				duration: 2800,
+				duration: 2000,
 			},
 		);
 	}
