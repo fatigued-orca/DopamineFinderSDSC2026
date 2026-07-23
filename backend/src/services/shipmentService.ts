@@ -1,9 +1,10 @@
 import mongoose, { Types, type ClientSession } from "mongoose";
 import { ShipmentModel, type ShipmentDocument } from "../models/shipment";
+import { ProductModel, type ProductDocument } from "../models/productModel";
 import type { Address } from "../types/address";
 import type { CreateShipmentsInput, ShipmentItemInput } from "../types/shipment";
 import { computeShipmentProgress } from "../utils/shipmentStatus";
-import { generateRoute, pickCourier } from "../utils/routeGenerator";
+import { generateRoute, generateTrackingNumber, pickCourier } from "../utils/routeGenerator";
 import { HttpError } from "../utils/httpError";
 
 const MIN_SHIP_DELAY_MS = 1000 * 60 * 60 * 2; // 2 hours after checkout
@@ -15,11 +16,17 @@ function randomBetween(min: number, max: number): number {
   return min + Math.random() * (max - min);
 }
 
+// Shipment only stores a productId reference — name/image are resolved from
+// the real Product here rather than snapshotted onto the shipment.
+async function fetchProductsById(productIds: Types.ObjectId[]): Promise<Map<string, ProductDocument>> {
+  const products = await ProductModel.find({ _id: { $in: productIds } }).exec();
+  return new Map(products.map((product) => [product.id, product]));
+}
+
 async function createShipmentForItem(
-  orderId: Types.ObjectId,
-  userId: Types.ObjectId,
   destinationAddress: Address,
   item: ShipmentItemInput,
+  product: ProductDocument,
   placedAt: Date,
   session: ClientSession,
 ): Promise<ShipmentDocument> {
@@ -30,11 +37,12 @@ async function createShipmentForItem(
   const [shipment] = await ShipmentModel.create(
     [
       {
-        orderId,
-        userId,
+        trackingNumber: generateTrackingNumber(),
         productId: new Types.ObjectId(item.productId),
-        productName: item.name.trim(),
-        productImageURL: item.productImageURL,
+        quantity: item.quantity,
+        // Read from the real Product, never trusted from client input — the
+        // server is the source of truth for what was actually paid.
+        priceAtPurchase: product.price,
         destinationAddress,
         courier: pickCourier(),
         route: generateRoute(shippedAt, estimatedDeliveryAt),
@@ -51,19 +59,25 @@ async function createShipmentForItem(
 }
 
 // Called by whoever finalizes a purchase (checkout, once it exists) right
-// after they create their own Order record. `placedAt` is "now" — the moment
-// this is called is the moment tracking considers the package placed.
+// after they create their own Order record — that Order is expected to hold
+// the returned shipments' ids itself. `placedAt` is "now" — the moment this
+// is called is the moment tracking considers the package placed.
 export async function createShipmentsForOrder(input: CreateShipmentsInput) {
-  if (!Types.ObjectId.isValid(input.orderId)) {
-    throw new HttpError(400, "Invalid order id.");
+  // Normalized once here so a client-supplied id with different casing
+  // (still a valid ObjectId, just not canonically lowercase) matches the
+  // map keys below instead of being wrongly rejected as "not found."
+  const items = input.items.map((item) => ({
+    item,
+    normalizedProductId: new Types.ObjectId(item.productId).toString(),
+  }));
+  const products = await fetchProductsById(items.map(({ normalizedProductId }) => new Types.ObjectId(normalizedProductId)));
+
+  for (const { item, normalizedProductId } of items) {
+    if (!products.has(normalizedProductId)) {
+      throw new HttpError(400, `No product found for productId ${item.productId}.`);
+    }
   }
 
-  if (!Types.ObjectId.isValid(input.userId)) {
-    throw new HttpError(400, "Invalid user id.");
-  }
-
-  const orderId = new Types.ObjectId(input.orderId);
-  const userId = new Types.ObjectId(input.userId);
   const placedAt = new Date();
 
   const session = await mongoose.startSession();
@@ -75,30 +89,47 @@ export async function createShipmentsForOrder(input: CreateShipmentsInput) {
       // Sequential, not Promise.all: a single ClientSession only supports
       // one in-flight operation at a time, so running these creates
       // concurrently on it is undefined behavior per the MongoDB driver.
-      for (const item of input.items) {
-        created.push(await createShipmentForItem(orderId, userId, input.shippingAddress, item, placedAt, txnSession));
+      for (const { item, normalizedProductId } of items) {
+        created.push(
+          await createShipmentForItem(
+            input.shippingAddress,
+            item,
+            products.get(normalizedProductId)!,
+            placedAt,
+            txnSession,
+          ),
+        );
       }
 
       return created;
     });
 
-    return shipments.map((shipment) => toShipmentView(shipment, placedAt));
+    return shipments.map((shipment) => toShipmentView(shipment, products.get(shipment.productId.toString()), placedAt));
   } finally {
     await session.endSession();
   }
 }
 
-export function toShipmentView(shipment: ShipmentDocument, now: Date) {
+export function toShipmentView(shipment: ShipmentDocument, product: ProductDocument | undefined, now: Date) {
   const progress = computeShipmentProgress(shipment.route, now);
 
   return {
     id: shipment.id,
-    orderId: shipment.orderId,
-    userId: shipment.userId,
+    trackingNumber: shipment.trackingNumber,
     productId: shipment.productId,
-    productName: shipment.productName,
-    productImageURL: shipment.productImageURL,
-    destinationAddress: shipment.destinationAddress,
+    productName: product?.name,
+    productImageURL: product?.listingImageURL,
+    quantity: shipment.quantity,
+    priceAtPurchase: shipment.priceAtPurchase,
+    // .id is Mongoose's built-in string virtual over the subdocument's _id
+    // (available now that addressSchema no longer disables _id).
+    destinationAddress: {
+      id: shipment.destinationAddress.id,
+      line1: shipment.destinationAddress.line1,
+      city: shipment.destinationAddress.city,
+      state: shipment.destinationAddress.state,
+      zip: shipment.destinationAddress.zip,
+    },
     courier: shipment.courier,
     route: shipment.route,
     placedAt: shipment.placedAt,
@@ -111,12 +142,14 @@ export function toShipmentView(shipment: ShipmentDocument, now: Date) {
   };
 }
 
-export async function getShipmentById(shipmentId: string) {
-  if (!Types.ObjectId.isValid(shipmentId)) {
-    throw new HttpError(400, "Invalid shipment id.");
+const TRACKING_NUMBER_PATTERN = /^DPMN-[A-Z0-9]{10}$/i;
+
+export async function getShipmentByTrackingNumber(trackingNumber: string) {
+  if (!TRACKING_NUMBER_PATTERN.test(trackingNumber)) {
+    throw new HttpError(400, "Invalid tracking number.");
   }
 
-  let shipment = await ShipmentModel.findById(shipmentId).exec();
+  let shipment = await ShipmentModel.findOne({ trackingNumber }).exec();
 
   if (!shipment) {
     throw new HttpError(404, "Shipment not found.");
@@ -132,32 +165,23 @@ export async function getShipmentById(shipmentId: string) {
       { new: true },
     ).exec();
 
-    shipment = updated ?? (await ShipmentModel.findById(shipmentId).exec());
+    shipment = updated ?? (await ShipmentModel.findOne({ trackingNumber }).exec());
     // TODO(museum-showcase): this is the one-time "just became delivered"
     // transition — hook the showcase-add here once that feature exists.
   }
 
-  return toShipmentView(shipment!, now);
+  const product = await ProductModel.findById(shipment!.productId).exec();
+
+  return toShipmentView(shipment!, product ?? undefined, now);
 }
 
-export async function listShipmentsForOrder(orderId: string) {
-  if (!Types.ObjectId.isValid(orderId)) {
-    throw new HttpError(400, "Invalid order id.");
-  }
-
-  const shipments = await ShipmentModel.find({ orderId }).exec();
+// The app has no screen that lists a filtered subset of shipments, this
+// exists purely so development can browse/spot-check seeded data without
+// knowing a tracking number up front.
+export async function listAllShipments() {
+  const shipments = await ShipmentModel.find({}).sort({ createdAt: -1 }).exec();
   const now = new Date();
+  const products = await fetchProductsById(shipments.map((shipment) => shipment.productId));
 
-  return shipments.map((shipment) => toShipmentView(shipment, now));
-}
-
-export async function listShipmentsForUser(userId: string) {
-  if (!Types.ObjectId.isValid(userId)) {
-    throw new HttpError(400, "Invalid user id.");
-  }
-
-  const shipments = await ShipmentModel.find({ userId }).sort({ createdAt: -1 }).exec();
-  const now = new Date();
-
-  return shipments.map((shipment) => toShipmentView(shipment, now));
+  return shipments.map((shipment) => toShipmentView(shipment, products.get(shipment.productId.toString()), now));
 }

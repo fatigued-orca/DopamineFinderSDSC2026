@@ -17,7 +17,7 @@ export interface ProductView {
   description: string;
   price: number;
   listingImageURL?: string;
-  department: DepartmentType;
+  department: DepartmentType | string;
   createdAt: string;
   updatedAt: string;
 }

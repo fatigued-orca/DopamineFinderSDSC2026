@@ -2,24 +2,12 @@ import type { NextFunction, Request, Response } from "express";
 import { Types } from "mongoose";
 import { HttpError } from "../utils/httpError";
 
-const URL_PATTERN = /^https?:\/\/.+/;
-
 function isNonEmptyString(value: unknown, maxLength: number): value is string {
   return typeof value === "string" && value.trim().length > 0 && value.trim().length <= maxLength;
 }
 
 export function validateCreateShipmentsBody(request: Request, _response: Response, next: NextFunction): void {
-  const { orderId, userId, shippingAddress, items } = request.body as Record<string, unknown>;
-
-  if (typeof orderId !== "string" || !Types.ObjectId.isValid(orderId)) {
-    next(new HttpError(400, "orderId is required and must be a valid id."));
-    return;
-  }
-
-  if (typeof userId !== "string" || !Types.ObjectId.isValid(userId)) {
-    next(new HttpError(400, "userId is required and must be a valid id."));
-    return;
-  }
+  const { shippingAddress, items } = request.body as Record<string, unknown>;
 
   if (typeof shippingAddress !== "object" || shippingAddress === null) {
     next(new HttpError(400, "shippingAddress is required."));
@@ -48,15 +36,8 @@ export function validateCreateShipmentsBody(request: Request, _response: Respons
       next(new HttpError(400, "Each item requires a valid productId."));
       return;
     }
-    if (!isNonEmptyString(item.name, 200)) {
-      next(new HttpError(400, "Each item requires a non-empty name."));
-      return;
-    }
-    if (
-      item.productImageURL !== undefined &&
-      (typeof item.productImageURL !== "string" || !URL_PATTERN.test(item.productImageURL))
-    ) {
-      next(new HttpError(400, "Each item's productImageURL must be a valid http(s) URL."));
+    if (typeof item.quantity !== "number" || !Number.isInteger(item.quantity) || item.quantity < 1) {
+      next(new HttpError(400, "Each item requires a quantity that is a positive integer."));
       return;
     }
   }
