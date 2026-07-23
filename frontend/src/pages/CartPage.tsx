@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { clearCart, getCart, removeCartItem, updateCartItem } from "../api/cart";
 import { Navbar } from "../components/Navbar";
+import { publishCartCount } from "../lib/cartEvents";
 import { getCartUserId } from "../lib/cartUser";
 import type { CartView } from "../types/cart";
 import styles from "./CartPage.module.css";
@@ -20,6 +21,7 @@ export default function CartPage() {
     try {
       const cartView = await getCart(userId);
       setCart(cartView);
+      publishCartCount(cartView.itemCount);
       setError("");
     } catch (requestError) {
       console.error("Failed to load cart.");
@@ -42,6 +44,7 @@ export default function CartPage() {
     try {
       const result = await updateCartItem(userId, productId, quantity);
       setCart(result.cart);
+      publishCartCount(result.cart.itemCount);
       setMessage(result.message);
     } catch (requestError) {
       console.error("Failed to update cart item.");
@@ -60,6 +63,7 @@ export default function CartPage() {
     try {
       const result = await removeCartItem(userId, productId);
       setCart(result.cart);
+      publishCartCount(result.cart.itemCount);
       setMessage(result.message);
     } catch (requestError) {
       console.error("Failed to remove cart item.");
@@ -78,6 +82,7 @@ export default function CartPage() {
     try {
       const result = await clearCart(userId);
       setCart(result.cart);
+      publishCartCount(result.cart.itemCount);
       setMessage(result.message);
     } catch (requestError) {
       console.error("Failed to clear cart.");

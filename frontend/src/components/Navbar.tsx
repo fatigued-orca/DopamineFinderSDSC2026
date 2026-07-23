@@ -1,8 +1,11 @@
-import { useState, type KeyboardEvent } from "react";
+import { useEffect, useState, type KeyboardEvent } from "react";
 import { useNavigate } from "react-router-dom";
+import { getCart } from "../api/cart";
 import styles from "./Navbar.module.css";
 import { CartIcon, CloseIcon, HomeIcon, MenuIcon, UsersIcon } from "./icons";
 import dpmnLogo from "../assets/dpmn_logo.svg";
+import { getCartUserId } from "../lib/cartUser";
+import { subscribeToCartCount } from "../lib/cartEvents";
 
 const NAV_ITEMS = ["Home", "Cart", "Profile"] as const;
 export type NavItemLabel = (typeof NAV_ITEMS)[number];
@@ -18,7 +21,26 @@ interface NavbarProps {
 export function Navbar({ activeItem = "Profile", userFirstName = "A" }: NavbarProps) {
   const avatarInitial = userFirstName.charAt(0).toUpperCase();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [cartCount, setCartCount] = useState(0);
   const navigate = useNavigate();
+
+  useEffect(() => {
+    let cancelled = false;
+
+    void getCart(getCartUserId())
+      .then((cart) => {
+        if (!cancelled) setCartCount(cart.itemCount);
+      })
+      .catch(() => {
+        if (!cancelled) setCartCount(0);
+      });
+
+    const unsubscribe = subscribeToCartCount(setCartCount);
+    return () => {
+      cancelled = true;
+      unsubscribe();
+    };
+  }, []);
 
   const handleNavItemClick = (item: NavItemLabel) => {
     if (item === "Home") navigate("/");
@@ -60,6 +82,7 @@ export function Navbar({ activeItem = "Profile", userFirstName = "A" }: NavbarPr
               key={item}
               label={item}
               active={item === activeItem}
+              cartCount={cartCount}
               onClick={item !== "Profile" ? () => handleNavItemClick(item) : undefined}
             />
           ))}
@@ -92,6 +115,7 @@ export function Navbar({ activeItem = "Profile", userFirstName = "A" }: NavbarPr
               key={item}
               label={item}
               active={item === activeItem}
+              cartCount={cartCount}
               onClick={item !== "Profile" ? () => handleNavItemClick(item) : undefined}
             />
           ))}
@@ -101,7 +125,17 @@ export function Navbar({ activeItem = "Profile", userFirstName = "A" }: NavbarPr
   );
 }
 
-function NavItem({ label, active, onClick }: { label: NavItemLabel; active: boolean; onClick?: () => void }) {
+function NavItem({
+  label,
+  active,
+  cartCount,
+  onClick,
+}: {
+  label: NavItemLabel;
+  active: boolean;
+  cartCount: number;
+  onClick?: () => void;
+}) {
   const handleKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
     if (!onClick) return;
     if (e.key === "Enter" || e.key === " ") {
@@ -122,6 +156,11 @@ function NavItem({ label, active, onClick }: { label: NavItemLabel; active: bool
       {label === "Cart" && <CartIcon color="currentColor" size={14} />}
       {label === "Profile" && <UsersIcon color="currentColor" size={14} />}
       {label}
+      {label === "Cart" && cartCount > 0 && (
+        <span className={styles.cartCount} aria-label={`${cartCount} items in cart`}>
+          {cartCount > 99 ? "99+" : cartCount}
+        </span>
+      )}
     </div>
   );
 }

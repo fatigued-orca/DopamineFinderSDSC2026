@@ -178,7 +178,7 @@ export function TrackShipmentPage() {
   const { trackingNumber } = useParams<{ trackingNumber: string }>();
   const { shipment, isLoading, error } = useShipment(trackingNumber);
 
-  const [isDark, setIsDark] = useState(false);
+  const [isDark] = useState(false);
   const [pulse, setPulse] = useState(0);
 
   const tk: Theme = isDark ? T.dark : T.light;

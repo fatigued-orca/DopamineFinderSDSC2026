@@ -1,8 +1,4 @@
-const BASE_URL = import.meta.env.VITE_API_URL;
-
-if (!BASE_URL) {
-  throw new Error("VITE_API_URL is not set. Add it to your .env file (e.g. VITE_API_URL=http://localhost:4000).");
-}
+const BASE_URL = import.meta.env.VITE_API_URL ?? "http://localhost:4000";
 
 export class ApiError extends Error {
   constructor(
@@ -22,6 +18,7 @@ export async function request<T>(path: string, init?: RequestInit): Promise<T> {
   try {
     response = await fetch(`${BASE_URL}${path}`, {
       headers: { "Content-Type": "application/json" },
+      credentials: "include",
       ...init,
       signal: init?.signal ?? controller.signal,
     });
