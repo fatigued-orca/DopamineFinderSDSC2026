@@ -5,6 +5,10 @@ import { BoxIcon, StarIcon } from '../components/icons';
 import { ApiError, getProductById } from '../api/products';
 import type { ProductView } from '../types/product';
 import styles from './ProductViewPage.module.css';
+import { useAuth } from '../hooks/useAuth';
+import { ReviewModule } from '../components/ReviewModule';
+import { getReviewsByProductId, submitReview } from '../api/reviews';
+// Removed AuthDebug import
 
 const DEFAULT_RATING = 'No ratings yet';
 
@@ -14,6 +18,12 @@ export function ProductViewPage() {
 	const [isLoading, setIsLoading] = useState(true);
 	const [error, setError] = useState<string | null>(null);
 	const [quantity, setQuantity] = useState(1);
+	const [reviews, setReviews] = useState<any[]>([]);
+	const [reviewsLoading, setReviewsLoading] = useState(false);
+	const [reviewsError, setReviewsError] = useState<string | null>(null);
+
+	// Use auth hook to check login state
+	const { isLoggedIn, isLoading: isAuthLoading } = useAuth();
 
 	useEffect(() => {
 		const currentProductId = productId;
@@ -59,6 +69,47 @@ export function ProductViewPage() {
 		};
 	}, [productId]);
 
+	useEffect(() => {
+		const currentProductId = productId;
+		
+		if (typeof currentProductId !== 'string' || currentProductId.length === 0) {
+			return;
+		}
+
+		let cancelled = false;
+
+		async function loadReviews(id: string) {
+			try {
+				setReviewsLoading(true);
+				const data = await getReviewsByProductId(id);
+				if (cancelled) {
+					return;
+				}
+
+				setReviews(data);
+				setReviewsError(null);
+			} catch (error) {
+				if (cancelled) {
+					return;
+				}
+
+				const message = error instanceof ApiError ? error.message : 'Unable to load reviews.';
+				setReviews([]);
+				setReviewsError(message);
+			} finally {
+				if (!cancelled) {
+					setReviewsLoading(false);
+				}
+			}
+		}
+
+		void loadReviews(currentProductId);
+
+		return () => {
+			cancelled = true;
+		};
+	}, [productId]);
+
 	const imageContent = useMemo(() => {
 		if (product?.listingImageURL) {
 			return (
@@ -79,7 +130,24 @@ export function ProductViewPage() {
 	}, [product]);
 
 	const title = product?.name ?? 'Product title';
-	const rating = DEFAULT_RATING;
+	
+	// Calculate average rating from reviews
+	const averageRating = useMemo(() => {
+		if (!reviews || reviews.length === 0) {
+			return DEFAULT_RATING;
+		}
+		
+		const totalRating = reviews.reduce((sum, review) => sum + review.rating, 0);
+		const average = totalRating / reviews.length;
+		
+		// Round to nearest tenth of a star
+		return `${Math.round(average * 10) / 10} stars`;
+	}, [reviews]);
+
+	// Function to handle new review submission
+	const handleNewReview = (newReview: any) => {
+		setReviews(prevReviews => [...prevReviews, newReview]);
+	};
 
 	return (
 		<div className={styles.page}>
@@ -142,7 +210,7 @@ export function ProductViewPage() {
 								<div className={styles.starWrap}>
 									<StarIcon color="#FFDD00" />
 								</div>
-								<span className={styles.ratingValue}>{rating}</span>
+								<span className={styles.ratingValue}>{averageRating}</span>
 							</div>
 
 							<div className={styles.detailBlock}>
@@ -172,10 +240,52 @@ export function ProductViewPage() {
 							{/* Reviews Section */}
 							<div className={styles.reviewsSection}>
 								<h2 className={styles.reviewsHeader}>Reviews</h2>
+								
+								{/* Review Module - Conditionally rendered based on auth state */}
+							 {!isAuthLoading && (
+								 <ReviewModule 
+								   productId={productId ?? ''} 
+								   isLoggedIn={isLoggedIn}
+								   onNewReview={handleNewReview}
+								 />
+							 )}
+								
+								{/* Existing reviews section */}
 								<div className={styles.reviewsList}>
-									<div className={styles.noReviewsPlaceholder}>
-										No reviews for this product yet.
-									</div>
+									{reviewsLoading ? (
+										<div className={styles.loadingText}>Loading reviews...</div>
+									) : reviewsError ? (
+										<div className={styles.errorText}>{reviewsError}</div>
+									) : reviews.length > 0 ? (
+										reviews.map((review) => (
+											<div key={review.id} className={styles.reviewCard}>
+												<div className={styles.reviewHeader}>
+
+													<span className={styles.reviewUser}>
+														{review.user?.name || 'Anonymous User'}
+													</span>
+													<div className={styles.starRating}>
+														{[1, 2, 3, 4, 5].map((star) => (
+															<span 
+																key={star} 
+																className={star <= review.rating ? styles.filledStar : styles.emptyStar}
+															>
+																★
+															</span>
+														))}
+													</div>
+												</div>
+												<p className={styles.reviewContent}>{review.content}</p>
+												<div className={styles.reviewDate}>
+													{new Date(review.createdAt).toLocaleDateString()}
+												</div>
+											</div>
+										))
+									) : (
+										<div className={styles.noReviewsPlaceholder}>
+											No reviews for this product yet.
+										</div>
+									)}
 								</div>
 							</div>
 						</div>

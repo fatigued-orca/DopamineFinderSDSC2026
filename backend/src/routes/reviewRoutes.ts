@@ -8,6 +8,7 @@ import {
   getReviewsByProduct,
   getReviewsByUser,
 } from '../controllers/reviewController';
+import { requireAuth } from '../middleware/requireAuth';
 import { validateReviewBody } from '../middleware/validateReviewBody';
 
 const reviewRoutes = Router();
@@ -16,8 +17,8 @@ reviewRoutes.get('/', getAllReviews);
 reviewRoutes.get('/user/:userId', getReviewsByUser);
 reviewRoutes.get('/product/:productId', getReviewsByProduct);
 reviewRoutes.get('/:reviewId', getReview);
-reviewRoutes.post('/', validateReviewBody, createReviewController);
-reviewRoutes.put('/:reviewId', validateReviewBody, editReview);
+reviewRoutes.post('/', requireAuth, validateReviewBody, createReviewController);
+reviewRoutes.put('/:reviewId', requireAuth, validateReviewBody, editReview);
 reviewRoutes.delete('/:reviewId', deleteReviewController);
 
 export { reviewRoutes };

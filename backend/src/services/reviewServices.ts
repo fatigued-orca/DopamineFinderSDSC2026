@@ -1,16 +1,20 @@
 import { Types } from 'mongoose';
 import ReviewModel, { IReview } from '../models/reviewModel';
-import type { ReviewInput } from '../types/reviewTypes';
+import type { ReviewInput, ShapedReview } from '../types/reviewTypes';
 import { HttpError } from '../utils/httpError';
+import { shapeReview } from './reviewTransforms';
 
-export async function createReview(input: ReviewInput): Promise<IReview> {
+export async function createReview(input: ReviewInput): Promise<ShapedReview> {
   const createdReview = await ReviewModel.create({
     rating: input.rating,
     review: input.review.trim(),
     productId: input.productId,
     userId: input.userId,
   });
-  return createdReview;
+  
+  // Populate userId and transform the result
+  const populatedReview = await createdReview.populate('userId', 'name');
+  return shapeReview(populatedReview);
 }
 
 export async function getReviewById(reviewId: string): Promise<IReview> {
@@ -26,24 +30,33 @@ export async function getReviewById(reviewId: string): Promise<IReview> {
   return review;
 }
 
-export async function listReviews(): Promise<IReview[]> {
-  return ReviewModel.find().sort({ createdAt: -1 }).exec();
+export async function listReviews(): Promise<ShapedReview[]> {
+  const reviews = await ReviewModel.find().populate('userId', 'name').sort({ createdAt: -1 }).exec();
+  return reviews.map(review => shapeReview(review));
 }
 
-export async function listReviewsByUser(userId: string): Promise<IReview[]> {
+export async function listReviewsByUser(userId: string): Promise<ShapedReview[]> {
   if (!Types.ObjectId.isValid(userId)) {
     throw new HttpError(400, 'Invalid user id.');
   }
 
-  return ReviewModel.find({ userId }).sort({ createdAt: -1 }).exec();
+  const reviews = await ReviewModel.find({ userId }).populate('userId', 'name').sort({ createdAt: -1 }).exec();
+  return reviews.map(review => shapeReview(review));
 }
 
-export async function listReviewsByProduct(productId: string): Promise<IReview[]> {
+export async function listReviewsByProduct(productId: string): Promise<ShapedReview[]> {
   if (!Types.ObjectId.isValid(productId)) {
     throw new HttpError(400, 'Invalid product id.');
   }
 
-  return ReviewModel.find({ productId }).sort({ createdAt: -1 }).exec();
+  // Ensure we're properly populating the user data and returning consistent structure
+  const reviews = await ReviewModel.find({ productId })
+    .populate('userId', 'name')
+    .sort({ createdAt: -1 })
+    .exec();
+
+  // Transform to ensure consistent structure for frontend consumption
+  return reviews.map(review => shapeReview(review));
 }
 
 export async function deleteReview(reviewId: string): Promise<IReview> {
@@ -59,7 +72,7 @@ export async function deleteReview(reviewId: string): Promise<IReview> {
   return deletedReview;
 }
 
-export async function updateReview(reviewId: string, input: ReviewInput): Promise<IReview> {
+export async function updateReview(reviewId: string, input: ReviewInput): Promise<ShapedReview> {
   if (!Types.ObjectId.isValid(reviewId)) {
     throw new HttpError(400, 'Invalid review id.');
   }
@@ -78,5 +91,8 @@ export async function updateReview(reviewId: string, input: ReviewInput): Promis
   if (!updatedReview) {
     throw new HttpError(404, 'Review not found.');
   }
-  return updatedReview;
+  
+  // Populate userId and transform the result
+  const populatedReview = await updatedReview.populate('userId', 'name');
+  return shapeReview(populatedReview);
 }

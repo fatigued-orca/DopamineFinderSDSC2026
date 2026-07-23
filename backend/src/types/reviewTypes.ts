@@ -7,8 +7,15 @@ export interface ReviewInput {
   userId: Types.ObjectId;
 }
 
-export interface Review extends ReviewInput {
+export interface ShapedReview {
   _id: Types.ObjectId;
-  createdAt: Date;
-  updatedAt: Date;
+  productId: Types.ObjectId;
+  user: {
+    id: string;
+    name: string;
+  };
+  rating: number;
+  content: string;
+  createdAt: string;
+  updatedAt: string;
 }

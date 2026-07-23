@@ -10,6 +10,7 @@ import {
 } from '../services/reviewServices';
 import { asyncHandler } from '../utils/asyncHandler';
 import { HttpError } from '../utils/httpError';
+import type { AuthenticatedRequest } from '../middleware/requireAuth';
 
 export const getAllReviews = asyncHandler(async (_request: Request, response: Response) => {
   const reviews = await listReviews();
@@ -39,7 +40,11 @@ export const getReviewsByProduct = asyncHandler(async (request: Request, respons
 });
 
 export const createReviewController = asyncHandler(async (request: Request, response: Response) => {
-  const createdReview = await createReview(request.body);
+  const authenticatedRequest = request as AuthenticatedRequest;
+  const createdReview = await createReview({
+    ...request.body,
+    userId: authenticatedRequest.userId,
+  });
   response.status(201).json(createdReview);
 });
 
