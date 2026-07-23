@@ -18,7 +18,23 @@ async function startServer(): Promise<void> {
 
   const app = express();
 
-  app.use(cors({ origin: FRONTEND_URL, credentials: true }));
+  app.use(cors({
+    credentials: true,
+    origin(origin, callback) {
+      const isConfiguredFrontend = origin === FRONTEND_URL;
+      const isLocalDevelopmentFrontend =
+        process.env.NODE_ENV !== "production" &&
+        typeof origin === "string" &&
+        /^http:\/\/localhost:\d+$/.test(origin);
+
+      if (!origin || isConfiguredFrontend || isLocalDevelopmentFrontend) {
+        callback(null, true);
+        return;
+      }
+
+      callback(new Error("Origin is not allowed by CORS."));
+    },
+  }));
   app.use(express.json());
   app.use(cookieParser());
 
