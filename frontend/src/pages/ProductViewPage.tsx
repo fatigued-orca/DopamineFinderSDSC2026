@@ -1,10 +1,13 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { Navbar } from '../components/Navbar';
 import { BoxIcon, StarIcon } from '../components/icons';
 import { ApiError, getProductById } from '../api/products';
 import type { ProductView } from '../types/product';
 import styles from './ProductViewPage.module.css';
+//imports below are for the add to cart star animation
+import shootingStarGif from "../assets/shooting-star.gif";
+import { animateStarToCart } from "../lib/animateStarToCart";
 
 const DEFAULT_RATING = 'No ratings yet';
 
@@ -14,6 +17,7 @@ export function ProductViewPage() {
 	const [isLoading, setIsLoading] = useState(true);
 	const [error, setError] = useState<string | null>(null);
 	const [quantity, setQuantity] = useState(1);
+	const addToCartButtonRef = useRef<HTMLButtonElement | null>(null);
 
 	useEffect(() => {
 		const currentProductId = productId;
@@ -81,6 +85,16 @@ export function ProductViewPage() {
 	const title = product?.name ?? 'Product title';
 	const rating = DEFAULT_RATING;
 
+	function handleAddToCart(): void {
+		animateStarToCart(
+			addToCartButtonRef.current,
+			{
+				imageUrl: shootingStarGif,
+				duration: 2800,
+			},
+		);
+	}
+
 	return (
 		<div className={styles.page}>
 			<div className={styles.sticker} />
@@ -126,7 +140,7 @@ export function ProductViewPage() {
 								<button type="button" className={styles.buyButton}>
 									Buy Now
 								</button>
-								<button type="button" className={styles.cartButton}>
+								<button ref = {addToCartButtonRef} type="button" className={styles.cartButton} onClick = {handleAddToCart}>
 									Add to Cart
 								</button>
 							</div>
