@@ -53,8 +53,48 @@ async function getOrCreateCart(userId: string): Promise<CartDocument> {
 	});
 }
 
+async function refreshCartFromCatalog(cart: CartDocument): Promise<void> {
+	if (cart.items.length === 0) {
+		return;
+	}
+
+	const products = await ProductModel.find({
+		_id: { $in: cart.items.map((item) => item.productId) },
+	}).exec();
+	const productsById = new Map(products.map((product) => [product.id, product]));
+	let changed = false;
+
+	for (let index = cart.items.length - 1; index >= 0; index -= 1) {
+		const item = cart.items[index];
+		const product = productsById.get(item.productId.toString());
+
+		if (!product) {
+			cart.items.splice(index, 1);
+			changed = true;
+			continue;
+		}
+
+		if (
+			item.name !== product.name ||
+			item.price !== product.price ||
+			item.listingImageURL !== product.listingImageURL
+		) {
+			item.name = product.name;
+			item.price = product.price;
+			item.listingImageURL = product.listingImageURL;
+			item.updatedAt = new Date();
+			changed = true;
+		}
+	}
+
+	if (changed) {
+		await cart.save();
+	}
+}
+
 export async function getCartForUser(userId: string): Promise<CartResponse> {
 	const cart = await getOrCreateCart(userId);
+	await refreshCartFromCatalog(cart);
 	return toCartResponse(cart);
 }
 
@@ -69,6 +109,7 @@ export async function addItemToCart(userId: string, input: AddCartItemInput): Pr
 	}
 
 	const cart = await getOrCreateCart(userId);
+	await refreshCartFromCatalog(cart);
 	const now = new Date();
 	const productObjectId = new Types.ObjectId(input.productId);
 	const existingItem = cart.items.find((item) => item.productId.equals(productObjectId));
@@ -107,6 +148,7 @@ export async function updateCartItemQuantity(
 	assertValidObjectId(productId, 'product');
 
 	const cart = await getOrCreateCart(userId);
+	await refreshCartFromCatalog(cart);
 	const productObjectId = new Types.ObjectId(productId);
 	const existingItem = cart.items.find((item) => item.productId.equals(productObjectId));
 
@@ -128,6 +170,7 @@ export async function removeItemFromCart(userId: string, productId: string): Pro
 	assertValidObjectId(productId, 'product');
 
 	const cart = await getOrCreateCart(userId);
+	await refreshCartFromCatalog(cart);
 	const productObjectId = new Types.ObjectId(productId);
 	const itemIndex = cart.items.findIndex((item) => item.productId.equals(productObjectId));
 
