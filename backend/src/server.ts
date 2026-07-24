@@ -4,11 +4,7 @@ import express from "express";
 import type { Server } from "node:http";
 import mongoose from "mongoose";
 import { DATABASE_URL, FRONTEND_URL, PORT } from "./config";
-<<<<<<< HEAD
 import dns from 'node:dns/promises';
-=======
-import dns from "node:dns/promises";
->>>>>>> main
 import { errorHandler } from "./middleware/errorHandler";
 import { notFoundHandler } from "./middleware/notFound";
 import { authRoutes } from "./routes/authRoutes";
