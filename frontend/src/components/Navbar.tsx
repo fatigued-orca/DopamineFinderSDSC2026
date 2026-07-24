@@ -195,6 +195,7 @@ function NavItem({
       onKeyDown={onClick ? handleKeyDown : undefined}
       role={onClick ? "button" : undefined}
       tabIndex={onClick ? 0 : undefined}
+      data-cart-animation-target={label === "Cart" ? "true" : undefined}
     >
       {content}
     </div>
