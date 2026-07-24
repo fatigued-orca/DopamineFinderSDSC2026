@@ -93,6 +93,7 @@ function NavItem({ label, active, onClick }: { label: NavItemLabel; active: bool
       onKeyDown={onClick ? handleKeyDown : undefined}
       role={onClick ? "button" : undefined}
       tabIndex={onClick ? 0 : undefined}
+      data-cart-animation-target={label === "Cart" ? "true" : undefined}
     >
       {label === "Home" && <HomeIcon color="currentColor" size={14} />}
       {label === "Cart" && <CartIcon color="currentColor" size={14} />}
