@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { clearCart, getCart, removeCartItem, updateCartItem } from "../api/cart";
+import { ApiError } from "../api/client";
 import { Navbar } from "../components/Navbar";
 import { publishCartCount } from "../lib/cartEvents";
-import { getCartUserId } from "../lib/cartUser";
 import type { CartView } from "../types/cart";
 import styles from "./CartPage.module.css";
 
@@ -13,20 +13,23 @@ export default function CartPage() {
   const [isUpdating, setIsUpdating] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
-  const userId = getCartUserId();
+  const [requiresLogin, setRequiresLogin] = useState(false);
 
   async function loadCart() {
     setIsLoading(true);
 
     try {
-      const cartView = await getCart(userId);
+      const cartView = await getCart();
       setCart(cartView);
       publishCartCount(cartView.itemCount);
       setError("");
+      setRequiresLogin(false);
     } catch (requestError) {
       console.error("Failed to load cart.");
       console.error(requestError);
-      setError("Could not load cart.");
+      const unauthorized = requestError instanceof ApiError && requestError.status === 401;
+      setRequiresLogin(unauthorized);
+      setError(unauthorized ? "Please log in to view your cart." : "Could not load cart.");
     } finally {
       setIsLoading(false);
     }
@@ -42,7 +45,7 @@ export default function CartPage() {
     setError("");
 
     try {
-      const result = await updateCartItem(userId, productId, quantity);
+      const result = await updateCartItem(productId, quantity);
       setCart(result.cart);
       publishCartCount(result.cart.itemCount);
       setMessage(result.message);
@@ -61,7 +64,7 @@ export default function CartPage() {
     setError("");
 
     try {
-      const result = await removeCartItem(userId, productId);
+      const result = await removeCartItem(productId);
       setCart(result.cart);
       publishCartCount(result.cart.itemCount);
       setMessage(result.message);
@@ -80,7 +83,7 @@ export default function CartPage() {
     setError("");
 
     try {
-      const result = await clearCart(userId);
+      const result = await clearCart();
       setCart(result.cart);
       publishCartCount(result.cart.itemCount);
       setMessage(result.message);
@@ -123,10 +126,12 @@ export default function CartPage() {
               {error ? (
                 <>
                   <h2>Cart unavailable</h2>
-                  <p>Make sure the backend is running, then try again.</p>
-                  <button className={styles.primaryLink} type="button" onClick={loadCart}>
-                    Try again
-                  </button>
+                  <p>{requiresLogin ? "Your cart is connected to your account." : "Make sure the backend is running, then try again."}</p>
+                  {requiresLogin ? (
+                    <Link className={styles.primaryLink} to="/login">Log in</Link>
+                  ) : (
+                    <button className={styles.primaryLink} type="button" onClick={loadCart}>Try again</button>
+                  )}
                 </>
               ) : (
                 <>

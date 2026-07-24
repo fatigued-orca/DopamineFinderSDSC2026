@@ -4,7 +4,6 @@ import { getCart } from "../api/cart";
 import styles from "./Navbar.module.css";
 import { CartIcon, CloseIcon, HomeIcon, MenuIcon, UsersIcon } from "./icons";
 import dpmnLogo from "../assets/dpmn_logo.svg";
-import { getCartUserId } from "../lib/cartUser";
 import { subscribeToCartCount } from "../lib/cartEvents";
 
 const NAV_ITEMS = ["Home", "Cart", "Profile"] as const;
@@ -27,7 +26,7 @@ export function Navbar({ activeItem = "Profile", userFirstName = "A" }: NavbarPr
   useEffect(() => {
     let cancelled = false;
 
-    void getCart(getCartUserId())
+    void getCart()
       .then((cart) => {
         if (!cancelled) setCartCount(cart.itemCount);
       })
