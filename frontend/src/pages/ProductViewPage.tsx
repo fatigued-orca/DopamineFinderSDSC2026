@@ -5,16 +5,13 @@ import { BoxIcon, StarIcon } from '../components/icons';
 import { ApiError, getProductById } from '../api/products';
 import type { ProductView } from '../types/product';
 import styles from './ProductViewPage.module.css';
-<<<<<<< HEAD
 import { useAuth } from '../hooks/useAuth';
 import { ReviewModule } from '../components/ReviewModule';
 import { getReviewsByProductId, submitReview } from '../api/reviews';
 // Removed AuthDebug import
-=======
 //imports below are for the add to cart star animation
 import shootingStarGif from "../assets/shooting-star.gif";
 import { animateStarToCart } from "../lib/animateStarToCart";
->>>>>>> main
 
 const DEFAULT_RATING = 'No ratings yet';
 
@@ -24,16 +21,13 @@ export function ProductViewPage() {
 	const [isLoading, setIsLoading] = useState(true);
 	const [error, setError] = useState<string | null>(null);
 	const [quantity, setQuantity] = useState(1);
-<<<<<<< HEAD
 	const [reviews, setReviews] = useState<any[]>([]);
 	const [reviewsLoading, setReviewsLoading] = useState(false);
 	const [reviewsError, setReviewsError] = useState<string | null>(null);
 
 	// Use auth hook to check login state
 	const { isLoggedIn, isLoading: isAuthLoading } = useAuth();
-=======
 	const addToCartButtonRef = useRef<HTMLButtonElement | null>(null);
->>>>>>> main
 
 	useEffect(() => {
 		const currentProductId = productId;
