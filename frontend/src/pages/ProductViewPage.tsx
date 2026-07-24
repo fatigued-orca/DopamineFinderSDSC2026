@@ -144,8 +144,13 @@ export function ProductViewPage() {
 		const totalRating = reviews.reduce((sum, review) => sum + review.rating, 0);
 		const average = totalRating / reviews.length;
 		
-		// Round to nearest tenth of a star
-		return `${Math.round(average * 10) / 10} stars`;
+		// Format to always show 1 decimal place
+		const formattedAverage = average.toFixed(1);
+		
+		// If exactly 1 star, show "star" instead of "stars"
+		const starText = average === 1 ? 'star' : 'stars';
+		
+		return `${formattedAverage} ${starText}`;
 	}, [reviews]);
 
 	// Function to handle new review submission
@@ -271,7 +276,10 @@ export function ProductViewPage() {
 									) : reviewsError ? (
 										<div className={styles.errorText}>{reviewsError}</div>
 									) : reviews.length > 0 ? (
-										reviews.map((review) => (
+										reviews
+											.slice() // Create a copy to avoid mutating the original array
+											.sort((a, b) => b.rating - a.rating) // Sort by rating descending
+											.map((review) => (
 											<div key={review.id} className={styles.reviewCard}>
 												<div className={styles.reviewHeader}>
 
