@@ -4,12 +4,13 @@ import express from "express";
 import type { Server } from "node:http";
 import mongoose from "mongoose";
 import { DATABASE_URL, FRONTEND_URL, PORT } from "./config";
-import dns from "node:dns/promises";
+import dns from 'node:dns/promises';
 import { errorHandler } from "./middleware/errorHandler";
 import { notFoundHandler } from "./middleware/notFound";
 import { authRoutes } from "./routes/authRoutes";
 import { devUserRoutes } from "./routes/devUserRoutes";
 import { productRoutes } from "./routes/productRoutes";
+import { profileRoutes } from './routes/profileRoutes';
 import { shipmentRoutes } from "./routes/shipmentRoutes";
 import { trainingNoteRoutes } from "./routes/trainingNoteRoutes";
 
@@ -27,9 +28,10 @@ async function startServer(): Promise<void> {
     response.json({ status: "ok", message: "Backend is running." });
   });
 
-  app.use("/api/products", productRoutes);
-  app.use("/api/training-notes", trainingNoteRoutes);
+	app.use("/api/products", productRoutes);
+  app.use('/api/training-notes', trainingNoteRoutes);
   app.use("/api/shipments", shipmentRoutes);
+	app.use('/api/profile', profileRoutes);
   app.use("/api/auth", authRoutes);
   app.use("/api/dev", devUserRoutes);
   app.use(notFoundHandler);

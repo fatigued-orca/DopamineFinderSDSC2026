@@ -6,6 +6,7 @@ import ForgotPassword from "./pages/ForgotPassword";
 import LoggedIn from "./pages/LoggedIn";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
+import ProfilePage from "./pages/Profile/Profile";
 import { ProductViewPage } from './pages/ProductViewPage';
 import { TrackShipmentPage } from "./pages/TrackShipmentPage";
 
@@ -19,6 +20,7 @@ function App() {
         <Route path="/forgot-password" element={<ForgotPassword />} />
         <Route path="/change-password" element={<ChangePassword />} />
         <Route path="/logged-in" element={<LoggedIn />} />
+        <Route path="/profile" element={<ProfilePage />} />
         <Route path="/products/:productId" element={<ProductViewPage />} />
         
         {/* Avalon's package tracker path mapping will be right below it */}
