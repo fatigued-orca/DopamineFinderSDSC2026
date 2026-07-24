@@ -8,6 +8,8 @@ import { getCartUserId } from './lib/cartUser';
 import type { ProductView } from './types/product';
 import styles from './LandingPage.module.css';
 
+const INITIAL_PRODUCT_COUNT = 24;
+
 export default function LandingPage() {
   const discoverSectionRef = useRef<HTMLElement>(null);
   const [products, setProducts] = useState<ProductView[]>([]);
@@ -19,6 +21,7 @@ export default function LandingPage() {
     isError: boolean;
   } | null>(null);
   const [addingProductId, setAddingProductId] = useState<string | null>(null);
+  const [visibleProductCount, setVisibleProductCount] = useState(INITIAL_PRODUCT_COUNT);
 
   useEffect(() => {
     let cancelled = false;
@@ -45,6 +48,7 @@ export default function LandingPage() {
   }, []);
 
   const topSellers = products.slice(0, 4);
+  const visibleProducts = products.slice(0, visibleProductCount);
   const backToSchool = useMemo(() => {
     const schoolFriendly = products.filter((product) =>
       /electronics|clothing|accessories|miscellaneous/i.test(product.department),
@@ -154,7 +158,7 @@ export default function LandingPage() {
           >
             <h2 className={styles.sectionTitle}>All Products</h2>
             <div className={styles.productGrid}>
-              {products.map((product) => (
+              {visibleProducts.map((product) => (
                 <ProductCard
                   key={product._id ?? product.id ?? product.name}
                   product={product}
@@ -164,6 +168,15 @@ export default function LandingPage() {
                 />
               ))}
             </div>
+            {visibleProductCount < products.length && (
+              <button
+                className={styles.loadMoreButton}
+                type="button"
+                onClick={() => setVisibleProductCount((count) => Math.min(count + 24, products.length))}
+              >
+                Load more products ({products.length - visibleProductCount} remaining)
+              </button>
+            )}
           </section>
         </main>
 
@@ -222,6 +235,8 @@ function ProductCard({ product, className = '', isAdding, feedback, onAddToCart 
               className={styles.productImage}
               src={product.listingImageURL}
               alt={product.name}
+              loading="lazy"
+              decoding="async"
               onError={() => setImageFailed(true)}
             />
           ) : (

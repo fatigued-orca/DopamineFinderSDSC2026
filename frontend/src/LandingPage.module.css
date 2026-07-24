@@ -217,6 +217,22 @@
   color: #ff006d;
 }
 
+.loadMoreButton {
+  align-self: center;
+  border: 0;
+  border-radius: 999px;
+  background: #0a0a0a;
+  color: #ffffff;
+  padding: 13px 28px;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.loadMoreButton:hover {
+  background: #ff006d;
+}
+
 .cardButton:hover {
   border-color: #01befe; /* Avalon's Nav Cyan */
   color: #01befe;
