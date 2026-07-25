@@ -5,6 +5,7 @@ import dns from 'node:dns'; // for hard coding DNS
 import { DATABASE_URL, PORT } from './config';
 import { errorHandler } from './middleware/errorHandler';
 import { notFoundHandler } from './middleware/notFound';
+import { accountRoutes } from './routes/accountRoutes';
 import { checkoutCartRoutes } from './routes/checkoutCartRoutes';
 import { checkoutRoutes } from './routes/checkoutRoutes';
 import { productRoutes } from './routes/productRoutes';
@@ -29,6 +30,7 @@ async function startServer(): Promise<void> {
 	app.use('/api/checkout', checkoutRoutes);
 	app.use('/api/checkout/cart', checkoutCartRoutes);
 	app.use('/api/orders', orderRoutes);
+	app.use('/api/accounts', accountRoutes);
 	app.use('/api/training-notes', trainingNoteRoutes);
 	app.use(notFoundHandler);
 	app.use(errorHandler);
