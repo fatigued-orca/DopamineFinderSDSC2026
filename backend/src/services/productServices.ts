@@ -87,7 +87,7 @@ export async function updateProduct(productId: string, input: ProductInput) {
             listingImageURL: input.listingImageURL?.trim(),
             department: input.department,
         },
-        { new: true, runValidators: true },
+        { returnDocument: "after", runValidators: true },
     ).exec();
 
     if (!updatedProduct) {
