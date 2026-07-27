@@ -1,5 +1,5 @@
 import { useState, useEffect, type CSSProperties, type ImgHTMLAttributes } from "react";
-import { useParams } from "react-router";
+import { useParams } from "react-router-dom";
 import { useShipment } from "../hooks/useShipment";
 import { catmullRomToBezierPath, scaleStop } from "../lib/routePath";
 import { buildTimeline, type TimelineStep } from "../lib/timeline";
@@ -178,7 +178,7 @@ export function TrackShipmentPage() {
   const { trackingNumber } = useParams<{ trackingNumber: string }>();
   const { shipment, isLoading, error } = useShipment(trackingNumber);
 
-  const [isDark, setIsDark] = useState(false);
+  const [isDark] = useState(false);
   const [pulse, setPulse] = useState(0);
 
   const tk: Theme = isDark ? T.dark : T.light;

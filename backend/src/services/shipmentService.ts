@@ -162,7 +162,7 @@ export async function getShipmentByTrackingNumber(trackingNumber: string) {
     const updated = await ShipmentModel.findOneAndUpdate(
       { _id: shipment._id, deliveredAt: null },
       { deliveredAt: now },
-      { new: true },
+      { returnDocument: "after" },
     ).exec();
 
     shipment = updated ?? (await ShipmentModel.findOne({ trackingNumber }).exec());
