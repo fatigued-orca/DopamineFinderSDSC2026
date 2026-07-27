@@ -1,5 +1,5 @@
-import cors from "cors";
 import cookieParser from "cookie-parser";
+import cors from "cors";
 import express from "express";
 import type { Server } from "node:http";
 import mongoose from "mongoose";
@@ -8,6 +8,7 @@ import dns from "node:dns/promises";
 import { errorHandler } from "./middleware/errorHandler";
 import { notFoundHandler } from "./middleware/notFound";
 import { authRoutes } from "./routes/authRoutes";
+import { cartRoutes } from "./routes/cartRoutes";
 import { devUserRoutes } from "./routes/devUserRoutes";
 import { productRoutes } from "./routes/productRoutes";
 import { shipmentRoutes } from "./routes/shipmentRoutes";
@@ -21,7 +22,23 @@ async function startServer(): Promise<void> {
 
   const app = express();
 
-  app.use(cors({ origin: FRONTEND_URL, credentials: true }));
+  app.use(cors({
+    credentials: true,
+    origin(origin, callback) {
+      const isConfiguredFrontend = origin === FRONTEND_URL;
+      const isLocalDevelopmentFrontend =
+        process.env.NODE_ENV !== "production" &&
+        typeof origin === "string" &&
+        /^http:\/\/localhost:\d+$/.test(origin);
+
+      if (!origin || isConfiguredFrontend || isLocalDevelopmentFrontend) {
+        callback(null, true);
+        return;
+      }
+
+      callback(new Error("Origin is not allowed by CORS."));
+    },
+  }));
   app.use(express.json());
   app.use(cookieParser());
 
@@ -35,6 +52,7 @@ async function startServer(): Promise<void> {
   app.use("/api/wishlist/public", publicWishlistRoutes);
   app.use("/api/wishlist", wishlistRoutes);
   app.use("/api/auth", authRoutes);
+  app.use("/api/cart", cartRoutes);
   app.use("/api/dev", devUserRoutes);
   app.use(notFoundHandler);
   app.use(errorHandler);
