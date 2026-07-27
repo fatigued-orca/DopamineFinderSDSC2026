@@ -12,6 +12,8 @@ import { devUserRoutes } from "./routes/devUserRoutes";
 import { productRoutes } from "./routes/productRoutes";
 import { shipmentRoutes } from "./routes/shipmentRoutes";
 import { trainingNoteRoutes } from "./routes/trainingNoteRoutes";
+import { wishlistRoutes } from "./routes/wishlistRoutes";
+import { publicWishlistRoutes } from "./routes/publicWishlistRoutes";
 
 async function startServer(): Promise<void> {
   dns.setServers(['1.1.1.1', '8.8.8.8']);
@@ -30,6 +32,8 @@ async function startServer(): Promise<void> {
   app.use("/api/products", productRoutes);
   app.use("/api/training-notes", trainingNoteRoutes);
   app.use("/api/shipments", shipmentRoutes);
+  app.use("/api/wishlist/public", publicWishlistRoutes);
+  app.use("/api/wishlist", wishlistRoutes);
   app.use("/api/auth", authRoutes);
   app.use("/api/dev", devUserRoutes);
   app.use(notFoundHandler);

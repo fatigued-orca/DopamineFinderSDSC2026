@@ -1,5 +1,5 @@
 import { useState, useEffect, type CSSProperties, type ImgHTMLAttributes } from "react";
-import { useParams } from "react-router";
+import { useParams } from "react-router-dom";
 import { useShipment } from "../hooks/useShipment";
 import { catmullRomToBezierPath, scaleStop } from "../lib/routePath";
 import { buildTimeline, type TimelineStep } from "../lib/timeline";
