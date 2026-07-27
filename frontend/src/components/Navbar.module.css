@@ -37,6 +37,10 @@
   gap: 8px;
   margin-right: 28px;
   flex-shrink: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
   text-decoration: none;
   color: inherit;
 }
@@ -192,6 +196,22 @@
   font-weight: 700;
   background: var(--nav-active-bg, rgba(255, 0, 109, 0.06));
   border-bottom: 2px solid var(--nav-active, #ff006d);
+}
+
+.cartCount {
+  min-width: 18px;
+  height: 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: #ff006d;
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 900;
+  line-height: 1;
+  box-sizing: border-box;
 }
 
 .mobileMenu {

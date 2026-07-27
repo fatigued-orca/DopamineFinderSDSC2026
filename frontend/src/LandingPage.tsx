@@ -3,26 +3,21 @@ import { Navbar } from './components/Navbar';
 import styles from './LandingPage.module.css';
 
 export default function LandingPage() {
-  
-  // 1. We create a "ref" to tag the Discover section
   const discoverSectionRef = useRef<HTMLElement>(null);
 
-  // 2. This function triggers the smooth scroll down to the tagged section
   const scrollToDiscover = () => {
-    discoverSectionRef.current?.scrollIntoView({ 
+    discoverSectionRef.current?.scrollIntoView({
       behavior: 'smooth',
-      block: 'start'
+      block: 'start',
     });
   };
 
   return (
     <div className={styles.pageWrapper}>
       <div className={styles.contentWrapper}>
-        
         <Navbar activeItem="Home" />
 
         <main className={styles.main}>
-          {/* HERO SECTION */}
           <section className={styles.heroSection}>
             <div className={styles.heroCard}>
               <h1 className={styles.heroTitle}>
@@ -32,7 +27,6 @@ export default function LandingPage() {
               <p style={{ margin: '0 0 32px', fontSize: '18px', fontWeight: 500, color: '#D1D5DC' }}>
                 Unlimited shopping with DPMN.
               </p>
-              {/* 3. We attach the scroll function to the button's onClick event */}
               <button className={styles.heroButton} onClick={scrollToDiscover}>
                 Discover
               </button>
@@ -46,7 +40,6 @@ export default function LandingPage() {
             </div>
           </section>
 
-          {/* TOP SELLERS SECTION */}
           <section className={styles.categorySection}>
             <h2 className={styles.sectionTitle}>Top Sellers</h2>
             <div className={styles.productGrid}>
@@ -64,9 +57,11 @@ export default function LandingPage() {
             </div>
           </section>
 
-          {/* DISCOVER SECTION */}
-          {/* 4. We tag this specific section with the ref we created at the top */}
-          <section className={styles.categorySection} ref={discoverSectionRef} style={{ scrollMarginTop: '80px' }}>
+          <section
+            className={styles.categorySection}
+            ref={discoverSectionRef}
+            style={{ scrollMarginTop: '80px' }}
+          >
             <h2 className={styles.sectionTitle}>Discover</h2>
             <div className={styles.scrollableRow}>
               {[1, 2, 3, 4, 5, 6, 7].map((item) => (
@@ -82,8 +77,7 @@ export default function LandingPage() {
               ))}
             </div>
           </section>
-          
-          {/* BACK TO SCHOOL SECTION */}
+
           <section className={styles.categorySection}>
             <h2 className={styles.sectionTitle}>Back to School</h2>
             <div className={styles.productGrid}>
