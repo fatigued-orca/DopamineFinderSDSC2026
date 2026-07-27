@@ -50,7 +50,6 @@ export function Navbar({ activeItem = "Profile" }: NavbarProps) {
   }, []);
 
   const handleNavItemClick = (item: NavItemLabel) => {
-    if (item === "Home") navigate("/");
     if (item === "Cart") navigate("/cart");
 
     setIsMobileMenuOpen(false);
@@ -82,15 +81,10 @@ export function Navbar({ activeItem = "Profile" }: NavbarProps) {
 
       <div className={styles.navRow}>
         {/* Logo */}
-        <button
-          type="button"
-          className={styles.logoWrap}
-          onClick={() => handleNavItemClick("Home")}
-          aria-label="Go to home page"
-        >
+        <Link to="/" className={styles.logoWrap} aria-label="Go to home page">
           <img src={dpmnLogo} alt="DPMN" className={styles.logoImg} />
           <span className={styles.logo}>DPMN</span>
-        </button>
+        </Link>
 
         <div className={styles.searchWrap}>
           <input
@@ -109,6 +103,7 @@ export function Navbar({ activeItem = "Profile" }: NavbarProps) {
               label={item}
               active={item === activeItem}
               cartCount={cartCount}
+              to={NAV_ITEM_PATHS[item]}
               onClick={item !== "Profile" ? () => handleNavItemClick(item) : undefined}
             />
           ))}
@@ -181,6 +176,7 @@ export function Navbar({ activeItem = "Profile" }: NavbarProps) {
               label={item}
               active={item === activeItem}
               cartCount={cartCount}
+              to={NAV_ITEM_PATHS[item]}
               onClick={item !== "Profile" ? () => handleNavItemClick(item) : undefined}
             />
           ))}
@@ -194,14 +190,39 @@ function NavItem({
   label,
   active,
   cartCount,
+  to,
   onClick,
 }: {
   label: NavItemLabel;
   active: boolean;
   cartCount: number;
+  to?: string;
   onClick?: () => void;
 }) {
   const className = `${styles.navItem} ${active ? styles.navItemActive : ""}`;
+  const content = (
+    <>
+      {label === "Home" && <HomeIcon color="currentColor" size={14} />}
+      {label === "Cart" && <CartIcon color="currentColor" size={14} />}
+      {label === "Profile" && <UsersIcon color="currentColor" size={14} />}
+      {label === "Wishlist" && <HeartIcon color="currentColor" size={14} />}
+      {label}
+      {label === "Cart" && cartCount > 0 && (
+        <span className={styles.cartCount} aria-label={`${cartCount} items in cart`}>
+          {cartCount > 99 ? "99+" : cartCount}
+        </span>
+      )}
+    </>
+  );
+
+  if (to) {
+    return (
+      <Link className={className} to={to} onClick={onClick} data-cart-animation-target={label === "Cart" ? "true" : undefined}>
+        {content}
+      </Link>
+    );
+  }
+
   const handleKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
     if (!onClick) return;
     if (e.key === "Enter" || e.key === " ") {
@@ -219,15 +240,7 @@ function NavItem({
       tabIndex={onClick ? 0 : undefined}
       data-cart-animation-target={label === "Cart" ? "true" : undefined}
     >
-      {label === "Home" && <HomeIcon color="currentColor" size={14} />}
-      {label === "Cart" && <CartIcon color="currentColor" size={14} />}
-      {label === "Profile" && <UsersIcon color="currentColor" size={14} />}
-      {label}
-      {label === "Cart" && cartCount > 0 && (
-        <span className={styles.cartCount} aria-label={`${cartCount} items in cart`}>
-          {cartCount > 99 ? "99+" : cartCount}
-        </span>
-      )}
+      {content}
     </div>
   );
 }
