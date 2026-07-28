@@ -9,113 +9,188 @@
 
 :root {
   --font-size: 16px;
-  --background: #f2f2f7;
-  --foreground: #111111;
+  --font-body: "Inter", Arial, sans-serif;
+  /* Main font for big/main text*/
+  --font-display: "Bahnschrift SemiBold", Arial, sans-serif;
+  --font-mono: Consolas, "Courier New", monospace;
+
+  --background: #ffffff;
+  --foreground: #17171a;
   --card: #ffffff;
-  --card-foreground: #111111;
+  --card-foreground: #17171a;
   --popover: #ffffff;
-  --popover-foreground: #111111;
-  --primary: #111111;
+  --popover-foreground: #17171a;
+
+  --primary: #ff006d;
   --primary-foreground: #ffffff;
   --secondary: #f5f5f5;
-  --secondary-foreground: #111111;
+  --secondary-foreground: #17171a;
   --muted: #f0f0f5;
   --muted-foreground: #6e6e73;
-  --accent: #e8e8ee;
-  --accent-foreground: #111111;
-  --destructive: #ff3b30;
+  --accent: #eef9ff;
+  --accent-foreground: #006e96;
+  --destructive: #d92d20;
   --destructive-foreground: #ffffff;
-  --border: rgba(0,0,0,0.08);
+
+  /* Main DPMN colors - derived from dpmncoloring file */
+  --dpmn-blue: #01befe;
+  --dpmn-gold: #ffdd00;
+  --dpmn-orange: #ff7d00;
+  --dpmn-pink: #ff006d;
+  --dpmn-lime: #adff02;
+  --dpmn-violet: #8f00ff;
+  /*Use for any rainbow gradients*/
+  --dpmn-rainbow: linear-gradient(90deg, #01befe, #ffdd00, #ff7d00, #ff006d, 
+    #adff02, #8f00ff);
+
+  /* Softer versions of the main DPMN colors. Use if you want boxes/cards to have color */
+  --dpmn-blue-soft: rgb(1 190 254 / 10%);
+  --dpmn-gold-soft: rgb(255 221 0 / 14%);
+  --dpmn-orange-soft: rgb(255 125 0 / 10%);
+  --dpmn-pink-soft: rgb(255 0 109 / 8%);
+  --dpmn-lime-soft: rgb(173 255 2 / 14%);
+  --dpmn-violet-soft: rgb(143 0 255 / 8%);
+
+  /* Default appearence of interactive items like buttons, textbox, dropdown */
+  --border: #e5e5ea;
   --input: #f5f5f5;
-  --input-background: #f5f5f5;
+  --input-background: #ffffff;
   --switch-background: #d4d4d8;
-  --font-weight-medium: 500;
-  --font-weight-normal: 400;
-  --ring: rgba(0,0,0,0.2);
-  --chart-1: #111111;
-  --chart-2: #555555;
-  --chart-3: #888888;
-  --chart-4: #aaaaaa;
-  --chart-5: #cccccc;
-  --radius: 0.75rem;
+  --ring: rgb(1 190 254 / 35%);
+
+  --font-weight-normal: 400; /* paragraphs, descriptions, sentences*/
+  --font-weight-medium: 600; /*buttons, labels, tabs*/
+  --font-weight-semibold: 700; /*card headings and smaller titles*/
+  --font-weight-bold: 800; /*page titles/hero text*/
+
+  /* Important for all 'cards' on pages to have consistent border-radis */
+  --radius: 0.875rem;
+
+  --shadow-sm: 0 2px 8px rgb(0 0 0 / 6%);
+  --shadow-md: 0 8px 24px rgb(0 0 0 / 9%);
+  --shadow-lg: 0 16px 40px rgb(0 0 0 / 12%);
+  /* DPMN colored shadows for fun */
+  --shadow-blue: 4px 4px 0 var(--dpmn-blue);
+  --shadow-gold: 4px 4px 0 var(--dpmn-gold);
+  --shadow-orange: 4px 4px 0 var(--dpmn-orange);
+  --shadow-pink: 4px 4px 0 var(--dpmn-pink);
+  --shadow-lime: 4px 4px 0 var(--dpmn-lime);
+  --shadow-violet: 4px 4px 0 var(--dpmn-violet);
+
+  --space-1: 0.25rem; /*abt 4px*/
+  --space-2: 0.5rem;
+  --space-3: 0.75rem; 
+  --space-4: 1rem; /*abt 16px*/
+  --space-5: 1.5rem; 
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4rem; /*abt 64px*/
+
+  --transition-fast: 150ms ease;
+  --transition-standard: 220ms ease;
+  --transition-playful: 320ms cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* colors for charts/graphs - not essential atm */
+  --chart-1: #01befe;
+  --chart-2: #ff006d;
+  --chart-3: #ffdd00;
+  --chart-4: #adff02;
+  --chart-5: #8f00ff;
+
   --sidebar: #f0f0f5;
-  --sidebar-foreground: #111111;
-  --sidebar-primary: #111111;
+  --sidebar-foreground: #17171a;
+  --sidebar-primary: #ff006d;
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #e8e8ee;
-  --sidebar-accent-foreground: #111111;
-  --sidebar-border: rgba(0,0,0,0.08);
-  --sidebar-ring: rgba(0,0,0,0.2);
+  --sidebar-accent: #fff0f6;
+  --sidebar-accent-foreground: #b0004b;
+  --sidebar-border: #e5e5ea;
+  --sidebar-ring: rgb(1 190 254 / 35%);
 }
 
 .dark {
   --background: #141416;
   --foreground: #f5f5f7;
+
   --card: #1e1e22;
   --card-foreground: #f5f5f7;
   --popover: #1e1e22;
   --popover-foreground: #f5f5f7;
-  --primary: #f5f5f7;
-  --primary-foreground: #111111;
+
+  --primary: #ff3b85;
+  --primary-foreground: #ffffff;
   --secondary: #2c2c30;
   --secondary-foreground: #f5f5f7;
+
   --muted: #262628;
-  --muted-foreground: #8e8e93;
-  --accent: #2c2c30;
-  --accent-foreground: #f5f5f7;
+  --muted-foreground: #a5a5ad;
+  --accent: #153543;
+  --accent-foreground: #a8e7ff;
+
   --destructive: #ff453a;
   --destructive-foreground: #ffffff;
-  --border: rgba(255,255,255,0.08);
+
+  --border: rgb(255 255 255 / 10%);
   --input: #2c2c30;
-  --ring: rgba(255,255,255,0.2);
-  --font-weight-medium: 500;
-  --font-weight-normal: 400;
-  --chart-1: #f5f5f7;
-  --chart-2: #aaaaaa;
-  --chart-3: #777777;
-  --chart-4: #555555;
-  --chart-5: #333333;
+  --input-background: #232327;
+  --switch-background: #45454b;
+  --ring: rgb(1 190 254 / 45%);
+
   --sidebar: #1a1a1e;
   --sidebar-foreground: #f5f5f7;
-  --sidebar-primary: #f5f5f7;
-  --sidebar-primary-foreground: #111111;
-  --sidebar-accent: #2c2c30;
-  --sidebar-accent-foreground: #f5f5f7;
-  --sidebar-border: rgba(255,255,255,0.08);
-  --sidebar-ring: rgba(255,255,255,0.2);
+  --sidebar-primary: #ff3b85;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #321321;
+  --sidebar-accent-foreground: #ff9fc7;
+  --sidebar-border: rgb(255 255 255 / 10%);
+  --sidebar-ring: rgb(1 190 254 / 45%);
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+
   --color-card: var(--card);
   --color-card-foreground: var(--card-foreground);
   --color-popover: var(--popover);
   --color-popover-foreground: var(--popover-foreground);
+
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
+
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
+
   --color-border: var(--border);
   --color-input: var(--input);
   --color-input-background: var(--input-background);
   --color-switch-background: var(--switch-background);
   --color-ring: var(--ring);
+
+  /* addition - DPMN colors */
+  --color-dpmn-blue: var(--dpmn-blue);
+  --color-dpmn-gold: var(--dpmn-gold);
+  --color-dpmn-orange: var(--dpmn-orange);
+  --color-dpmn-pink: var(--dpmn-pink);
+  --color-dpmn-lime: var(--dpmn-lime);
+  --color-dpmn-violet: var(--dpmn-violet);
+
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
   --color-chart-3: var(--chart-3);
   --color-chart-4: var(--chart-4);
   --color-chart-5: var(--chart-5);
+
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
+
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar-primary: var(--sidebar-primary);
@@ -128,44 +203,59 @@
 
 @layer base {
   * {
+    box-sizing: border-box;
     @apply border-border outline-ring/50;
   }
 
   body {
+    min-width: 320px;
+    min-height: 100vh;
+    margin: 0;
+    font-family: var(--font-body);
     @apply bg-background text-foreground;
   }
-
-  /**
-  * Default typography styles for HTML elements (h1-h4, p, label, button, input).
-  * These are in @layer base, so Tailwind utility classes (like text-sm, text-lg) automatically override them.
-  */
-
+  
   html {
     font-size: var(--font-size);
+    font-family: var(--font-body);
+  }
+
+  h1, h2, h3, h4 {
+    margin: 0;
+    color: var(--foreground);
+    font-family: var(--font-display);
   }
 
   h1 {
-    font-size: var(--text-2xl);
-    font-weight: var(--font-weight-medium);
-    line-height: 1.5;
+    font-size: clamp(2.25rem, 5vw, 3.75rem);
+    font-weight: var(--font-weight-bold);
+    line-height: 0.98;
+    letter-spacing: -0.04em;
   }
 
   h2 {
-    font-size: var(--text-xl);
-    font-weight: var(--font-weight-medium);
-    line-height: 1.5;
+    font-size: clamp(1.75rem, 3vw, 2.5rem);
+    font-weight: var(--font-weight-bold);
+    line-height: 1.05;
+    letter-spacing: -0.03em;
   }
 
   h3 {
-    font-size: var(--text-lg);
-    font-weight: var(--font-weight-medium);
-    line-height: 1.5;
+    font-size: clamp(1.25rem, 2vw, 1.625rem);
+    font-weight: var(--font-weight-semibold);
+    line-height: 1.15;
+    letter-spacing: -0.015em;
   }
 
   h4 {
-    font-size: var(--text-base);
-    font-weight: var(--font-weight-medium);
-    line-height: 1.5;
+    font-size: 1.125rem;
+    font-weight: var(--font-weight-semibold);
+    line-height: 1.25;
+  }
+
+  p {
+    margin: 0;
+    line-height: 1.6;
   }
 
   label {
@@ -174,15 +264,598 @@
     line-height: 1.5;
   }
 
+  button, input, textarea, select {
+    font-family: inherit;
+  }
+
   button {
     font-size: var(--text-base);
     font-weight: var(--font-weight-medium);
-    line-height: 1.5;
+    line-height: 1.2;
   }
 
-  input {
+  input, textarea, select {
     font-size: var(--text-base);
     font-weight: var(--font-weight-normal);
     line-height: 1.5;
+  }
+
+  img, picture, video, canvas, svg {
+    display: block;
+    max-width: 100%;
+  }
+
+  a {
+    color: inherit;
+  }
+
+  ::selection {
+    color: #17171a;
+    background: var(--dpmn-gold);
+  }
+}
+
+/*important!*/
+@layer components {
+
+  /****components related to page layout****/
+  .dpmn-page {
+    width: min(calc(100% - 2rem), 1440px);
+    margin-inline: auto;
+    padding-block: var(--space-6);
+  }
+
+  .dpmn-page-narrow {
+    width: min(calc(100% - 2rem), 960px);
+    margin-inline: auto;
+    padding-block: var(--space-6);
+  }
+
+  /*for stacking elements vertically*/
+  .dpmn-section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+  }
+
+  /****componets related to typography****/
+  /*for largest heading (ie wishlist, my profile product name)*/
+  .dpmn-page-title {
+    font-family: var(--font-display);
+    font-size: clamp(2.25rem, 5vw, 3.75rem);
+    font-weight: var(--font-weight-bold);
+    line-height: 0.98;
+    letter-spacing: -0.04em;
+  }
+
+  /* sub-headings */
+  .dpmn-section-title {
+    font-family: var(--font-display);
+    font-size: clamp(1.75rem, 3vw, 2.5rem);
+    font-weight: var(--font-weight-bold);
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+  }
+
+  /*supporting text that's not too important*/
+  .dpmn-supporting-text {
+    color: var(--muted-foreground); /*softer text*/
+    line-height: 1.6;
+  }
+
+  .dpmn-mono {
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    letter-spacing: -0.02em;
+  }
+
+  /*good for adding small labels above headings if needed, as well as hyperlinks
+    the below sections just change the color of the eyebrow */
+  .dpmn-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    width: fit-content;
+    color: var(--dpmn-pink);
+    font-family: var(--font-display);
+    font-size: 0.8125rem;
+    font-weight: var(--font-weight-semibold);
+    line-height: 1;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+
+  .dpmn-eyebrow-blue {
+    color: var(--dpmn-blue);
+  }
+
+  .dpmn-eyebrow-gold {
+    color: #8a7500;
+  }
+
+  .dpmn-eyebrow-orange {
+    color: var(--dpmn-orange);
+  }
+
+  .dpmn-eyebrow-pink {
+    color: var(--dpmn-pink);
+  }
+
+  .dpmn-eyebrow-lime {
+    color: #527a00;
+  }
+
+  .dpmn-eyebrow-violet {
+    color: var(--dpmn-violet);
+  }
+
+
+  /****components for section/card styling****/
+
+  /*important! the base card style
+    All color variants and other modifcations must be used WITH .dpmn-card*/
+  .dpmn-card {
+    color: var(--card-foreground);
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .dpmn-card-padded {
+    padding: var(--space-5);
+  }
+
+  /*some animation components*/
+  /* prepares card for transitions */
+  .dpmn-card-interactive {
+    transition:
+      transform var(--transition-playful),
+      box-shadow var(--transition-standard),
+      border-color var(--transition-standard);
+  }
+
+  /*hover style 1*/ 
+  .dpmn-card-interactive:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-md);
+  }
+
+  .dpmn-card-playful {
+    transition: transform var(--transition-playful), box-shadow var(--transition-standard);
+  }
+
+  /*hover style 2*/
+  .dpmn-card-playful:hover {
+    transform: translateY(-5px) rotate(-0.5deg);
+  }
+
+  /* DPMN color card variants - basically the border of the card */
+  .dpmn-card-blue {
+    border: 2px solid var(--dpmn-blue);
+    box-shadow: var(--shadow-blue);
+  }
+
+  .dpmn-card-gold {
+    border: 2px solid var(--dpmn-gold);
+    box-shadow: var(--shadow-gold);
+  }
+
+  .dpmn-card-orange {
+    border: 2px solid var(--dpmn-orange);
+    box-shadow: var(--shadow-orange);
+  }
+
+  .dpmn-card-pink {
+    border: 2px solid var(--dpmn-pink);
+    box-shadow: var(--shadow-pink);
+  }
+
+  .dpmn-card-lime {
+    border: 2px solid var(--dpmn-lime);
+    box-shadow: var(--shadow-lime);
+  }
+
+  .dpmn-card-violet {
+    border: 2px solid var(--dpmn-violet);
+    box-shadow: var(--shadow-violet);
+  }
+
+  .dpmn-card-multicolor {
+    border-top: 2px solid var(--dpmn-blue);
+    border-right: 4px solid var(--dpmn-pink);
+    border-bottom: 4px solid var(--dpmn-gold);
+    border-left: 2px solid var(--dpmn-blue);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .dpmn-card-accent {
+    border-left: 4px solid var(--dpmn-gold);
+  }
+
+  .dpmn-rainbow-border {
+    position: relative;
+    border: 2px solid transparent;
+    background: linear-gradient(var(--card), var(--card)) padding-box, var(--dpmn-rainbow) border-box;
+  }
+
+  /****components for buttons****/
+
+  /*important! base button style*/
+  .dpmn-button {
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    padding: 0.625rem 1.125rem;
+    color: var(--foreground);
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: var(--radius-md);
+    font-family: var(--font-body);
+    font-weight: var(--font-weight-semibold);
+    line-height: 1;
+    text-decoration: none;
+    cursor: pointer;
+    transition:
+      transform var(--transition-fast),
+      box-shadow var(--transition-fast),
+      background-color var(--transition-standard),
+      border-color var(--transition-standard),
+      color var(--transition-standard);
+  }
+
+  /*cool black shadow when hovering over button*/
+  .dpmn-button:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 3px 3px 0 #17171a;
+  }
+
+  .dpmn-button:active {
+    transform: translate(0, 0);
+    box-shadow: none;
+  }
+
+  /*for navigating through buttons with tab*/
+  .dpmn-button:focus-visible {
+    outline: 3px solid var(--ring);
+    outline-offset: 3px;
+  }
+
+  /*makes a button inactive (faded color, unclickable) 
+    (good for buttons related to product stock)*/
+  .dpmn-button:disabled {
+    opacity: 0.5;
+    pointer-events: none;
+  }
+
+  /* button colors */
+  /* primary button color is pink - can be changed */
+  .dpmn-button-primary,
+  .dpmn-button-pink {
+    color: #ffffff;
+    background: #b2004d;
+  }
+
+  .dpmn-button-secondary {
+    color: var(--foreground);
+    background: var(--card);
+    border-color: var(--border);
+  }
+
+  .dpmn-button-dark {
+    color: #ffffff;
+    background: #17171a;
+  }
+
+  .dpmn-button-blue {
+    color: #101014;
+    background: var(--dpmn-blue);
+  }
+
+  .dpmn-button-gold {
+    color: #101014;
+    background: var(--dpmn-gold);
+  }
+
+  .dpmn-button-orange {
+    color: #101014;
+    background: var(--dpmn-orange);
+  }
+
+  .dpmn-button-lime {
+    color: #101014;
+    background: var(--dpmn-lime);
+  }
+
+  .dpmn-button-violet {
+    color: #ffffff;
+    background: var(--dpmn-violet);
+  }
+
+  /* Button outlines */
+  .dpmn-button-outline-pink {
+    color: var(--dpmn-pink);
+    background: var(--card);
+    border-color: var(--dpmn-pink);
+  }
+
+  .dpmn-button-outline-blue {
+    color: #007ba4;
+    background: var(--card);
+    border-color: var(--dpmn-blue);
+  }
+
+  .dpmn-button-outline-gold {
+    color: #756300;
+    background: var(--card);
+    border-color: var(--dpmn-gold);
+  }
+
+  .dpmn-button-outline-violet {
+    color: var(--dpmn-violet);
+    background: var(--card);
+    border-color: var(--dpmn-violet);
+  }
+
+  /* Button shapes */
+  .dpmn-button-pill {
+    border-radius: 999px;
+  }
+
+  .dpmn-button-small {
+    min-height: 2.25rem;
+    padding: 0.45rem 0.8rem;
+    font-size: 0.875rem;
+  }
+
+  .dpmn-button-large {
+    min-height: 3.25rem;
+    padding: 0.8rem 1.5rem;
+    font-size: 1.0625rem;
+  }
+
+  /****components for form controls****/
+  /*important! how label, input, and msg are arranged*/
+  .dpmn-field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+
+  .dpmn-label {
+    color: var(--foreground);
+    font-size: 0.9375rem;
+    font-weight: var(--font-weight-semibold);
+  }
+
+  /*main input style*/
+  .dpmn-input {
+    width: 100%;
+    min-height: 2.75rem;
+    padding: 0.625rem 0.875rem;
+    color: var(--foreground);
+    background: var(--input-background);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    font: inherit;
+    transition:
+      border-color var(--transition-fast),
+      box-shadow var(--transition-fast),
+      background-color var(--transition-fast);
+  }
+
+  /*do not use as a label*/
+  .dpmn-input::placeholder {
+    color: var(--muted-foreground);
+  }
+
+  .dpmn-input:hover {
+    border-color: rgb(1 190 254 / 35%);
+  }
+
+  /*applies when user is acitvely interacting with input element*/
+  .dpmn-input:focus {
+    background: var(--card);
+    border-color: var(--dpmn-blue);
+    box-shadow: 0 0 0 3px var(--ring);
+    outline: none;
+  }
+
+  .dpmn-input-error {
+    border-color: var(--destructive);
+  }
+
+  .dpmn-input-error:focus {
+    border-color: var(--destructive);
+    box-shadow: 0 0 0 3px rgb(217 45 32 / 18%);
+  }
+
+  .dpmn-field-message {
+    color: var(--muted-foreground);
+    font-size: 0.8125rem;
+    line-height: 1.4;
+  }
+
+  .dpmn-field-error {
+    color: var(--destructive);
+  }
+
+  /****componenets for showing status category, or some metedata
+      (ie tracking status on profile) ****/
+
+  /*important! base badge style*/
+  .dpmn-badge {
+    display: inline-flex;
+    width: fit-content;
+    min-height: 1.75rem;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-1);
+    padding: 0.25rem 0.625rem;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    font-size: 0.8125rem;
+    font-weight: var(--font-weight-semibold);
+    line-height: 1;
+  }
+
+  .dpmn-badge-neutral {
+    color: var(--foreground);
+    background: var(--muted);
+    border-color: var(--border);
+  }
+
+  .dpmn-badge-info {
+    color: #006a91;
+    background: rgb(1 190 254 / 12%);
+    border-color: rgb(1 190 254 / 28%);
+  }
+
+  .dpmn-badge-success {
+    color: #3a6200;
+    background: rgb(173 255 2 / 20%);
+    border-color: rgb(120 190 0 / 30%);
+  }
+
+  .dpmn-badge-highlight {
+    color: #695a00;
+    background: rgb(255 221 0 / 20%);
+    border-color: rgb(255 190 0 / 35%);
+  }
+
+  .dpmn-badge-pink {
+    color: #a60047;
+    background: rgb(255 0 109 / 10%);
+    border-color: rgb(255 0 109 / 25%);
+  }
+
+  .dpmn-badge-violet {
+    color: #6200ad;
+    background: rgb(143 0 255 / 9%);
+    border-color: rgb(143 0 255 / 24%);
+  }
+
+  .dpmn-badge-warning {
+    color: #874300;
+    background: rgb(255 125 0 / 12%);
+    border-color: rgb(255 125 0 / 28%);
+  }
+
+
+  /*preset shape variants to easily add onto a design element*/
+  .dpmn-shape-soft {
+    border-radius: var(--radius-xl);
+  }
+
+  .dpmn-shape-pill {
+    border-radius: 999px;
+  }
+
+  .dpmn-shape-playful {
+    border-radius: 1.5rem 0.75rem 1.75rem 1rem;
+  }
+
+  .dpmn-shape-ticket {
+    border-radius: 0.5rem 1.5rem 0.5rem 1.5rem;
+  }
+
+  /*similar to last section; preset bg color varients to easily add*/
+  .dpmn-background-blue {
+    background: var(--dpmn-blue-soft);
+  }
+
+  .dpmn-background-gold {
+    background: var(--dpmn-gold-soft);
+  }
+
+  .dpmn-background-orange {
+    background: var(--dpmn-orange-soft);
+  }
+
+  .dpmn-background-pink {
+    background: var(--dpmn-pink-soft);
+  }
+
+  .dpmn-background-lime {
+    background: var(--dpmn-lime-soft);
+  }
+
+  .dpmn-background-violet {
+    background: var(--dpmn-violet-soft);
+  }
+
+  .dpmn-rainbow-background {
+    background: var(--dpmn-rainbow);
+  }
+}
+
+@layer utilities {
+
+  /*text color variants and border color variants for easy addon*/
+  .dpmn-text-blue {
+    color: var(--dpmn-blue);
+  }
+
+  .dpmn-text-gold {
+    color: #8a7500;
+  }
+
+  .dpmn-text-orange {
+    color: var(--dpmn-orange);
+  }
+
+  .dpmn-text-pink {
+    color: var(--dpmn-pink);
+  }
+
+  .dpmn-text-lime {
+    color: #527a00;
+  }
+
+  .dpmn-text-violet {
+    color: var(--dpmn-violet);
+  }
+
+  .dpmn-border-blue {
+    border-color: var(--dpmn-blue);
+  }
+
+  .dpmn-border-gold {
+    border-color: var(--dpmn-gold);
+  }
+
+  .dpmn-border-orange {
+    border-color: var(--dpmn-orange);
+  }
+
+  .dpmn-border-pink {
+    border-color: var(--dpmn-pink);
+  }
+
+  .dpmn-border-lime {
+    border-color: var(--dpmn-lime);
+  }
+
+  .dpmn-border-violet {
+    border-color: var(--dpmn-violet);
+  }
+}
+
+@media (max-width: 768px) {
+  .dpmn-page,
+  .dpmn-page-narrow {
+    width: min(calc(100% - 1.25rem), 1440px);
+    padding-block: var(--space-5);
+  }
+
+  .dpmn-card-padded {
+    padding: var(--space-4);
+  }
+
+  .dpmn-button-large {
+    min-height: 3rem;
+    padding-inline: 1.125rem;
   }
 }
