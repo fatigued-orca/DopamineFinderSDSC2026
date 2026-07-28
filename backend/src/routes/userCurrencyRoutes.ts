@@ -13,6 +13,6 @@ const userCurrencyRoutes = Router();
 userCurrencyRoutes.post('/currency/add', requireAuth, addCurrencyToUser);
 userCurrencyRoutes.post('/experience/add', requireAuth, addExperienceToUser);
 userCurrencyRoutes.get('/currency', requireAuth, getUserCurrencyBalance);
-userCurrencyRoutes.get('/experience', requireAuth, getUserExperiencePoints);
+userCurrencyRoutes.get('/experience/:userId', getUserExperiencePoints);
 
 export { userCurrencyRoutes };

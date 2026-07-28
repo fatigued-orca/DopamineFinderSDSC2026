@@ -7,6 +7,7 @@ import {
 } from '../services/userCurrencyService';
 import { asyncHandler } from '../utils/asyncHandler';
 import type { AuthenticatedRequest } from '../middleware/requireAuth';
+import { HttpError } from '../utils/httpError';
 
 // Add currency to user (can accept negative values for spending)
 export const addCurrencyToUser = asyncHandler(async (request: Request, response: Response) => {
@@ -43,9 +44,14 @@ export const getUserCurrencyBalance = asyncHandler(async (request: Request, resp
   response.json({ currencyBalance });
 });
 
-// Get user's experience
+// Get user's experience - now accepts userId from URL parameter
 export const getUserExperiencePoints = asyncHandler(async (request: Request, response: Response) => {
-  const userId = (request as AuthenticatedRequest).userId;
+  const { userId } = request.params;
+
+  if (Array.isArray(userId)) {
+    throw new HttpError(400, 'Invalid product id.');
+  }
+  
   const experience = await serviceGetUserExperience(userId);
   response.json({ experience });
 });
