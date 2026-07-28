@@ -3,6 +3,7 @@ import crypto from 'crypto';
 import { UserModel } from '../models/user';
 import type { RegisterUserInput, LoginUserInput, UserResponse } from '../types/user';
 import { sendPasswordResetEmail } from './emailService';
+import { createFriendCode } from './friendService';
 import { HttpError } from '../utils/httpError';
 
 const RESET_TOKEN_MINUTES = 30;
@@ -39,6 +40,9 @@ export async function registerUser(input: RegisterUserInput): Promise<UserRespon
     passwordHash,
     name: input.name?.trim(),
   });
+
+  // Every user gets a friend code up front
+  await createFriendCode(createdUser.id);
 
   return toUserResponse(createdUser);
 }
