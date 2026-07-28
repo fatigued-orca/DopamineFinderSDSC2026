@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 export function ProductCard({ product }: { product: Product }) {
   return (
     <Link 
-      to={`/products/${product.id}`}
+      to={`/product/${product.id}`}
       style={{ textDecoration: 'none', color: 'inherit' }}
     >
       <div className={styles.card}>
