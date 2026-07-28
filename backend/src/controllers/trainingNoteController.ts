@@ -2,14 +2,16 @@ import type { Request, Response } from 'express';
 import { createTrainingNote, getTrainingNoteById, listTrainingNotes } from '../services/trainingNoteService';
 import { asyncHandler } from '../utils/asyncHandler';
 import { HttpError } from '../utils/httpError';
+import { parsePagination } from '../utils/pagination';
 
 export const createNote = asyncHandler(async (request: Request, response: Response) => {
 	const note = await createTrainingNote(request.body);
 	response.status(201).json(note);
 });
 
-export const getNotes = asyncHandler(async (_request: Request, response: Response) => {
-	const notes = await listTrainingNotes();
+export const getNotes = asyncHandler(async (request: Request, response: Response) => {
+	const pagination = parsePagination(request.query);
+	const notes = await listTrainingNotes(pagination);
 	response.json(notes);
 });
 

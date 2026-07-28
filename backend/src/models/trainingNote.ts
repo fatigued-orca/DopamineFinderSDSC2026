@@ -28,4 +28,6 @@ const trainingNoteSchema = new Schema<TrainingNote>(
 	},
 );
 
+trainingNoteSchema.index({ createdAt: -1 });
+
 export const TrainingNoteModel = model<TrainingNote>('TrainingNote', trainingNoteSchema);

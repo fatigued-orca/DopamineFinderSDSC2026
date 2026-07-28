@@ -173,6 +173,12 @@
 	transform: translateY(-2px);
 }
 
+/* Updated button width */
+.buyButton.wide {
+	min-width: 200px;
+	padding: 0 24px;
+}
+
 .rightPanel {
 	min-height: 100%;
 	overflow-y: auto;
@@ -237,7 +243,8 @@
 .detailBlock {
 	display: flex;
 	flex-direction: column;
-	gap: 8px;
+	gap: 4px;
+	padding: 4px;
 }
 
 .detailLabel {
@@ -269,6 +276,9 @@
 
 .reviewsSection {
 	margin-top: 20px;
+	gap:12px;
+	display: flex;
+	flex-direction: column;
 }
 
 .reviewsHeader {
@@ -284,7 +294,7 @@
 	gap: 24px;
 }
 
-.reviewItem {
+.reviewCard {
 	border-radius: 18px;
 	border: 1.5px solid rgba(0, 0, 0, 0.08);
 	background: #f8fafc;
@@ -303,7 +313,7 @@
 	color: #0a0a0a;
 }
 
-.reviewRating {
+.starRating {
 	display: flex;
 	gap: 4px;
 }
@@ -376,6 +386,71 @@
 	background: linear-gradient(90deg, #eceff3 0%, #f7f8fb 50%, #eceff3 100%);
 	background-size: 200% 100%;
 	animation: shimmer 1.4s infinite linear;
+}
+
+.starButton {
+	background: none;
+	border: none;
+	cursor: pointer;
+	font-size: 1.2rem;
+	color: #FFDD00;
+	padding: 0;
+	margin: 0;
+}
+
+.filledStar {
+	color: #FFDD00;
+}
+
+.emptyStar {
+	color: #D1D5DB;
+}
+
+.starRatingContainer {
+	display: flex;
+	align-items: center;
+	gap: 8px; /* Reduced gap between "Rating" and stars */
+}
+
+.reviewForm {
+	display: flex;
+	flex-direction: column;
+	gap: 20px;
+}
+
+.reviewTextarea {
+	width: 100%;
+	padding: 12px;
+	border-radius: 8px;
+	border: 1.5px solid rgba(0, 0, 0, 0.1);
+	background: #f8fafc;
+	font-family: 'Inter', system-ui, sans-serif;
+	font-size: 1rem;
+	line-height: 1.5;
+	resize: vertical;
+}
+
+.charCount {
+	font-size: 0.85rem;
+	color: #6b7280;
+	text-align: right;
+	margin-top: 24px; /* Increased gap between character counter and post button */
+}
+
+.loadingText {
+	text-align: center;
+	color: #6b7280;
+}
+
+.errorText {
+	text-align: center;
+	color: #ff006d;
+}
+
+.noReviewsPlaceholder {
+	text-align: center;
+	color: #6b7280;
+	padding: 24px;
 }
 
 @keyframes shimmer {
