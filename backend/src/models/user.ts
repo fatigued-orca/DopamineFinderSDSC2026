@@ -6,6 +6,7 @@ export interface User extends Omit<RegisterUserInput, 'password'> {
   passwordResetTokenHash?: string;
   passwordResetExpiresAt?: Date;
   orders: Types.ObjectId[];
+  friendCode?: string;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -40,6 +41,13 @@ const userSchema = new Schema<User>(
     orders: {
       type: [{ type: Schema.Types.ObjectId, ref: 'Order' }],
       default: [],
+    },
+    friendCode: {
+      type: String,
+      trim: true,
+      maxlength: 8,
+      unique: true,
+      sparse: true,
     },
   },
   {
