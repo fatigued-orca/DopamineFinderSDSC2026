@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ImgHTMLAttributes } from "react";
 import { ApiError } from "../api/wishlist";
+import { addCartItem } from "../api/cart";
 import { useWishlist } from "../hooks/useWishlist";
 import type { WishlistBoard, WishlistItemView } from "../types/wishlist";
 import styles from "./WishlistPage.module.css";
@@ -8,6 +9,7 @@ import { BackgroundStickers } from "../components/BackgroundStickers";
 import { CartIcon, CloseIcon, HeartIcon, LinkIcon } from "../components/icons";
 import { useToast, ToastStack } from "../components/Toast";
 import { DPMNcoloring } from "../lib/dpmncoloring";
+import { publishCartCount } from "../lib/cartEvents";
 
 // Every wishlist mutation can fail (expired session, a delete-delete race,
 // a validation error) — this turns that into a message the user actually
@@ -115,6 +117,16 @@ export function WishlistPage() {
     }
   }
 
+  async function handleAddToCart(productId: string, quantity: number) {
+    try {
+      const { cart } = await addCartItem(productId, quantity);
+      publishCartCount(cart.itemCount);
+      showToast(`Added ${quantity} to cart`);
+    } catch (error) {
+      showToast(errorMessage(error));
+    }
+  }
+
   async function handleConfirmDeleteBoard() {
     if (!deleteBoardCandidate) return;
     try {
@@ -209,6 +221,7 @@ export function WishlistPage() {
                         }
                       }}
                       onRequestRemove={() => setRemoveCandidate(item)}
+                      onAddToCart={(quantity) => handleAddToCart(item.productId, quantity)}
                     />
                   ))}
                 </div>
@@ -344,12 +357,14 @@ function WishlistCard({
   borderColor,
   onMoveToBoard,
   onRequestRemove,
+  onAddToCart,
 }: {
   item: WishlistItemView;
   boards: WishlistBoard[];
   borderColor: string;
   onMoveToBoard: (boardId: string) => void;
   onRequestRemove: () => void;
+  onAddToCart: (quantity: number) => void;
 }) {
   const [isMoveMenuOpen, setIsMoveMenuOpen] = useState(false);
   const [cartQuantity, setCartQuantity] = useState(1);
@@ -448,7 +463,7 @@ function WishlistCard({
             <button type="button" className={styles.buyButton}>
               Buy Now
             </button>
-            <button type="button" className={styles.cartButton}>
+            <button type="button" className={styles.cartButton} onClick={() => onAddToCart(cartQuantity)}>
               <CartIcon color="white" size={13} />
               Add to Cart
             </button>

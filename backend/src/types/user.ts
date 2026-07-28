@@ -14,6 +14,8 @@ export interface RegisterUserInput {
     email: string;
     name?: string;
     orders: string[];
+    currencyBalance: number;
+    experience: number;
     createdAt: Date;
     updatedAt: Date;
   }
