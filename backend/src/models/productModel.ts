@@ -48,4 +48,9 @@ const productSchema = new Schema<Product>(
     },
 );
 
+productSchema.index({ department: 1 });
+productSchema.index({ price: 1 });
+productSchema.index({ name: 1 });
+productSchema.index({ createdAt: -1 });
+
 export const ProductModel = model<Product>('Product', productSchema);
