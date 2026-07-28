@@ -297,7 +297,14 @@ export function ProductViewPage() {
 														))}
 													</div>
 												</div>
-												<p className={styles.reviewContent}>{review.content}</p>
+												<div className={styles.reviewContent}>
+													{review.content.split('\n').map((line: string, index: number) => (
+														<span key={index}>
+															{line}
+															<br />
+														</span>
+													))}
+												</div>
 												<div className={styles.reviewDate}>
 													{new Date(review.createdAt).toLocaleDateString()}
 												</div>
