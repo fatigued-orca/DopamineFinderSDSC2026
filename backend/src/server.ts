@@ -1,23 +1,45 @@
-import cors from "cors";
 import cookieParser from "cookie-parser";
+import cors from "cors";
 import express from "express";
 import type { Server } from "node:http";
 import mongoose from "mongoose";
 import { DATABASE_URL, FRONTEND_URL, PORT } from "./config";
+import dns from "node:dns/promises";
 import { errorHandler } from "./middleware/errorHandler";
 import { notFoundHandler } from "./middleware/notFound";
 import { authRoutes } from "./routes/authRoutes";
+import { cartRoutes } from "./routes/cartRoutes";
 import { devUserRoutes } from "./routes/devUserRoutes";
 import { productRoutes } from "./routes/productRoutes";
 import { shipmentRoutes } from "./routes/shipmentRoutes";
 import { trainingNoteRoutes } from "./routes/trainingNoteRoutes";
+import { wishlistRoutes } from "./routes/wishlistRoutes";
+import { publicWishlistRoutes } from "./routes/publicWishlistRoutes";
+import { userCurrencyRoutes } from "./routes/userCurrencyRoutes";
 
 async function startServer(): Promise<void> {
+  dns.setServers(['1.1.1.1', '8.8.8.8']);
   await mongoose.connect(DATABASE_URL, { serverSelectionTimeoutMS: 10_000 });
 
   const app = express();
 
-  app.use(cors({ origin: FRONTEND_URL, credentials: true }));
+  app.use(cors({
+    credentials: true,
+    origin(origin, callback) {
+      const isConfiguredFrontend = origin === FRONTEND_URL;
+      const isLocalDevelopmentFrontend =
+        process.env.NODE_ENV !== "production" &&
+        typeof origin === "string" &&
+        /^http:\/\/localhost:\d+$/.test(origin);
+
+      if (!origin || isConfiguredFrontend || isLocalDevelopmentFrontend) {
+        callback(null, true);
+        return;
+      }
+
+      callback(new Error("Origin is not allowed by CORS."));
+    },
+  }));
   app.use(express.json());
   app.use(cookieParser());
 
@@ -28,8 +50,12 @@ async function startServer(): Promise<void> {
   app.use("/api/products", productRoutes);
   app.use("/api/training-notes", trainingNoteRoutes);
   app.use("/api/shipments", shipmentRoutes);
+  app.use("/api/wishlist/public", publicWishlistRoutes);
+  app.use("/api/wishlist", wishlistRoutes);
   app.use("/api/auth", authRoutes);
+  app.use("/api/cart", cartRoutes);
   app.use("/api/dev", devUserRoutes);
+  app.use("/api/user", userCurrencyRoutes);
   app.use(notFoundHandler);
   app.use(errorHandler);
 

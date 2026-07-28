@@ -1,14 +1,16 @@
-import React from "react";
 import { BrowserRouter as Router, Route, Routes } from "react-router-dom";
 import LandingPage from "./LandingPage";
+import CartPage from "./pages/CartPage";
 import ChangePassword from "./pages/ChangePassword";
 import ForgotPassword from "./pages/ForgotPassword";
 import LoggedIn from "./pages/LoggedIn";
 import Login from "./pages/Login";
+import { ProductViewPage } from "./pages/ProductViewPage";
 import Register from "./pages/Register";
-import { ProductViewPage } from './pages/ProductViewPage';
 import { TrackShipmentPage } from "./pages/TrackShipmentPage";
 import { ProductListingPage } from "./pages/ProductListingPage";
+import { WishlistPage } from "./pages/WishlistPage";
+import { PublicWishlistPage } from "./pages/PublicWishlistPage";
 // (Avalon's location tracker imports will be here too)
 
 function App() {
@@ -16,6 +18,7 @@ function App() {
     <Router>
       <Routes>
         <Route path="/" element={<LandingPage />} />
+        <Route path="/cart" element={<CartPage />} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
         <Route path="/forgot-password" element={<ForgotPassword />} />
@@ -26,6 +29,8 @@ function App() {
 
         {/* Avalon's package tracker path mapping will be right below it */}
         <Route path="/track/:trackingNumber" element={<TrackShipmentPage />} />
+        <Route path="/wishlist" element={<WishlistPage />} />
+        <Route path="/users/:userId/wishlist" element={<PublicWishlistPage />} />
       </Routes>
     </Router>
   );

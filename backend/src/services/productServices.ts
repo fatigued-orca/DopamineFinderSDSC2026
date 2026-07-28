@@ -1,4 +1,5 @@
 import { Types } from 'mongoose';
+import { CartModel } from '../models/cart';
 import { ProductModel } from '../models/productModel';
 import type { DepartmentTypes, ProductInput } from '../types/productTypes';
 import { HttpError } from '../utils/httpError';
@@ -95,6 +96,12 @@ export async function deleteProduct(productId: string) {
     if (!deletedProduct) {
         throw new HttpError(404, 'Product not found.');
     }
+
+    await CartModel.updateMany(
+        { 'items.productId': deletedProduct._id },
+        { $pull: { items: { productId: deletedProduct._id } } },
+    ).exec();
+
     return deletedProduct;
 }
 
@@ -112,7 +119,7 @@ export async function updateProduct(productId: string, input: ProductInput) {
             listingImageURL: input.listingImageURL?.trim(),
             department: input.department,
         },
-        { new: true, runValidators: true },
+        { returnDocument: "after", runValidators: true },
     ).exec();
 
     if (!updatedProduct) {
