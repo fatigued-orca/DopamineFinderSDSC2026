@@ -69,8 +69,8 @@ export async function getFriendCode(userId: string): Promise<string> {
   return user.friendCode;
 }
 
-// Friendship only stores userId/friendId — display fields are resolved from
-// the real User here rather than snapshotted here
+// Friendship only stores the userLow/userHigh pair — display fields are
+// resolved from the real User here rather than snapshotted
 function toFriendView(friendship: FriendshipDocument, friend: UserDocument) {
   return {
     id: friend.id,
@@ -79,13 +79,21 @@ function toFriendView(friendship: FriendshipDocument, friend: UserDocument) {
   };
 }
 
-async function createFriendshipPointer(userId: Types.ObjectId, friendId: Types.ObjectId): Promise<FriendshipDocument> {
+// Sorts a pair of ids into a canonical (low, high) order so a friendship
+// between A and B is always stored as exactly one row, regardless of which
+// side initiated it.
+function canonicalPair(idA: Types.ObjectId, idB: Types.ObjectId): { userLow: Types.ObjectId; userHigh: Types.ObjectId } {
+  return idA.toString() < idB.toString() ? { userLow: idA, userHigh: idB } : { userLow: idB, userHigh: idA };
+}
+
+async function createFriendship(idA: Types.ObjectId, idB: Types.ObjectId): Promise<FriendshipDocument> {
+  const pair = canonicalPair(idA, idB);
   try {
-    return await FriendshipModel.create({ userId, friendId });
+    return await FriendshipModel.create(pair);
   } catch (error) {
     // duplicate-key error, and should resolve to "already friends," not a 500
     if (isDuplicateKeyError(error)) {
-      const existing = await FriendshipModel.findOne({ userId, friendId }).exec();
+      const existing = await FriendshipModel.findOne(pair).exec();
       if (existing) {
         return existing;
       }
@@ -107,21 +115,17 @@ export async function addFriendByCode(userId: string, input: AddFriendInput) {
     throw new HttpError(400, "You can't friend yourself.");
   }
 
-  const existing = await FriendshipModel.findOne({ userId: user._id, friendId: target._id }).exec();
+  const pair = canonicalPair(user._id, target._id);
+  const existing = await FriendshipModel.findOne(pair).exec();
   if (existing) {
     // Already friends, not an error, so a client
     // retrying a lost response doesn't need special-case handling.
     return { friend: toFriendView(existing, target), alreadyFriends: true };
   }
 
-  // Both directional pointers are written independently rather than in a
-  // transaction: each write is self-idempotent via createFriendshipPointer's
-  // duplicate-key fallback, which is enough for concurrent/duplicate calls
-  // from either side of the pair to converge on the same two documents.
-  const forward = await createFriendshipPointer(user._id, target._id);
-  await createFriendshipPointer(target._id, user._id);
+  const friendship = await createFriendship(user._id, target._id);
 
-  return { friend: toFriendView(forward, target), alreadyFriends: false };
+  return { friend: toFriendView(friendship, target), alreadyFriends: false };
 }
 
 export async function removeFriend(userId: string, friendUserId: string) {
@@ -131,29 +135,33 @@ export async function removeFriend(userId: string, friendUserId: string) {
     throw new HttpError(400, "Invalid friend id.");
   }
 
-  const deleted = await FriendshipModel.findOneAndDelete({ userId: user._id, friendId: friendUserId }).exec();
+  const pair = canonicalPair(user._id, new Types.ObjectId(friendUserId));
+  const deleted = await FriendshipModel.findOneAndDelete(pair).exec();
   if (!deleted) {
     throw new HttpError(404, "Friendship not found.");
   }
-
-  // Best-effort cleanup of the reverse pointer — same non-transactional
-  // trade-off as addFriendByCode's two independent writes. If the reverse
-  // pointer is already gone (a prior crash/race), there's nothing left to do.
-  await FriendshipModel.deleteOne({ userId: friendUserId, friendId: user._id }).exec();
 
   return { removedFriendId: friendUserId };
 }
 
 export async function listFriends(userId: string) {
-  await assertUserExists(userId);
+  const user = await assertUserExists(userId);
 
-  const friendships = await FriendshipModel.find({ userId }).sort({ createdAt: -1 }).exec();
-  const friends = await UserModel.find({ _id: { $in: friendships.map((f) => f.friendId) } }).exec();
+  const friendships = await FriendshipModel.find({
+    $or: [{ userLow: user._id }, { userHigh: user._id }],
+  })
+    .sort({ createdAt: -1 })
+    .exec();
+
+  const otherIdOf = (friendship: FriendshipDocument) =>
+    friendship.userLow.equals(user._id) ? friendship.userHigh : friendship.userLow;
+
+  const friends = await UserModel.find({ _id: { $in: friendships.map(otherIdOf) } }).exec();
   const friendsById = new Map(friends.map((friend) => [friend.id, friend]));
 
   return friendships
     .map((friendship) => {
-      const friend = friendsById.get(friendship.friendId.toString());
+      const friend = friendsById.get(otherIdOf(friendship).toString());
       return friend ? toFriendView(friendship, friend) : null;
     })
     .filter((view): view is NonNullable<typeof view> => view !== null);

@@ -1,8 +1,8 @@
 import { Schema, model, type HydratedDocument, Types } from "mongoose";
 
 export interface Friendship {
-  userId: Types.ObjectId;
-  friendId: Types.ObjectId;
+  userLow: Types.ObjectId;
+  userHigh: Types.ObjectId;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -11,13 +11,15 @@ export type FriendshipDocument = HydratedDocument<Friendship>;
 
 const friendshipSchema = new Schema<Friendship>(
   {
-    userId: { type: Schema.Types.ObjectId, required: true, ref: "User" },
-    friendId: { type: Schema.Types.ObjectId, required: true, ref: "User" },
+    userLow: { type: Schema.Types.ObjectId, required: true, ref: "User" },
+    userHigh: { type: Schema.Types.ObjectId, required: true, ref: "User" },
   },
   { timestamps: true },
 );
 
-// mutual friendship is always two rows (A→B and B→A)
-friendshipSchema.index({ userId: 1, friendId: 1 }, { unique: true });
+// One row per friendship, keyed by the pair sorted into a canonical order
+// (userLow < userHigh) so add/remove is a single atomic write instead of
+// two independent directional pointers.
+friendshipSchema.index({ userLow: 1, userHigh: 1 }, { unique: true });
 
 export const FriendshipModel = model<Friendship>("Friendship", friendshipSchema);
