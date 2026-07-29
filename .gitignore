@@ -1,4 +1,5 @@
 # Node modules
+node_modules/
 backend/node_modules/
 frontend/node_modules/
 
@@ -17,3 +18,9 @@ frontend/.vite/
 
 # VS Code
 .vscode/
+
+# Continue agent configs
+continue.config.json
+continue.keybindings.json
+continue.settings.json
+.continue/agents/

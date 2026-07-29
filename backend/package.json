@@ -4,10 +4,11 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "start": "ts-node-dev --respawn --transpile-only src/server.ts",
-    "dev": "ts-node-dev --respawn --transpile-only src/server.ts",
+    "start": "tsx src/server.ts",
+    "dev": "tsx watch --clear-screen=false src/server.ts",
     "seed:products": "ts-node-dev --transpile-only src/scripts/productSeeder.ts",
     "update:product-departments": "ts-node-dev --transpile-only src/scripts/updateProductDepartments.ts",
+    "update:user-currencies": "ts-node-dev --transpile-only src/scripts/updateUserCurrencies.ts",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "keywords": [],
@@ -15,16 +16,25 @@
   "license": "ISC",
   "type": "commonjs",
   "devDependencies": {
+    "@types/bcrypt": "^6.0.0",
+    "@types/cookie-parser": "^1.4.10",
     "@types/cors": "^2.8.19",
     "@types/express": "^5.0.6",
+    "@types/jsonwebtoken": "^9.0.10",
     "@types/node": "^26.0.1",
     "ts-node-dev": "^2.0.0",
+    "tsx": "^4.23.1",
     "typescript": "^6.0.3"
   },
   "dependencies": {
+    "@types/nodemailer": "^8.0.1",
+    "bcrypt": "^6.0.0",
+    "cookie-parser": "^1.4.7",
     "cors": "^2.8.6",
     "dotenv": "^17.4.2",
     "express": "^5.2.1",
-    "mongoose": "^9.7.3"
+    "jsonwebtoken": "^9.0.3",
+    "mongoose": "^9.7.3",
+    "nodemailer": "^9.0.3"
   }
 }
