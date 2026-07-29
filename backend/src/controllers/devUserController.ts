@@ -19,6 +19,8 @@ export const listUsers = asyncHandler(async (_request: Request, response: Respon
       friendCode: user.friendCode ?? null,
       createdAt: user.createdAt,
       updatedAt: user.updatedAt,
+      currencyBalance: user.currencyBalance,
+      experience: user.experience,
     })),
   );
 });

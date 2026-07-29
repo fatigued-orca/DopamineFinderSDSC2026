@@ -7,6 +7,8 @@ export interface User extends Omit<RegisterUserInput, 'password'> {
   passwordResetExpiresAt?: Date;
   orders: Types.ObjectId[];
   friendCode?: string;
+  currencyBalance: number;
+  experience: number;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -49,6 +51,14 @@ const userSchema = new Schema<User>(
       unique: true,
       sparse: true,
     },
+    currencyBalance: {
+      type: Number,
+      default: 0,
+    },
+    experience: {
+      type: Number,
+      default: 0,
+    }
   },
   {
     timestamps: true,

@@ -1,6 +1,7 @@
 import type { Request, Response } from 'express';
 import { createShipmentsForOrder, getShipmentByTrackingNumber, listAllShipments } from '../services/shipmentService';
 import { HttpError } from '../utils/httpError';
+import { parsePagination } from '../utils/pagination';
 
 // Express 5 forwards a rejected promise from an async handler to the error
 // middleware on its own, so these don't need the asyncHandler wrapper that
@@ -22,6 +23,7 @@ export async function getShipmentByTrackingNumberHandler(request: Request, respo
 }
 
 export async function listAllShipmentsHandler(request: Request, response: Response) {
-	const shipments = await listAllShipments();
+	const pagination = parsePagination(request.query);
+	const shipments = await listAllShipments(pagination);
 	response.json(shipments);
 }

@@ -14,8 +14,10 @@ import { friendRoutes } from "./routes/friendRoutes";
 import { productRoutes } from "./routes/productRoutes";
 import { shipmentRoutes } from "./routes/shipmentRoutes";
 import { trainingNoteRoutes } from "./routes/trainingNoteRoutes";
+import { reviewRoutes } from "./routes/reviewRoutes";
 import { wishlistRoutes } from "./routes/wishlistRoutes";
 import { publicWishlistRoutes } from "./routes/publicWishlistRoutes";
+import { userCurrencyRoutes } from "./routes/userCurrencyRoutes";
 
 async function startServer(): Promise<void> {
   dns.setServers(['1.1.1.1', '8.8.8.8']);
@@ -48,6 +50,7 @@ async function startServer(): Promise<void> {
   });
 
   app.use("/api/products", productRoutes);
+  app.use("/api/reviews", reviewRoutes);
   app.use("/api/training-notes", trainingNoteRoutes);
   app.use("/api/shipments", shipmentRoutes);
   app.use("/api/wishlist/public", publicWishlistRoutes);
@@ -56,6 +59,7 @@ async function startServer(): Promise<void> {
   app.use("/api/cart", cartRoutes);
   app.use("/api/friends", friendRoutes);
   app.use("/api/dev", devUserRoutes);
+  app.use("/api/user", userCurrencyRoutes);
   app.use(notFoundHandler);
   app.use(errorHandler);
 

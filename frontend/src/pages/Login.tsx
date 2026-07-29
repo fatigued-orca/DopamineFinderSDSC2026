@@ -23,7 +23,14 @@ function Login() {
             });
           
             console.log("Login successful!");
-            console.log(response.data);
+            console.log("Response headers:", response.headers);
+            console.log("Response data:", response.data);
+            
+            // Log cookies that were set (if any)
+            if (response.headers && response.headers["set-cookie"]) {
+              console.log("Set-Cookie headers:", response.headers["set-cookie"]);
+            }
+            
             navigate("/logged-in");
           } catch (error) {
             console.error("Login failed.");
