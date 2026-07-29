@@ -417,8 +417,7 @@
 
   /*hover style 1*/ 
   .dpmn-card-interactive:hover {
-    transform: translateY(-4px);
-    box-shadow: var(--shadow-md);
+    transform: translateY(-3px) translateX(-3px);
   }
 
   .dpmn-card-playful {
@@ -427,7 +426,7 @@
 
   /*hover style 2*/
   .dpmn-card-playful:hover {
-    transform: translateY(-5px) rotate(-0.5deg);
+    transform: translateY(-7px) translateX(-5px) rotate(1.0deg);
   }
 
   /* DPMN color card variants - basically the border of the card */
