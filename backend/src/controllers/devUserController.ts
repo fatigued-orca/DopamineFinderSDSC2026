@@ -15,6 +15,8 @@ export const listUsers = asyncHandler(async (_request: Request, response: Respon
       orders: user.orders.map((orderId) => orderId.toString()),
       createdAt: user.createdAt,
       updatedAt: user.updatedAt,
+      currencyBalance: user.currencyBalance,
+      experience: user.experience,
     })),
   );
 });

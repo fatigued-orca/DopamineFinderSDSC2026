@@ -1,5 +1,6 @@
 import { useRef } from 'react';
 import { Navbar } from './components/Navbar';
+import { ProductCatalog } from './components/ProductCatalog';
 import styles from './LandingPage.module.css';
 
 export default function LandingPage() {
@@ -40,6 +41,14 @@ export default function LandingPage() {
             </div>
           </section>
 
+          {/* STOREFRONT SECTION — the same paginated catalog as the PLP,
+              unfiltered by default (no department dropdown here). */}
+          <section className={styles.categorySection}>
+            <h2 className={styles.sectionTitle}>Shop All Products</h2>
+            <ProductCatalog />
+          </section>
+
+          {/* TOP SELLERS SECTION */}
           <section className={styles.categorySection}>
             <h2 className={styles.sectionTitle}>Top Sellers</h2>
             <div className={styles.productGrid}>
