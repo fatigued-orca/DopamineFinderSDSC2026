@@ -10,6 +10,8 @@ import { CartIcon, CloseIcon, HeartIcon, LinkIcon } from "../components/icons";
 import { useToast, ToastStack } from "../components/Toast";
 import { DPMNcoloring } from "../lib/dpmncoloring";
 import { publishCartCount } from "../lib/cartEvents";
+import { animateStarToCart } from "../lib/animateStarToCart";
+import shootingStarGif from "../assets/shooting-star.gif";
 
 // Every wishlist mutation can fail (expired session, a delete-delete race,
 // a validation error) — this turns that into a message the user actually
@@ -221,7 +223,10 @@ export function WishlistPage() {
                         }
                       }}
                       onRequestRemove={() => setRemoveCandidate(item)}
-                      onAddToCart={(quantity) => handleAddToCart(item.productId, quantity)}
+                      onAddToCart={(quantity, buttonElement) => {
+                        animateStarToCart(buttonElement, { imageUrl: shootingStarGif, duration: 2000 });
+                        handleAddToCart(item.productId, quantity);
+                      }}
                     />
                   ))}
                 </div>
@@ -364,11 +369,12 @@ function WishlistCard({
   borderColor: string;
   onMoveToBoard: (boardId: string) => void;
   onRequestRemove: () => void;
-  onAddToCart: (quantity: number) => void;
+  onAddToCart: (quantity: number, buttonElement: HTMLButtonElement | null) => void;
 }) {
   const [isMoveMenuOpen, setIsMoveMenuOpen] = useState(false);
   const [cartQuantity, setCartQuantity] = useState(1);
   const menuRef = useRef<HTMLDivElement>(null);
+  const cartButtonRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     if (!isMoveMenuOpen) return;
@@ -463,7 +469,12 @@ function WishlistCard({
             <button type="button" className={styles.buyButton}>
               Buy Now
             </button>
-            <button type="button" className={styles.cartButton} onClick={() => onAddToCart(cartQuantity)}>
+            <button
+              type="button"
+              ref={cartButtonRef}
+              className={styles.cartButton}
+              onClick={() => onAddToCart(cartQuantity, cartButtonRef.current)}
+            >
               <CartIcon color="white" size={13} />
               Add to Cart
             </button>
