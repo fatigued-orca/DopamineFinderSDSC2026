@@ -1,0 +1,429 @@
+.page {
+  min-height: 100vh;
+  background: #f7f8fa;
+  color: #20242d;
+  text-align: left;
+}
+
+.main {
+  position: relative;
+  width: min(960px, calc(100% - 44px));
+  margin: 0 auto;
+  padding: 24px 0 68px;
+}
+
+.title {
+  margin: 0 0 22px;
+  color: #111827;
+  font-size: 25px;
+  font-weight: 850;
+  letter-spacing: -0.03em;
+}
+
+.codeGrid,
+.dashboardGrid {
+  display: grid;
+  gap: 18px;
+}
+
+.codeGrid {
+  grid-template-columns: 1fr 1fr;
+  margin-bottom: 18px;
+}
+
+.dashboardGrid {
+  grid-template-columns: 1.55fr 1fr;
+  align-items: stretch;
+  margin-bottom: 18px;
+}
+
+.panel {
+  overflow: hidden;
+  border: 1.5px solid;
+  border-radius: 15px;
+  background: rgba(255, 255, 255, 0.68);
+}
+
+.codePanel {
+  padding: 14px 16px 15px;
+  border-color: #a9e8ff;
+  box-shadow: 4px 5px 0 #d4f2fc;
+}
+
+.addPanel {
+  padding: 14px 16px 15px;
+  border-color: #ffcda9;
+  box-shadow: 4px 5px 0 #ffe2cc;
+}
+
+.eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0 0 10px;
+  font-size: 11px;
+  font-weight: 850;
+  letter-spacing: 0.08em;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+
+.cyan { color: #13b9ee; }
+.orange { color: #ff7d00; }
+.purple { color: #a236ff; }
+.pink { color: #ff287d; }
+.gold { color: #efbf00; }
+
+.friendCodeRow,
+.addForm {
+  display: flex;
+  gap: 8px;
+}
+
+.friendCodeRow code {
+  flex: 1;
+  min-width: 0;
+  border: 1.5px dashed #d4a8ff;
+  border-radius: 10px;
+  background: #f8f2ff;
+  color: #7718dc;
+  padding: 11px 13px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 14px;
+  font-weight: 850;
+  letter-spacing: 0.1em;
+}
+
+.copyButton,
+.addForm button {
+  flex: 0 0 auto;
+  border: 0;
+  border-radius: 10px;
+  color: #fff;
+  padding: 0 15px;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.copyButton,
+.addForm button,
+.scopeToggle button {
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.copyButton,
+.addForm button {
+  display: inline-flex;
+}
+
+.buttonIcon {
+  width: 15px;
+  height: 15px;
+  flex: 0 0 auto;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.copyButton {
+  background: #f90068;
+}
+
+.addForm input {
+  min-width: 0;
+  flex: 1;
+  border: 1.5px solid #ffd0ae;
+  border-radius: 10px;
+  background: #f8f8f9;
+  padding: 11px 13px;
+  color: #252a34;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  outline: none;
+}
+
+.addForm input:focus {
+  border-color: #ff7d00;
+  box-shadow: 0 0 0 3px rgba(255, 125, 0, 0.12);
+}
+
+.addForm button {
+  background: #ff7900;
+}
+
+.copyButton:hover,
+.addForm button:hover {
+  filter: brightness(0.94);
+}
+
+.formMessage {
+  margin: 7px 0 -3px;
+  color: #776f80;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.activityPanel {
+  border-color: #d8a3ff;
+  box-shadow: 4px 5px 0 #e7c8fb;
+}
+
+.friendsPanel {
+  border-color: #ffb2cd;
+  box-shadow: 4px 5px 0 #ffd1df;
+}
+
+.panelHeader {
+  min-height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 14px;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+.panelHeader .eyebrow {
+  margin: 0;
+}
+
+.panelHeader > span {
+  color: #969caa;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.activityList,
+.friendList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.activityList li {
+  min-height: 35px;
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  padding: 0 13px;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.055);
+  font-size: 11px;
+}
+
+.activityList li:last-child,
+.friendList li:last-child {
+  border-bottom: 0;
+}
+
+.activityIcon {
+  width: 20px;
+  height: 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: #e3f7ff;
+  color: #25bdf0;
+}
+
+.activityIcon .buttonIcon {
+  width: 12px;
+  height: 12px;
+}
+
+.activityText {
+  min-width: 0;
+  color: #7d8493;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.activityText strong {
+  color: #343a45;
+}
+
+.activityList time {
+  color: #959cab;
+  font-size: 10px;
+  font-weight: 650;
+}
+
+.count {
+  min-width: 20px;
+  height: 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: #ffe9f1;
+  color: #ff287d !important;
+}
+
+.friendList li {
+  min-height: 43px;
+  display: grid;
+  grid-template-columns: 27px 1fr auto;
+  align-items: center;
+  gap: 10px;
+  padding: 0 12px;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.055);
+  font-size: 11px;
+}
+
+.avatar {
+  width: 27px;
+  height: 27px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 900;
+}
+
+.friendList li:last-child .avatar {
+  color: #173100;
+}
+
+.wishlistButton {
+  border: 1px solid #ffbfd5;
+  border-radius: 999px;
+  background: #fff3f7;
+  color: #f72578;
+  padding: 5px 10px;
+  font-size: 10px;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.leaderboardPanel {
+  min-height: 440px;
+  border-color: #f5dc70;
+  box-shadow: 4px 5px 0 #fff2b8;
+}
+
+.leaderboardPanel .panelHeader {
+  min-height: 50px;
+}
+
+.scopeToggle {
+  display: flex;
+  padding: 3px;
+  border-radius: 999px;
+  background: #eceef2;
+}
+
+.scopeToggle button {
+  display: inline-flex;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: #777e8c;
+  padding: 6px 12px;
+  font-size: 11px;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.scopeToggle .activeScope {
+  background: #fff;
+  color: #8b1cf1;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.14);
+}
+
+.leaderboardEmpty {
+  display: grid;
+  min-height: 388px;
+  place-items: center;
+  padding: 20px;
+  color: #a1a6b1;
+  font-size: 12px;
+  text-align: center;
+}
+
+.sticker {
+  position: absolute;
+  z-index: 0;
+  pointer-events: none;
+  font-weight: 900;
+}
+
+.pinkStar { left: -40px; top: 50px; color: #ff3d89; font-size: 26px; }
+.yellowBolt { right: -40px; top: 10px; color: #ffd62a; font-size: 33px; transform: rotate(14deg); }
+.orangeStar { right: -37px; top: 134px; color: #ff8c3e; font-size: 17px; }
+.blueStar { left: -58px; top: 195px; color: #61d2f5; font-size: 14px; }
+.purpleBolt { right: -58px; bottom: 145px; color: #aa46ff; font-size: 29px; transform: rotate(11deg); }
+.greenStar { right: -53px; bottom: 3px; color: #91ec24; font-size: 24px; }
+
+@media (max-width: 820px) {
+  .dashboardGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .leaderboardPanel {
+    min-height: 320px;
+  }
+
+  .leaderboardEmpty {
+    min-height: 268px;
+  }
+}
+
+@media (max-width: 640px) {
+  .main {
+    width: min(100% - 26px, 520px);
+    padding-top: 20px;
+  }
+
+  .codeGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .title {
+    font-size: 24px;
+  }
+
+  .activityList li {
+    grid-template-columns: 24px minmax(0, 1fr);
+    padding-block: 7px;
+  }
+
+  .activityList time {
+    grid-column: 2;
+  }
+
+  .panelHeader {
+    padding-inline: 11px;
+  }
+
+  .sticker {
+    display: none;
+  }
+}
+
+@media (max-width: 390px) {
+  .friendCodeRow,
+  .addForm {
+    flex-direction: column;
+  }
+
+  .copyButton,
+  .addForm button {
+    min-height: 40px;
+  }
+
+  .leaderboardPanel .panelHeader {
+    align-items: flex-start;
+    flex-direction: column;
+    padding-block: 10px;
+  }
+}
