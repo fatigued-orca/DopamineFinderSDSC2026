@@ -164,7 +164,7 @@ export default function OrderSummaryPage() {
           </span>
         </header>
 
-        <div className="order-items-card dpmn-card dpmn-card-blue">
+        <div className="order-items-card dpmn-card dpmn-card-blue dpmn-card-playful card-3 small-scale">
           {order.items.map((item, index) => {
             const itemTotal = item.priceAtPurchase * item.quantity;
             const formattedStatus = formatShipmentStatus(item.status);
@@ -236,7 +236,7 @@ export default function OrderSummaryPage() {
         </div>
       </section>
 
-      <section className="order-total-card dpmn-card dpmn-card-violet">
+      <section className="order-total-card dpmn-card dpmn-card-violet dpmn-card-playful card-4 small-scale">
         <div className="order-total-heading">
           <div className="order-total-icon" aria-hidden="true">
             <img src={receiptIcon} alt="" />

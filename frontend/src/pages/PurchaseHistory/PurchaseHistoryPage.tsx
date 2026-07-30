@@ -225,7 +225,7 @@ export default function PurchaseHistoryPage() {
         </span>
       </header>
 
-      <section className="history-search-card dpmn-card dpmn-card-violet">
+      <section className="history-search-card dpmn-card dpmn-card-violet dpmn-card-playful card-4 scale-small">
         <div className="history-search-copy">
           <span className="history-search-icon" aria-hidden="true">
            ⌕
@@ -252,7 +252,7 @@ export default function PurchaseHistoryPage() {
         </div>
       </section>
 
-      <section className="orders-card dpmn-card dpmn-card-blue">
+      <section className="orders-card dpmn-card dpmn-card-blue dpmn-card-playful card-3 scale-small">
         <header className="orders-card-heading">
           <div>
             <span className="dpmn-eyebrow dpmn-eyebrow-blue">
