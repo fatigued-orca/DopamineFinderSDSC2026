@@ -9,7 +9,7 @@ import { subscribeToCartCount } from "../lib/cartEvents";
 
 const PRODUCT_LISTING_PATH = "/products";
 
-const NAV_ITEMS = ["Home", "Cart", "Profile", "Wishlist", "Games"] as const;
+const NAV_ITEMS = ["Home", "Cart", "Profile", "Wishlist", "Friends", "Games"] as const;
 export type NavItemLabel = (typeof NAV_ITEMS)[number];
 
 // Only routes that actually exist get a real link — Cart/Profile stay
@@ -18,6 +18,7 @@ const NAV_ITEM_PATHS: Partial<Record<NavItemLabel, string>> = {
   Home: "/",
   Wishlist: "/wishlist",
   Games: "/games",
+  Friends: "/friends",
 };
 
 interface NavbarProps {
@@ -240,6 +241,7 @@ function NavItem({
       {label === "Cart" && <CartIcon color="currentColor" size={14} />}
       {label === "Profile" && <UsersIcon color="currentColor" size={14} />}
       {label === "Wishlist" && <HeartIcon color="currentColor" size={14} />}
+      {label === "Friends" && <UsersIcon color="currentColor" size={14} />}
       {label === "Games" && <JoystickIcon color="currentColor" size={14} />}
       {label}
       {label === "Cart" && cartCount > 0 && (
