@@ -1,22 +1,109 @@
-import { useState, type KeyboardEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
+import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
+import { getCart } from "../api/cart";
 import styles from "./Navbar.module.css";
-import { CartIcon, CloseIcon, HomeIcon, MenuIcon, UsersIcon } from "./icons";
+import { CartIcon, CloseIcon, HeartIcon, HomeIcon, MenuIcon, UsersIcon } from "./icons";
+import { useCurrentUser } from "../hooks/useCurrentUser";
 import dpmnLogo from "../assets/dpmn_logo.svg";
+import { subscribeToCartCount } from "../lib/cartEvents";
 
-const NAV_ITEMS = ["Home", "Cart", "Profile"] as const;
+const PRODUCT_LISTING_PATH = "/products";
+
+const NAV_ITEMS = ["Home", "Cart", "Profile", "Wishlist"] as const;
 export type NavItemLabel = (typeof NAV_ITEMS)[number];
+
+// Only routes that actually exist get a real link — Cart/Profile stay
+// highlight-only until those pages are built.
+const NAV_ITEM_PATHS: Partial<Record<NavItemLabel, string>> = {
+  Home: "/",
+  Wishlist: "/wishlist",
+};
 
 interface NavbarProps {
   // Which link to highlight — each feature passes the tab that represents it.
   activeItem?: NavItemLabel;
-  // Drives the avatar initial. Defaults to "A" since this branch has no user
-  // model yet — pass the logged-in user's first name once one exists.
-  userFirstName?: string;
 }
 
-export function Navbar({ activeItem = "Profile", userFirstName = "A" }: NavbarProps) {
-  const avatarInitial = userFirstName.charAt(0).toUpperCase();
+export function Navbar({ activeItem = "Profile" }: NavbarProps) {
+  const { user, logout } = useCurrentUser();
+  const navigate = useNavigate();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [cartCount, setCartCount] = useState(0);
+  const [isAccountMenuOpen, setIsAccountMenuOpen] = useState(false);
+  const accountMenuRef = useRef<HTMLDivElement>(null);
+
+  const location = useLocation();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const isOnProductListing = location.pathname === PRODUCT_LISTING_PATH;
+
+  // This is the app's only search input, so its draft mirrors the URL's
+  // `search` param while on the PLP (e.g. back/forward navigation), and
+  // resets to blank on any other page rather than showing a stale query.
+  const [searchDraft, setSearchDraft] = useState(() => (isOnProductListing ? searchParams.get("search") ?? "" : ""));
+
+  useEffect(() => {
+    setSearchDraft(isOnProductListing ? searchParams.get("search") ?? "" : "");
+  }, [isOnProductListing, searchParams]);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    void getCart()
+      .then((cart) => {
+        if (!cancelled) setCartCount(cart.itemCount);
+      })
+      .catch(() => {
+        if (!cancelled) setCartCount(0);
+      });
+
+    const unsubscribe = subscribeToCartCount(setCartCount);
+    return () => {
+      cancelled = true;
+      unsubscribe();
+    };
+  }, []);
+
+  const handleNavItemClick = (item: NavItemLabel) => {
+    if (item === "Cart") navigate("/cart");
+
+    setIsMobileMenuOpen(false);
+  };
+
+  useEffect(() => {
+    if (!isAccountMenuOpen) return;
+    function handleClickOutside(e: MouseEvent) {
+      if (accountMenuRef.current && !accountMenuRef.current.contains(e.target as Node)) {
+        setIsAccountMenuOpen(false);
+      }
+    }
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, [isAccountMenuOpen]);
+
+  const avatarInitial = user ? (user.name || user.email).charAt(0).toUpperCase() : null;
+
+  async function handleLogout() {
+    await logout();
+    setIsAccountMenuOpen(false);
+    navigate("/");
+  }
+
+  function handleSearchSubmit(event: FormEvent) {
+    event.preventDefault();
+    const trimmed = searchDraft.trim();
+
+    if (isOnProductListing) {
+      setSearchParams((prev) => {
+        const next = new URLSearchParams(prev);
+        if (trimmed) next.set("search", trimmed);
+        else next.delete("search");
+        next.delete("page");
+        return next;
+      });
+    } else {
+      navigate(trimmed ? `${PRODUCT_LISTING_PATH}?search=${encodeURIComponent(trimmed)}` : PRODUCT_LISTING_PATH);
+    }
+  }
 
   return (
     <nav className={styles.nav}>
@@ -25,24 +112,33 @@ export function Navbar({ activeItem = "Profile", userFirstName = "A" }: NavbarPr
 
       <div className={styles.navRow}>
         {/* Logo */}
-        <div className={styles.logoWrap}>
+        <Link to="/" className={styles.logoWrap}>
           <img src={dpmnLogo} alt="DPMN" className={styles.logoImg} />
           <span className={styles.logo}>DPMN</span>
-        </div>
+        </Link>
 
-        <div className={styles.searchWrap}>
+        <form className={styles.searchWrap} onSubmit={handleSearchSubmit} role="search">
           <input
             className={styles.searchInput}
             type="search"
             placeholder="Search Products"
             aria-label="Search Products"
+            value={searchDraft}
+            onChange={(e) => setSearchDraft(e.target.value)}
           />
-        </div>
+        </form>
 
         {/* Nav links — collapse into the hamburger menu below 640px */}
         <div className={styles.navLinks}>
           {NAV_ITEMS.map((item) => (
-            <NavItem key={item} label={item} active={item === activeItem} />
+            <NavItem
+              key={item}
+              label={item}
+              active={item === activeItem}
+              cartCount={cartCount}
+              to={NAV_ITEM_PATHS[item]}
+              onClick={item !== "Profile" ? () => handleNavItemClick(item) : undefined}
+            />
           ))}
         </div>
 
@@ -61,15 +157,61 @@ export function Navbar({ activeItem = "Profile", userFirstName = "A" }: NavbarPr
         </button>
 
         <div className={styles.navRight}>
-          {/* Avatar */}
-          <div className={styles.navAvatar}>{avatarInitial}</div>
+          <div className={styles.accountMenuWrap} ref={accountMenuRef}>
+            <button
+              type="button"
+              className={styles.navAvatar}
+              onClick={() => setIsAccountMenuOpen((open) => !open)}
+              aria-label="Account menu"
+              aria-expanded={isAccountMenuOpen}
+            >
+              {avatarInitial ?? <UsersIcon color="currentColor" size={14} />}
+            </button>
+
+            {isAccountMenuOpen && (
+              <div className={styles.accountMenu}>
+                {user ? (
+                  <>
+                    <div className={styles.accountMenuLabel}>{user.name || user.email}</div>
+                    <button type="button" className={styles.accountMenuItem} onClick={handleLogout}>
+                      Log Out
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <Link
+                      className={styles.accountMenuItem}
+                      to="/login"
+                      onClick={() => setIsAccountMenuOpen(false)}
+                    >
+                      Log In
+                    </Link>
+                    <Link
+                      className={styles.accountMenuItem}
+                      to="/register"
+                      onClick={() => setIsAccountMenuOpen(false)}
+                    >
+                      Sign Up
+                    </Link>
+                  </>
+                )}
+              </div>
+            )}
+          </div>
         </div>
       </div>
 
       {isMobileMenuOpen && (
         <div className={styles.mobileMenu}>
           {NAV_ITEMS.map((item) => (
-            <NavItem key={item} label={item} active={item === activeItem} onClick={() => setIsMobileMenuOpen(false)} />
+            <NavItem
+              key={item}
+              label={item}
+              active={item === activeItem}
+              cartCount={cartCount}
+              to={NAV_ITEM_PATHS[item]}
+              onClick={item !== "Profile" ? () => handleNavItemClick(item) : undefined}
+            />
           ))}
         </div>
       )}
@@ -77,7 +219,43 @@ export function Navbar({ activeItem = "Profile", userFirstName = "A" }: NavbarPr
   );
 }
 
-function NavItem({ label, active, onClick }: { label: NavItemLabel; active: boolean; onClick?: () => void }) {
+function NavItem({
+  label,
+  active,
+  cartCount,
+  to,
+  onClick,
+}: {
+  label: NavItemLabel;
+  active: boolean;
+  cartCount: number;
+  to?: string;
+  onClick?: () => void;
+}) {
+  const className = `${styles.navItem} ${active ? styles.navItemActive : ""}`;
+  const content = (
+    <>
+      {label === "Home" && <HomeIcon color="currentColor" size={14} />}
+      {label === "Cart" && <CartIcon color="currentColor" size={14} />}
+      {label === "Profile" && <UsersIcon color="currentColor" size={14} />}
+      {label === "Wishlist" && <HeartIcon color="currentColor" size={14} />}
+      {label}
+      {label === "Cart" && cartCount > 0 && (
+        <span className={styles.cartCount} aria-label={`${cartCount} items in cart`}>
+          {cartCount > 99 ? "99+" : cartCount}
+        </span>
+      )}
+    </>
+  );
+
+  if (to) {
+    return (
+      <Link className={className} to={to} onClick={onClick} data-cart-animation-target={label === "Cart" ? "true" : undefined}>
+        {content}
+      </Link>
+    );
+  }
+
   const handleKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
     if (!onClick) return;
     if (e.key === "Enter" || e.key === " ") {
@@ -88,17 +266,14 @@ function NavItem({ label, active, onClick }: { label: NavItemLabel; active: bool
 
   return (
     <div
-      className={`${styles.navItem} ${active ? styles.navItemActive : ""}`}
+      className={className}
       onClick={onClick}
       onKeyDown={onClick ? handleKeyDown : undefined}
       role={onClick ? "button" : undefined}
       tabIndex={onClick ? 0 : undefined}
       data-cart-animation-target={label === "Cart" ? "true" : undefined}
     >
-      {label === "Home" && <HomeIcon color="currentColor" size={14} />}
-      {label === "Cart" && <CartIcon color="currentColor" size={14} />}
-      {label === "Profile" && <UsersIcon color="currentColor" size={14} />}
-      {label}
+      {content}
     </div>
   );
 }

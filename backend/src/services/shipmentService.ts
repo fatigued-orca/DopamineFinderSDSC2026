@@ -6,6 +6,7 @@ import type { CreateShipmentsInput, ShipmentItemInput } from "../types/shipment"
 import { computeShipmentProgress } from "../utils/shipmentStatus";
 import { generateRoute, generateTrackingNumber, pickCourier } from "../utils/routeGenerator";
 import { HttpError } from "../utils/httpError";
+import { buildPaginatedResult, type PaginationParams } from "../utils/pagination";
 
 const MIN_SHIP_DELAY_MS = 1000 * 60 * 60 * 2; // 2 hours after checkout
 const MAX_SHIP_DELAY_MS = 1000 * 60 * 60 * 10; // 10 hours after checkout
@@ -162,7 +163,7 @@ export async function getShipmentByTrackingNumber(trackingNumber: string) {
     const updated = await ShipmentModel.findOneAndUpdate(
       { _id: shipment._id, deliveredAt: null },
       { deliveredAt: now },
-      { new: true },
+      { returnDocument: "after" },
     ).exec();
 
     shipment = updated ?? (await ShipmentModel.findOne({ trackingNumber }).exec());
@@ -178,10 +179,14 @@ export async function getShipmentByTrackingNumber(trackingNumber: string) {
 // The app has no screen that lists a filtered subset of shipments, this
 // exists purely so development can browse/spot-check seeded data without
 // knowing a tracking number up front.
-export async function listAllShipments() {
-  const shipments = await ShipmentModel.find({}).sort({ createdAt: -1 }).exec();
+export async function listAllShipments(pagination: PaginationParams) {
+  const [shipments, totalCount] = await Promise.all([
+    ShipmentModel.find({}).sort({ createdAt: -1 }).skip(pagination.skip).limit(pagination.limit).exec(),
+    ShipmentModel.countDocuments({}).exec(),
+  ]);
   const now = new Date();
   const products = await fetchProductsById(shipments.map((shipment) => shipment.productId));
 
-  return shipments.map((shipment) => toShipmentView(shipment, products.get(shipment.productId.toString()), now));
+  const data = shipments.map((shipment) => toShipmentView(shipment, products.get(shipment.productId.toString()), now));
+  return buildPaginatedResult(data, totalCount, pagination);
 }

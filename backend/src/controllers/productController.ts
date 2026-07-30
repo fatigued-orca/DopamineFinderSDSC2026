@@ -8,11 +8,34 @@ import {
 	listProductsByPriceRangeFilter,
 	updateProduct,
 } from '../services/productServices';
+import { DEPARTMENT_TYPES, type DepartmentTypes } from '../types/productTypes';
 import { asyncHandler } from '../utils/asyncHandler';
 import { HttpError } from '../utils/httpError';
+import { parsePagination } from '../utils/pagination';
 
-export const getAllProducts = asyncHandler(async (_request: Request, response: Response) => {
-	const products = await listProducts();
+function parseProductListFilters(query: Request['query']) {
+	const { search, department } = query;
+
+	if (search !== undefined && typeof search !== 'string') {
+		throw new HttpError(400, 'search query parameter must be a string.');
+	}
+
+	if (department !== undefined) {
+		if (typeof department !== 'string' || !DEPARTMENT_TYPES.includes(department as DepartmentTypes)) {
+			throw new HttpError(400, `department must be one of: ${DEPARTMENT_TYPES.join(', ')}.`);
+		}
+	}
+
+	return {
+		search: search as string | undefined,
+		department: department as DepartmentTypes | undefined,
+	};
+}
+
+export const getAllProducts = asyncHandler(async (request: Request, response: Response) => {
+	const pagination = parsePagination(request.query);
+	const filters = parseProductListFilters(request.query);
+	const products = await listProducts(pagination, filters);
 	response.json(products);
 });
 
@@ -50,7 +73,8 @@ export const getProductsByNameFilter = asyncHandler(async (request: Request, res
 		throw new HttpError(400, 'name query parameter is required.');
 	}
 
-	const products = await listProductsByNameFilter(name);
+	const pagination = parsePagination(request.query);
+	const products = await listProductsByNameFilter(name, pagination);
 	response.json(products);
 });
 
@@ -72,7 +96,8 @@ export const getProductsByPriceRangeFilter = asyncHandler(async (request: Reques
 		throw new HttpError(400, 'minPrice must be less than or equal to maxPrice.');
 	}
 
-	const products = await listProductsByPriceRangeFilter(parsedMinPrice, parsedMaxPrice);
+	const pagination = parsePagination(request.query);
+	const products = await listProductsByPriceRangeFilter(parsedMinPrice, parsedMaxPrice, pagination);
 	response.json(products);
 });
 

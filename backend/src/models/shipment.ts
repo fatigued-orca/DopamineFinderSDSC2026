@@ -74,4 +74,9 @@ const shipmentSchema = new Schema<Shipment>(
   },
 );
 
+shipmentSchema.index({ productId: 1 });
+shipmentSchema.index({ createdAt: -1 });
+shipmentSchema.index({ placedAt: -1 });
+shipmentSchema.index({ deliveredAt: 1 });
+
 export const ShipmentModel = model<Shipment>("Shipment", shipmentSchema);
