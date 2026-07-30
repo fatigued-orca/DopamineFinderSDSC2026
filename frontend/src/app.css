@@ -411,8 +411,10 @@
     padding: var(--space-5);
   }
 
-  /*some animation components*/
-  /* prepares card for transitions */
+  /*some "animation" components*/
+
+  /* Note: dpmn-card-interactive is for a simple interactive movement (pops up when hovering over)
+    dpmn-card-playful is more gamey with a roation, scale increase, and shift with a bezier curve */
   .dpmn-card-interactive {
     transition:
       transform var(--transition-playful),
@@ -578,7 +580,7 @@
   .dpmn-button-primary,
   .dpmn-button-pink {
     color: #ffffff;
-    background: #b2004d;
+    background: var(--dpmn-pink);
   }
 
   .dpmn-button-secondary {
