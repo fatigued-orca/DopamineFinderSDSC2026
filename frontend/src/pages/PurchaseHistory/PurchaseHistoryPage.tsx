@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { Navbar } from "../../components/Navbar";
 import { BackgroundStickers } from "../../components/BackgroundStickers";
 import type { PurchaseHistoryOrder, PurchaseHistoryResponse } from "../../types/purchaseHistory";
@@ -11,7 +11,6 @@ const ORDERS_PER_PAGE = 5;
 const PAGE_BUTTON_COUNT = 3;
 
 export default function PurchaseHistoryPage() {
-  const { userId } = useParams<{ userId: string }>();
   const navigate = useNavigate();
   const [orders, setOrders] = useState<PurchaseHistoryOrder[]>([]);
   const [searchTerm, setSearchTerm] = useState("");
@@ -22,46 +21,34 @@ export default function PurchaseHistoryPage() {
 
   useEffect(() => {
     async function fetchOrders() {
-      if (!userId) {
-        setError("No user ID was provided.");
-        setIsLoading(false);
-        return;
-      }
 
       try {
         setIsLoading(true);
         setError(null);
 
-        const response = await fetch(`${API_BASE_URL}/${userId}`);
-
-        const result = (await response.json()) as
-          | PurchaseHistoryResponse
-          | { message?: string };
+        const response = await fetch(API_BASE_URL, {method: "GET", credentials: "include"});
+        const result = (await response.json()) as | PurchaseHistoryResponse | { message?: string };
 
         if (!response.ok) {
-          throw new Error(
-            "message" in result && result.message
-              ? result.message
-              : "Failed to load purchase history.",
-          );
-        }
+          if (response.status === 401) {
+            throw new Error("Please log in to view your purchase history.");
+          }
 
+          throw new Error("message" in result && result.message ? result.message : "Failed to load purchase history.");
+        }
         setOrders((result as PurchaseHistoryResponse).orders);
+
       } catch (error: unknown) {
         console.error("Purchase history fetch failed:", error);
+        setError(error instanceof Error ? error.message : "An unexpected error occurred.");
 
-        setError(
-          error instanceof Error
-            ? error.message
-            : "An unexpected error occurred.",
-        );
       } finally {
         setIsLoading(false);
       }
     }
 
     void fetchOrders();
-  }, [userId]);
+  }, []);
 
   const filteredOrders = useMemo(() => {
     const normalizedSearch = searchTerm.trim().toLowerCase();
@@ -199,7 +186,7 @@ export default function PurchaseHistoryPage() {
       <button
         type="button"
         className="history-back-link"
-        onClick={() => navigate(`/profile/${userId}`)}
+        onClick={() => navigate("/profile")}
       >
         <span aria-hidden="true">←</span>
         Back to profile
@@ -352,9 +339,7 @@ export default function PurchaseHistoryPage() {
                     type="button"
                     className="dpmn-button dpmn-button-gold dpmn-button-small view-order-button"
                     onClick={() =>
-                      navigate(
-                        `/profile/${userId}/purchase-history/${order.orderId}`,
-                      )
+                      navigate(`/profile/purchase-history/${order.orderId}`)
                     }
                   >
                     View all items

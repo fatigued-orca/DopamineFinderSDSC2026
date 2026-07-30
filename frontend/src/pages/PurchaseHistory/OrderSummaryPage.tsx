@@ -9,10 +9,7 @@ import "./PurchaseHistoryPage.css";
 const API_BASE_URL = "http://localhost:4000/api/purchase-history";
 
 export default function OrderSummaryPage() {
-  const { userId, orderId } = useParams<{
-    userId: string;
-    orderId: string;
-  }>();
+  const { orderId } = useParams<{ orderId: string }>();
 
   const navigate = useNavigate();
 
@@ -22,8 +19,8 @@ export default function OrderSummaryPage() {
 
   useEffect(() => {
     async function fetchOrderSummary() {
-      if (!userId || !orderId) {
-        setError("The user ID or order ID is missing.");
+      if (!orderId) {
+        setError("The order ID is missing.");
         setIsLoading(false);
         return;
       }
@@ -32,38 +29,35 @@ export default function OrderSummaryPage() {
         setIsLoading(true);
         setError(null);
 
-        const response = await fetch(
-          `${API_BASE_URL}/${userId}/orders/${orderId}`,
-        );
-
-        const result = (await response.json()) as
-          | OrderSummaryResponse
-          | { message?: string };
+        const response = await fetch(`${API_BASE_URL}/orders/${orderId}`, {method: "GET", credentials: "include"});
+        const result = (await response.json()) as | OrderSummaryResponse | { message?: string };
 
         if (!response.ok) {
+          if (response.status === 401) {
+            throw new Error("Please log in to view this order.");
+          }
+
+          if (response.status === 404) {
+            throw new Error("message" in result && result.message ? result.message : "This order could not be found.");
+          }
+
           throw new Error(
-            "message" in result && result.message
-              ? result.message
-              : "Failed to load order summary.",
-          );
+            "message" in result && result.message ? result.message : "Failed to load order summary.");
         }
 
         setOrder((result as OrderSummaryResponse).order);
       } catch (error: unknown) {
         console.error("Order summary fetch failed:", error);
 
-        setError(
-          error instanceof Error
-            ? error.message
-            : "An unexpected error occurred.",
-        );
+        setError(error instanceof Error ? error.message : "An unexpected error occurred." );
+
       } finally {
         setIsLoading(false);
       }
     }
 
     void fetchOrderSummary();
-  }, [userId, orderId]);
+  }, [orderId]);
 
   if (isLoading) {
     return (
@@ -114,9 +108,7 @@ export default function OrderSummaryPage() {
       <button
         type="button"
         className="history-back-link"
-        onClick={() =>
-          navigate(`/profile/${userId}/purchase-history`)
-        }
+        onClick={() => navigate("/profile/purchase-history")}
       >
         <span aria-hidden="true">←</span>
         Back to purchase history

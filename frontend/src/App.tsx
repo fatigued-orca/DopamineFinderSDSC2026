@@ -27,7 +27,6 @@ function App() {
         <Route path="/forgot-password" element={<ForgotPassword />} />
         <Route path="/change-password" element={<ChangePassword />} />
         <Route path="/logged-in" element={<LoggedIn />} />
-        <Route path="/profile/:userId" element={<ProfilePage />} />
         <Route path="/product/:productId" element={<ProductViewPage />} />
         <Route path="/products" element={<ProductListingPage />} />
         
@@ -36,8 +35,9 @@ function App() {
         <Route path="/wishlist" element={<WishlistPage />} />
         <Route path="/users/:userId/wishlist" element={<PublicWishlistPage />} />
 
-        <Route path="/profile/:userId/purchase-history" element={<PurchaseHistoryPage />} />
-        <Route path="/profile/:userId/purchase-history/:orderId" element={<OrderSummaryPage />} />
+        <Route path="/profile/:userId" element={<ProfilePage />} />
+        <Route path="/profile/purchase-history" element={<PurchaseHistoryPage />} />
+        <Route path="/profile/purchase-history/:orderId" element={<OrderSummaryPage />} />
 
       </Routes>
     </Router>
