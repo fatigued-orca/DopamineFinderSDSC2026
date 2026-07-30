@@ -1,59 +1,28 @@
-import { Schema, model, type HydratedDocument } from 'mongoose';
+import { Schema, model, type HydratedDocument, Types } from 'mongoose';
 
-export interface ShipmentDoc {
-    trackingNumber?: string | number;
-    productId: string;
-    address: {
-        line1: string;
-        city: string;
-        state: string;
-        zip: string;
-    };
-    courier?: string;
-    status?: string;
-}
-
+// An Order is intentionally minimal — just who placed it and which Shipments
+// (each already its own tracked, trackable document) came out of it. One-way
+// reference only: Order points at Shipment, Shipment has no back-reference.
 export interface OrderDoc {
     orderId: string;
-    userId?: string;
-    shipments: ShipmentDoc[];
-    subtotal: number;
-    tax: number;
-    total: number;
-    status?: string;
+    userId: Types.ObjectId;
+    shipments: Types.ObjectId[];
     createdAt: Date;
     updatedAt: Date;
 }
 
-const shipmentSchema = new Schema<ShipmentDoc>(
-    {
-        trackingNumber: { type: Schema.Types.Mixed },
-        productId: { type: String, required: true },
-        address: {
-            line1: { type: String, required: true },
-            city: { type: String, required: true },
-            state: { type: String, required: true },
-            zip: { type: String, required: true },
-        },
-        courier: { type: String },
-        status: { type: String },
-    },
-    { _id: false },
-);
+export type OrderDocument = HydratedDocument<OrderDoc>;
 
 const orderSchema = new Schema<OrderDoc>(
     {
         orderId: { type: String, required: true, unique: true, index: true },
-        userId: { type: String },
-        shipments: { type: [shipmentSchema], default: [] },
-        subtotal: { type: Number, required: true, min: 0 },
-        tax: { type: Number, required: true, min: 0 },
-        total: { type: Number, required: true, min: 0 },
-        status: { type: String, default: 'created' },
+        userId: { type: Schema.Types.ObjectId, required: true, ref: 'User' },
+        shipments: {
+            type: [{ type: Schema.Types.ObjectId, ref: 'Shipment' }],
+            default: [],
+        },
     },
     { timestamps: true },
 );
-
-export type OrderDocument = HydratedDocument<OrderDoc>;
 
 export const OrderModel = model<OrderDoc>('Order', orderSchema);

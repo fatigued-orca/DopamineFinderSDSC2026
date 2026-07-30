@@ -1,5 +1,12 @@
+import { Types } from 'mongoose';
 import { OrderModel } from '../models/orderModel';
-import type { Order } from '../types/orderTypes';
+import { UserModel } from '../models/user';
+import { ProductModel } from '../models/productModel';
+import type { ShipmentDocument } from '../models/shipment';
+import { createShipmentsForOrder, toShipmentView } from './shipmentService';
+import type { Address } from '../types/address';
+import type { OrderItemInput } from '../types/orderTypes';
+import { HttpError } from '../utils/httpError';
 
 function pad(num: number, size = 2) {
     return num.toString().padStart(size, '0');
@@ -15,15 +22,102 @@ export function generateOrderId(): string {
     return `ORD-${y}${m}${d}-${time}-${rand}`;
 }
 
-export async function createOrder(order: Omit<Order, 'orderId' | 'createdAt' | 'updatedAt'>) {
-    const orderId = generateOrderId();
-    const toSave = { ...order, orderId } as any;
+async function shipmentDocsToViews(shipments: ShipmentDocument[]) {
+    const now = new Date();
+    const products = await ProductModel.find({ _id: { $in: shipments.map((shipment) => shipment.productId) } }).exec();
+    const productsById = new Map(products.map((product) => [product.id, product]));
 
-    const created = await OrderModel.create(toSave);
-    return created;
+    return shipments.map((shipment) => toShipmentView(shipment, productsById.get(shipment.productId.toString()), now));
+}
+
+// Deliberately narrower than OrderDocument — this only reads fields that are
+// identical whether `order` came from a plain find() or a populated one
+// (where `.shipments` is ShipmentDocument[] instead of ObjectId[]).
+interface OrderSummarySource {
+    id: string;
+    orderId: string;
+    userId?: Types.ObjectId;
+    createdAt: Date;
+    updatedAt: Date;
+}
+
+// userId is optional here defensively — pre-existing Order documents from
+// before this schema required it (the old POST /api/orders let a client omit
+// or fake it) may still have none stored, and Mongoose's `required: true`
+// only enforces on new writes, not retroactively on old documents.
+function toOrderSummary(order: OrderSummarySource) {
+    return {
+        id: order.id,
+        orderId: order.orderId,
+        userId: order.userId?.toString(),
+        createdAt: order.createdAt,
+        updatedAt: order.updatedAt,
+    };
+}
+
+export async function createOrder(userId: string, shippingAddress: Address, items: OrderItemInput[]) {
+    const shipments = await createShipmentsForOrder({ shippingAddress, items });
+
+    const order = await OrderModel.create({
+        orderId: generateOrderId(),
+        userId: new Types.ObjectId(userId),
+        shipments: shipments.map((shipment) => new Types.ObjectId(shipment.id)),
+    });
+
+    await UserModel.findByIdAndUpdate(userId, { $push: { orders: order._id } }).exec();
+
+    return { order: toOrderSummary(order), shipments };
+}
+
+export async function addShipmentsToOrder(
+    orderId: string,
+    requestingUserId: string,
+    shippingAddress: Address,
+    items: OrderItemInput[],
+) {
+    const order = await OrderModel.findOne({ orderId }).exec();
+
+    if (!order) {
+        throw new HttpError(404, 'Order not found.');
+    }
+
+    if (!order.userId || order.userId.toString() !== requestingUserId) {
+        throw new HttpError(403, 'You do not have access to this order.');
+    }
+
+    const shipments = await createShipmentsForOrder({ shippingAddress, items });
+
+    order.shipments.push(...shipments.map((shipment) => new Types.ObjectId(shipment.id)));
+    await order.save();
+
+    return { order: toOrderSummary(order), shipments };
 }
 
 export async function getOrderByOrderId(orderId: string) {
-    const order = await OrderModel.findOne({ orderId }).exec();
-    return order;
+    const order = await OrderModel.findOne({ orderId })
+        .populate<{ shipments: ShipmentDocument[] }>('shipments')
+        .exec();
+
+    if (!order) {
+        return null;
+    }
+
+    const shipments = await shipmentDocsToViews(order.shipments);
+    return { order: toOrderSummary(order), shipments };
+}
+
+// Dev convenience — lists every order in the DB, for spot-checking without
+// knowing an orderId up front (mirrors listAllShipments).
+export async function getAllOrders() {
+    const orders = await OrderModel.find({})
+        .sort({ createdAt: -1 })
+        .populate<{ shipments: ShipmentDocument[] }>('shipments')
+        .exec();
+
+    return Promise.all(
+        orders.map(async (order) => ({
+            order: toOrderSummary(order),
+            shipments: await shipmentDocsToViews(order.shipments),
+        })),
+    );
 }

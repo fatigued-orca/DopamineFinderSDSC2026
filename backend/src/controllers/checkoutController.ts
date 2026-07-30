@@ -8,6 +8,6 @@ export const placeCheckout = asyncHandler(async (request: Request, response: Res
     const userId = (request as AuthenticatedRequest).userId;
     const { shippingAddress } = request.body as { shippingAddress: Address };
 
-    const shipments = await finalizeCheckout(userId, shippingAddress);
-    response.status(201).json(shipments);
+    const result = await finalizeCheckout(userId, shippingAddress);
+    response.status(201).json(result);
 });

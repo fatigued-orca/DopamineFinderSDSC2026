@@ -1,28 +1,14 @@
-export interface Address {
-    line1: string;
-    city: string;
-    state: string;
-    zip: string;
-}
+import type { Address } from './address';
 
-export interface Shipment {
-    trackingNumber?: string | number;
+export interface OrderItemInput {
     productId: string;
-    address: Address;
-    courier?: string;
-    status?: string;
-    createdAt?: Date;
-    updatedAt?: Date;
+    quantity: number;
 }
 
-export interface Order {
-    orderId: string; // human-friendly order id
-    userId?: string;
-    shipments: Shipment[];
-    subtotal: number;
-    tax: number;
-    total: number;
-    status?: string;
-    createdAt?: Date;
-    updatedAt?: Date;
+// Shape of POST /api/orders and PATCH /api/orders/:orderId/shipments — both
+// create real Shipments (via shipmentService.createShipmentsForOrder) from
+// the same items + destination address.
+export interface OrderShipmentsInput {
+    shippingAddress: Address;
+    items: OrderItemInput[];
 }

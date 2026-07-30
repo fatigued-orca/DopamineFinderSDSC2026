@@ -2,12 +2,14 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Navbar } from '../components/Navbar';
 import { BackgroundStickers } from '../components/BackgroundStickers';
-import { getCart, removeCartItem, updateCartItem } from '../api/cart';
+import { addCartItem, getCart, removeCartItem, updateCartItem } from '../api/cart';
 import { placeCheckout } from '../api/checkout';
+import { listProducts } from '../api/products';
 import { useCurrentUser } from '../hooks/useCurrentUser';
 import { publishCartCount } from '../lib/cartEvents';
 import type { CartView } from '../types/cart';
 import type { Address } from '../types/address';
+import type { OrderView } from '../types/order';
 import type { ShipmentView } from '../types/shipment';
 import styles from './CheckoutPage.module.css';
 
@@ -22,9 +24,12 @@ export function CheckoutPage() {
   const [isUpdating, setIsUpdating] = useState(false);
   const [error, setError] = useState('');
 
+  const [isSeedingTestProducts, setIsSeedingTestProducts] = useState(false);
+
   const [address, setAddress] = useState<Address>(EMPTY_ADDRESS);
   const [isPlacingOrder, setIsPlacingOrder] = useState(false);
   const [orderError, setOrderError] = useState('');
+  const [placedOrder, setPlacedOrder] = useState<OrderView | null>(null);
   const [shipments, setShipments] = useState<ShipmentView[] | null>(null);
 
   async function loadCart() {
@@ -80,6 +85,35 @@ export function CheckoutPage() {
     }
   };
 
+  // Dev-only test helper — ProductViewPage's "Add to Cart" isn't wired to the
+  // cart API yet, so this is a quick way to get real products into the cart
+  // to exercise checkout. Pulls from GET /api/products, not fabricated ids.
+  const handleAddTestProducts = async () => {
+    setIsSeedingTestProducts(true);
+    setError('');
+
+    try {
+      const { data: products } = await listProducts({ page: 1, limit: 3 });
+
+      if (products.length === 0) {
+        setError('No products found to add — seed some products first.');
+        return;
+      }
+
+      for (const product of products) {
+        await addCartItem(product.id, 1);
+      }
+
+      await loadCart();
+    } catch (requestError) {
+      console.error('Failed to add test products.');
+      console.error(requestError);
+      setError('Could not add test products.');
+    } finally {
+      setIsSeedingTestProducts(false);
+    }
+  };
+
   const handleAddressChange = (field: keyof Address) => (event: React.ChangeEvent<HTMLInputElement>) => {
     setAddress((current) => ({ ...current, [field]: event.target.value }));
   };
@@ -96,8 +130,9 @@ export function CheckoutPage() {
     setIsPlacingOrder(true);
 
     try {
-      const placedShipments = await placeCheckout(address);
-      setShipments(placedShipments);
+      const result = await placeCheckout(address);
+      setPlacedOrder(result.order);
+      setShipments(result.shipments);
       publishCartCount(0);
     } catch (requestError) {
       console.error('Failed to place order.');
@@ -121,7 +156,7 @@ export function CheckoutPage() {
                   <p className={styles.eyebrow}>Order placed</p>
                   <h1 className={styles.title}>You're all set</h1>
                   <p className={styles.subtitle}>
-                    Each item ships separately — track any of them below.
+                    Order #{placedOrder?.orderId} — each item ships separately, track any of them below.
                   </p>
                 </div>
               </div>
@@ -166,6 +201,16 @@ export function CheckoutPage() {
                 <h1 className={styles.title}>Review your order</h1>
                 <p className={styles.subtitle}>Secure checkout with live totals and a clean summary for your cart.</p>
               </div>
+              {import.meta.env.DEV && (
+                <button
+                  className={styles.secondaryButton}
+                  type="button"
+                  disabled={isSeedingTestProducts}
+                  onClick={handleAddTestProducts}
+                >
+                  {isSeedingTestProducts ? 'Adding...' : 'Add sample products (dev)'}
+                </button>
+              )}
             </div>
 
             {error && <div className={`${styles.feedback} ${styles.feedbackError}`}>{error}</div>}

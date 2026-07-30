@@ -1,9 +1,15 @@
 import type { Address } from "../types/address";
+import type { OrderView } from "../types/order";
 import type { ShipmentView } from "../types/shipment";
 import { request } from "./client";
 
-export function placeCheckout(shippingAddress: Address): Promise<ShipmentView[]> {
-  return request<ShipmentView[]>("/api/checkout", {
+export interface CheckoutResult {
+  order: OrderView;
+  shipments: ShipmentView[];
+}
+
+export function placeCheckout(shippingAddress: Address): Promise<CheckoutResult> {
+  return request<CheckoutResult>("/api/checkout", {
     method: "POST",
     body: JSON.stringify({ shippingAddress }),
   });

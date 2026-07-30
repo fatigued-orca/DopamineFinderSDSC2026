@@ -1,26 +1,30 @@
 import type { Request, Response } from 'express';
 import { asyncHandler } from '../utils/asyncHandler';
-import { createOrder, getOrderByOrderId } from '../services/orderService';
+import { addShipmentsToOrder, createOrder, getAllOrders, getOrderByOrderId } from '../services/orderService';
 import { HttpError } from '../utils/httpError';
-import type { Order } from '../types/orderTypes';
+import type { AuthenticatedRequest } from '../middleware/requireAuth';
+import type { OrderShipmentsInput } from '../types/orderTypes';
 
 export const createOrderController = asyncHandler(async (request: Request, response: Response) => {
-    const body = request.body as Partial<Order>;
+    const userId = (request as AuthenticatedRequest).userId;
+    const { shippingAddress, items } = request.body as OrderShipmentsInput;
 
-    if (!body.shipments || !Array.isArray(body.shipments) || body.shipments.length === 0) {
-        throw new HttpError(400, 'Order must contain at least one shipment.');
+    const result = await createOrder(userId, shippingAddress, items);
+    response.status(201).json(result);
+});
+
+export const addOrderShipmentsController = asyncHandler(async (request: Request, response: Response) => {
+    const userId = (request as AuthenticatedRequest).userId;
+    const { orderId } = request.params;
+
+    if (Array.isArray(orderId) || !orderId || orderId.trim().length === 0) {
+        throw new HttpError(400, 'Invalid order id.');
     }
 
-    const created = await createOrder({
-        userId: body.userId,
-        shipments: body.shipments as any,
-        subtotal: Number(body.subtotal ?? 0),
-        tax: Number(body.tax ?? 0),
-        total: Number(body.total ?? 0),
-        status: body.status ?? 'created',
-    });
+    const { shippingAddress, items } = request.body as OrderShipmentsInput;
 
-    response.status(201).json(created);
+    const result = await addShipmentsToOrder(orderId, userId, shippingAddress, items);
+    response.status(201).json(result);
 });
 
 export const getOrderController = asyncHandler(async (request: Request, response: Response) => {
@@ -30,11 +34,18 @@ export const getOrderController = asyncHandler(async (request: Request, response
         throw new HttpError(400, 'Invalid order id.');
     }
 
-    const order = await getOrderByOrderId(orderId);
+    const result = await getOrderByOrderId(orderId);
 
-    if (!order) {
+    if (!result) {
         throw new HttpError(404, 'Order not found.');
     }
 
-    response.json(order);
+    response.json(result);
+});
+
+// Dev convenience — lists every order in the DB, for spot-checking seeded
+// data without knowing an orderId up front.
+export const listAllOrdersController = asyncHandler(async (_request: Request, response: Response) => {
+    const orders = await getAllOrders();
+    response.json(orders);
 });
