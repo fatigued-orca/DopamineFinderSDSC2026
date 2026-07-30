@@ -84,6 +84,7 @@ export function WishlistPage() {
   const [isNewBoardModalOpen, setIsNewBoardModalOpen] = useState(false);
   const [removeCandidate, setRemoveCandidate] = useState<WishlistItemView | null>(null);
   const [deleteBoardCandidate, setDeleteBoardCandidate] = useState<WishlistBoard | null>(null);
+  const [hoveredCardColor, setHoveredCardColor] = useState<string | null>(null);
 
   // Boards load asynchronously — once they arrive, default to the user's
   // default board (or the first board) rather than leaving nothing selected.
@@ -145,7 +146,7 @@ export function WishlistPage() {
   return (
     <div className={styles.page}>
       <ToastStack toasts={toasts} />
-      <BackgroundStickers isDark={false}>
+      <BackgroundStickers isDark={false} showSky hoverColor={hoveredCardColor}>
         <Navbar activeItem="Wishlist" />
 
         <main className={styles.main}>
@@ -203,12 +204,15 @@ export function WishlistPage() {
                 </div>
               ) : (
                 <div className={styles.itemsGrid}>
-                  {visibleItems.map((item, index) => (
+                  {visibleItems.map((item, index) => {
+                    const cardColor = CARD_BORDER_COLORS[index % CARD_BORDER_COLORS.length];
+                    return (
                     <WishlistCard
                       key={item.id}
                       item={item}
                       boards={boards}
-                      borderColor={CARD_BORDER_COLORS[index % CARD_BORDER_COLORS.length]}
+                      borderColor={cardColor}
+                      onHoverChange={(isHovering) => setHoveredCardColor(isHovering ? cardColor : null)}
                       onMoveToBoard={async (boardId) => {
                         const board = boards.find((b) => b.id === boardId);
                         if (item.boardId === boardId) {
@@ -228,7 +232,8 @@ export function WishlistPage() {
                         handleAddToCart(item.productId, quantity);
                       }}
                     />
-                  ))}
+                    );
+                  })}
                 </div>
               )}
             </>
@@ -360,6 +365,7 @@ function WishlistCard({
   item,
   boards,
   borderColor,
+  onHoverChange,
   onMoveToBoard,
   onRequestRemove,
   onAddToCart,
@@ -367,6 +373,7 @@ function WishlistCard({
   item: WishlistItemView;
   boards: WishlistBoard[];
   borderColor: string;
+  onHoverChange: (isHovering: boolean) => void;
   onMoveToBoard: (boardId: string) => void;
   onRequestRemove: () => void;
   onAddToCart: (quantity: number, buttonElement: HTMLButtonElement | null) => void;
@@ -391,7 +398,12 @@ function WishlistCard({
   const urgencyBadge = getUrgencyBadge(item.id);
 
   return (
-    <div className={styles.card} style={{ borderColor, boxShadow: `0 4px 18px -4px ${borderColor}55` }}>
+    <div
+      className={styles.card}
+      style={{ borderColor, boxShadow: `0 4px 18px -4px ${borderColor}55` }}
+      onMouseEnter={() => onHoverChange(true)}
+      onMouseLeave={() => onHoverChange(false)}
+    >
       <button type="button" className={styles.removeBtn} onClick={onRequestRemove} aria-label="Remove from wishlist">
         <CloseIcon color="#717182" size={14} />
       </button>

@@ -17,6 +17,7 @@ body {
   position: relative;
   overflow: hidden;
   background: #ffffff;
+  transition: background 0.35s ease;
   font-family:
     "Inter",
     -apple-system,
