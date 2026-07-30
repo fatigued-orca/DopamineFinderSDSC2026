@@ -7,7 +7,7 @@ function isPositiveInteger(value: unknown): value is number {
 }
 
 export function validateAddCartItemBody(request: Request, _response: Response, next: NextFunction): void {
-	const { productId, quantity } = request.body as Record<string, unknown>;
+	const { productId, quantity } = (request.body ?? {}) as Record<string, unknown>;
 
 	if (typeof productId !== 'string' || !Types.ObjectId.isValid(productId)) {
 		next(new HttpError(400, 'productId is required and must be a valid id.'));
@@ -23,7 +23,7 @@ export function validateAddCartItemBody(request: Request, _response: Response, n
 }
 
 export function validateUpdateCartItemBody(request: Request, _response: Response, next: NextFunction): void {
-	const { quantity } = request.body as Record<string, unknown>;
+	const { quantity } = (request.body ?? {}) as Record<string, unknown>;
 
 	if (!isPositiveInteger(quantity)) {
 		next(new HttpError(400, 'quantity is required and must be a positive integer.'));

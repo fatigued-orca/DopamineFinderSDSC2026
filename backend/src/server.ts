@@ -16,6 +16,8 @@ import { trainingNoteRoutes } from "./routes/trainingNoteRoutes";
 import { wishlistRoutes } from "./routes/wishlistRoutes";
 import { publicWishlistRoutes } from "./routes/publicWishlistRoutes";
 import { userCurrencyRoutes } from "./routes/userCurrencyRoutes";
+import { checkoutRoutes } from "./routes/checkoutRoutes";
+import { orderRoutes } from "./routes/orderRoutes";
 
 async function startServer(): Promise<void> {
   dns.setServers(['1.1.1.1', '8.8.8.8']);
@@ -47,13 +49,9 @@ async function startServer(): Promise<void> {
     response.json({ status: "ok", message: "Backend is running." });
   });
 
-	app.use('/api/products', productRoutes);
-	app.use('/api/checkout', checkoutRoutes);
-	app.use('/api/checkout/cart', checkoutCartRoutes);
-	app.use('/api/orders', orderRoutes);
-	app.use('/api/accounts', accountRoutes);
-	app.use('/api/training-notes', trainingNoteRoutes);
   app.use("/api/products", productRoutes);
+  app.use("/api/checkout", checkoutRoutes);
+  app.use("/api/orders", orderRoutes);
   app.use("/api/training-notes", trainingNoteRoutes);
   app.use("/api/shipments", shipmentRoutes);
   app.use("/api/wishlist/public", publicWishlistRoutes);

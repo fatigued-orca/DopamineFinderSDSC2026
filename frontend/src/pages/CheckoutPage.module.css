@@ -243,6 +243,129 @@
   font-size: 13px;
 }
 
+.primaryButton:disabled,
+.secondaryButton:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.loginHint {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: #64748b;
+}
+
+.loginHint a {
+  color: #ec4899;
+  font-weight: 700;
+}
+
+.feedback {
+  width: fit-content;
+  margin-bottom: 20px;
+  padding: 10px 16px;
+  border-radius: 999px;
+  border: 2px solid #8b5cf6;
+  background: rgba(139, 92, 246, 0.1);
+  color: #4c1d95;
+  font-weight: 700;
+}
+
+.feedbackError {
+  border-color: #dc2626;
+  background: rgba(220, 38, 38, 0.08);
+  color: #991b1b;
+}
+
+.emptyState {
+  display: grid;
+  place-items: center;
+  gap: 8px;
+  min-height: 320px;
+  padding: 48px;
+  text-align: center;
+  border-radius: 22px;
+  border: 1px dashed rgba(15, 23, 42, 0.15);
+  background: #ffffff;
+}
+
+.emptyState h2 {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 800;
+}
+
+.emptyState p {
+  margin: 0;
+  max-width: 420px;
+  color: #64748b;
+}
+
+.addressForm {
+  margin-top: 18px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.addressFieldFull {
+  grid-column: 1 / -1;
+}
+
+.formLabel {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #334155;
+}
+
+.formInput {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(15, 23, 42, 0.15);
+  font-size: 14px;
+}
+
+.confirmationList {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.confirmationItem {
+  display: grid;
+  grid-template-columns: 64px 1fr auto;
+  gap: 12px;
+  align-items: center;
+  padding: 14px;
+  border-radius: 16px;
+  background: #f8fafc;
+}
+
+.confirmationImage {
+  width: 64px;
+  height: 64px;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #e2e8f0;
+}
+
+.trackingNumber {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: #64748b;
+}
+
+.trackLink {
+  color: #ec4899;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
 @media (max-width: 900px) {
   .contentGrid {
     grid-template-columns: 1fr;
@@ -251,5 +374,9 @@
   .headerBlock {
     flex-direction: column;
     align-items: flex-start;
+  }
+
+  .addressForm {
+    grid-template-columns: 1fr;
   }
 }

@@ -1,37 +1,27 @@
-import { Types } from 'mongoose';
-import { ProductModel } from '../models/productModel';
+import type { Address } from '../types/address';
+import { getCartForUser, clearCartForUser } from './cartService';
+import { createShipmentsForOrder } from './shipmentService';
+import { HttpError } from '../utils/httpError';
 
-export interface CheckoutProduct {
-    id: string;
-    name: string;
-    description: string;
-    price: number;
-    listingImageURL?: string;
-    createdAt?: Date;
-    updatedAt?: Date;
-}
+// No Order/orderId persistence yet — that's a separate future pass. For now,
+// checking out means: take the real cart, turn it into real trackable
+// shipments, clear the cart, and hand the shipments back.
+export async function finalizeCheckout(userId: string, shippingAddress: Address) {
+    const cart = await getCartForUser(userId);
 
-export function toCheckoutProduct(product: {
-    _id?: Types.ObjectId | string;
-    name: string;
-    description: string;
-    price: number;
-    listingImageURL?: string;
-    createdAt?: Date;
-    updatedAt?: Date;
-}): CheckoutProduct {
-    return {
-        id: product._id ? product._id.toString() : '',
-        name: product.name,
-        description: product.description,
-        price: product.price,
-        listingImageURL: product.listingImageURL,
-        createdAt: product.createdAt,
-        updatedAt: product.updatedAt,
-    };
-}
+    if (cart.items.length === 0) {
+        throw new HttpError(400, 'Cart is empty.');
+    }
 
-export async function listProductsForCheckout(): Promise<CheckoutProduct[]> {
-    const products = await ProductModel.find().sort({ createdAt: -1 }).exec();
-    return products.map(toCheckoutProduct);
+    const shipments = await createShipmentsForOrder({
+        shippingAddress,
+        items: cart.items.map((item) => ({
+            productId: item.productId,
+            quantity: item.quantity,
+        })),
+    });
+
+    await clearCartForUser(userId);
+
+    return shipments;
 }

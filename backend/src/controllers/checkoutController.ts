@@ -1,8 +1,13 @@
 import type { Request, Response } from 'express';
 import { asyncHandler } from '../utils/asyncHandler';
-import { listProductsForCheckout } from '../services/checkoutService';
+import { finalizeCheckout } from '../services/checkoutService';
+import type { AuthenticatedRequest } from '../middleware/requireAuth';
+import type { Address } from '../types/address';
 
-export const getCheckoutProducts = asyncHandler(async (_request: Request, response: Response) => {
-    const products = await listProductsForCheckout();
-    response.json(products);
+export const placeCheckout = asyncHandler(async (request: Request, response: Response) => {
+    const userId = (request as AuthenticatedRequest).userId;
+    const { shippingAddress } = request.body as { shippingAddress: Address };
+
+    const shipments = await finalizeCheckout(userId, shippingAddress);
+    response.status(201).json(shipments);
 });

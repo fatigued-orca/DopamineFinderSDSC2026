@@ -203,9 +203,9 @@ export default function CartPage() {
                   <span>Subtotal</span>
                   <strong>${cart.subtotal.toFixed(2)}</strong>
                 </div>
-                <button className={styles.checkoutButton} type="button" disabled>
-                  Checkout soon
-                </button>
+                <Link className={styles.checkoutButton} to="/checkout">
+                  Checkout
+                </Link>
               </aside>
             </section>
           )}
