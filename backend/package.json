@@ -9,6 +9,8 @@
     "seed:products": "ts-node-dev --transpile-only src/scripts/productSeeder.ts",
     "update:product-departments": "ts-node-dev --transpile-only src/scripts/updateProductDepartments.ts",
     "update:user-currencies": "ts-node-dev --transpile-only src/scripts/updateUserCurrencies.ts",
+    "update-hints": "ts-node-dev --transpile-only src/scripts/hintUpdater.ts",
+    "test-hint-field": "ts-node-dev --transpile-only src/scripts/testHintField.ts",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "keywords": [],
