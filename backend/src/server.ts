@@ -10,6 +10,7 @@ import { notFoundHandler } from "./middleware/notFound";
 import { authRoutes } from "./routes/authRoutes";
 import { cartRoutes } from "./routes/cartRoutes";
 import { devUserRoutes } from "./routes/devUserRoutes";
+import { friendRoutes } from "./routes/friendRoutes";
 import { productRoutes } from "./routes/productRoutes";
 import { shipmentRoutes } from "./routes/shipmentRoutes";
 import { trainingNoteRoutes } from "./routes/trainingNoteRoutes";
@@ -56,6 +57,7 @@ async function startServer(): Promise<void> {
   app.use("/api/wishlist", wishlistRoutes);
   app.use("/api/auth", authRoutes);
   app.use("/api/cart", cartRoutes);
+  app.use("/api/friends", friendRoutes);
   app.use("/api/dev", devUserRoutes);
   app.use("/api/user", userCurrencyRoutes);
   app.use(notFoundHandler);
