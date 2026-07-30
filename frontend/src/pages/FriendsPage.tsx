@@ -2,14 +2,16 @@ import { useEffect, useState, type FormEvent } from "react";
 import { formatDistanceToNow } from "date-fns";
 import { Link } from "react-router-dom";
 import { addFriend, getFriendCode, listFriends } from "../api/friends";
-import { ApiError } from "../api/client";
+import { BackgroundStickers } from "../components/BackgroundStickers";
 import { Navbar } from "../components/Navbar";
+import { useCurrentUser } from "../hooks/useCurrentUser";
 import type { FriendView } from "../types/friend";
 import styles from "./FriendsPage.module.css";
 
 const AVATAR_COLORS = ["#ff006d", "#7d00f5", "#13b5ea", "#82ed00", "#ff7d00", "#a236ff"];
 
 export function FriendsPage() {
+  const { user, isLoading: isUserLoading } = useCurrentUser();
   const [friends, setFriends] = useState<FriendView[]>([]);
   const [myFriendCode, setMyFriendCode] = useState("");
   const [friendCodeInput, setFriendCodeInput] = useState("");
@@ -17,10 +19,18 @@ export function FriendsPage() {
   const [message, setMessage] = useState("");
   const [isLoading, setIsLoading] = useState(true);
   const [isAdding, setIsAdding] = useState(false);
-  const [requiresLogin, setRequiresLogin] = useState(false);
   const [leaderboardScope, setLeaderboardScope] = useState<"friends" | "everyone">("friends");
 
   useEffect(() => {
+    if (isUserLoading) return;
+
+    if (!user) {
+      setFriends([]);
+      setMyFriendCode("");
+      setIsLoading(false);
+      return;
+    }
+
     let cancelled = false;
 
     async function loadFriendData() {
@@ -37,12 +47,7 @@ export function FriendsPage() {
       const errors = [codeResult, friendsResult]
         .filter((result): result is PromiseRejectedResult => result.status === "rejected")
         .map((result) => result.reason);
-      const unauthorized = errors.some((error) => error instanceof ApiError && error.status === 401);
-
-      setRequiresLogin(unauthorized);
-      if (unauthorized) {
-        setMessage("Log in to see your friends.");
-      } else if (errors.length > 0) {
+      if (errors.length > 0) {
         const firstError = errors[0];
         setMessage(firstError instanceof Error ? firstError.message : "Could not load all friend data.");
       } else {
@@ -55,7 +60,7 @@ export function FriendsPage() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [isUserLoading, user]);
 
   async function copyFriendCode() {
     if (!myFriendCode) return;
@@ -104,19 +109,23 @@ export function FriendsPage() {
 
   return (
     <div className={styles.page}>
-      <Navbar activeItem="Friends" />
+      <BackgroundStickers isDark={false}>
+        <Navbar activeItem="Friends" />
 
-      <main className={styles.main}>
-        <span className={`${styles.sticker} ${styles.pinkStar}`}>✦</span>
-        <span className={`${styles.sticker} ${styles.yellowBolt}`}>ϟ</span>
-        <span className={`${styles.sticker} ${styles.orangeStar}`}>✦</span>
-        <span className={`${styles.sticker} ${styles.blueStar}`}>✦</span>
-        <span className={`${styles.sticker} ${styles.purpleBolt}`}>ϟ</span>
-        <span className={`${styles.sticker} ${styles.greenStar}`}>✦</span>
+        <main className={styles.main}>
+          {isUserLoading ? (
+            <div className={styles.accessMessage}>Checking your account…</div>
+          ) : !user ? (
+            <div className={styles.accessMessage}>
+              <h1>Log in to view Friends</h1>
+              <p>Your friend code, friends list, and recent activity are connected to your account.</p>
+              <Link to="/login" className={styles.loginLink}>Log in</Link>
+            </div>
+          ) : (
+            <>
+              <h1 className={styles.title}>Friends</h1>
 
-        <h1 className={styles.title}>Friends</h1>
-
-        <section className={styles.codeGrid}>
+              <section className={styles.codeGrid}>
           <article className={`${styles.panel} ${styles.codePanel}`}>
             <h2 className={`${styles.eyebrow} ${styles.cyan}`}>Your friend code</h2>
             <div className={styles.friendCodeRow}>
@@ -141,21 +150,21 @@ export function FriendsPage() {
                 maxLength={8}
                 inputMode="numeric"
                 pattern="[0-9]{8}"
-                disabled={isLoading || requiresLogin}
+                disabled={isLoading}
               />
-              <button type="submit" disabled={isLoading || isAdding || requiresLogin}>
+              <button type="submit" disabled={isLoading || isAdding}>
                 <UserPlusIcon /> {isAdding ? "Adding..." : "Add"}
               </button>
             </form>
             {message && (
               <p className={styles.formMessage} role="status">
-                {message} {requiresLogin && <Link to="/login">Log in</Link>}
+                {message}
               </p>
             )}
           </article>
-        </section>
+              </section>
 
-        <section className={styles.dashboardGrid}>
+              <section className={styles.dashboardGrid}>
           <article className={`${styles.panel} ${styles.activityPanel}`}>
             <header className={styles.panelHeader}>
               <h2 className={`${styles.eyebrow} ${styles.purple}`}><span aria-hidden="true">◷</span> Recent activity</h2>
@@ -193,9 +202,9 @@ export function FriendsPage() {
               ))}
             </ul>
           </article>
-        </section>
+              </section>
 
-        <section className={`${styles.panel} ${styles.leaderboardPanel}`}>
+              <section className={`${styles.panel} ${styles.leaderboardPanel}`}>
           <header className={styles.panelHeader}>
             <h2 className={`${styles.eyebrow} ${styles.gold}`}><span aria-hidden="true">🏆</span> Leaderboard</h2>
             <div className={styles.scopeToggle} aria-label="Leaderboard audience">
@@ -218,8 +227,11 @@ export function FriendsPage() {
           <div className={styles.leaderboardEmpty}>
             Leaderboard results will appear when the backend is connected.
           </div>
-        </section>
-      </main>
+              </section>
+            </>
+          )}
+        </main>
+      </BackgroundStickers>
     </div>
   );
 }

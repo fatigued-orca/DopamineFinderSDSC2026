@@ -20,6 +20,44 @@
   letter-spacing: -0.03em;
 }
 
+.accessMessage {
+  position: relative;
+  z-index: 1;
+  width: min(520px, 100%);
+  margin: 90px auto 0;
+  padding: 40px 30px;
+  border: 1.5px solid #d8a3ff;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow: 5px 6px 0 #e7c8fb;
+  color: #777e8c;
+  text-align: center;
+}
+
+.accessMessage h1 {
+  margin: 0 0 10px;
+  color: #171b24;
+  font-size: 25px;
+  font-weight: 850;
+}
+
+.accessMessage p {
+  margin: 0 auto 22px;
+  max-width: 390px;
+  font-size: 13px;
+}
+
+.loginLink {
+  display: inline-flex;
+  border-radius: 10px;
+  background: #8f00ff;
+  color: #fff;
+  padding: 10px 24px;
+  font-size: 13px;
+  font-weight: 800;
+  text-decoration: none;
+}
+
 .codeGrid,
 .dashboardGrid {
   display: grid;
@@ -350,20 +388,6 @@
   text-align: center;
 }
 
-.sticker {
-  position: absolute;
-  z-index: 0;
-  pointer-events: none;
-  font-weight: 900;
-}
-
-.pinkStar { left: -40px; top: 50px; color: #ff3d89; font-size: 26px; }
-.yellowBolt { right: -40px; top: 10px; color: #ffd62a; font-size: 33px; transform: rotate(14deg); }
-.orangeStar { right: -37px; top: 134px; color: #ff8c3e; font-size: 17px; }
-.blueStar { left: -58px; top: 195px; color: #61d2f5; font-size: 14px; }
-.purpleBolt { right: -58px; bottom: 145px; color: #aa46ff; font-size: 29px; transform: rotate(11deg); }
-.greenStar { right: -53px; bottom: 3px; color: #91ec24; font-size: 24px; }
-
 @media (max-width: 820px) {
   .dashboardGrid {
     grid-template-columns: 1fr;
@@ -405,9 +429,6 @@
     padding-inline: 11px;
   }
 
-  .sticker {
-    display: none;
-  }
 }
 
 @media (max-width: 390px) {
