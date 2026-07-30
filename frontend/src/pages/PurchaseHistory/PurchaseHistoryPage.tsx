@@ -199,8 +199,10 @@ export default function PurchaseHistoryPage() {
       <BackgroundStickers isDark={false}>
         <div className="purchase-history-shell">
           <Navbar />
-          <main className="purchase-history-page page-message">
-            <p>Loading purchase history...</p>
+          <main className="purchase-history-page dpmn-page">
+              <section className="page-message dpmn-card dpmn-card-padded dpmn-card-blue">
+                <p className="dpmn-supporting-text">Loading purchase history...</p>
+              </section>
           </main>
         </div>
       </BackgroundStickers>
@@ -212,8 +214,10 @@ export default function PurchaseHistoryPage() {
       <BackgroundStickers isDark={false}>
         <div className="purchase-history-shell">
           <Navbar />
-          <main className="purchase-history-page">
-            <p>{error}</p>
+          <main className="purchase-history-page dpmn-page">
+            <section className="page-message dpmn-card dpmn-card-padded dpmn-card-pink">
+              <p>{error}</p>
+            </section>
           </main>
         </div>
       </BackgroundStickers>
@@ -225,50 +229,66 @@ export default function PurchaseHistoryPage() {
       <div className="purchase-history-shell">
         <Navbar />
 
-        <main className="purchase-history-page">
+        <main className="purchase-history-page dpmn-page">
           <button
             type="button"
-            className="history-back-link"
-            onClick={() =>
-              navigate(`/profile/${userId}`)
-            }
+            className="history-back-link dpmn-eyebrow dpmn-eyebrow-pink"
+            onClick={() => navigate(`/profile/${userId}`)}
           >
-            ← BACK TO PROFILE
+            ← Back to Profile
           </button>
 
           <header className="purchase-history-title">
-            <h1>Purchase History</h1>
-            <p>
-              A summary of your past orders and
-              purchases!
+            <h1 className="dpmn-page-title">
+              Purchase History
+              <span className="purchase-title-sparkle" aria-hidden="true">
+                ✦
+              </span>
+            </h1>
+
+            <p className="dpmn-supporting-text">
+              A summary of your past orders and purchases.
             </p>
           </header>
 
-          <section className="history-search-card">
-            <div>
-              <strong>
-                Looking for something specific?
-              </strong>
-              <span>
-                Search by an exact order ID or an
-                item name.
+          <section className="history-search-card dpmn-card dpmn-card-padded dpmn-card-violet">
+            <div className="history-search-copy">
+              <strong>Looking for something specific?</strong>
+              <p className="dpmn-supporting-text">
+                Search by an exact order ID or an item name.
+              </p>
+            </div>
+
+            <div className="history-search-field">
+              <input
+                id="purchase-history-search"
+                className="dpmn-input history-search-input"
+                type="search"
+                value={searchTerm}
+                onChange={(event) => setSearchTerm(event.target.value)}
+                placeholder="Search by order ID or item name..."
+              />
+            </div>
+          </section>
+
+          <section className="orders-card dpmn-card dpmn-card-blue">
+            <div className="orders-card-heading">
+              <div>
+                <span className="dpmn-eyebrow dpmn-eyebrow-blue">
+                  Order Archive
+                </span>
+
+                <h2>Past Orders</h2>
+              </div>
+
+              <span className="dpmn-badge dpmn-badge-info">
+                {filteredOrders.length}{" "}
+                {filteredOrders.length === 1 ? "order" : "orders"}
               </span>
             </div>
 
-            <input
-              type="search"
-              value={searchTerm}
-              onChange={(event) =>
-                setSearchTerm(event.target.value)
-              }
-              placeholder="Search by order ID or by name..."
-              aria-label="Search purchase history"
-            />
-          </section>
-
-          <section className="orders-card">
             <div className="orders-header">
-              <span>Orders</span>
+              <span>Products</span>
               <span>Order ID</span>
               <span>Date Purchased</span>
               <span>Actions</span>
@@ -276,65 +296,62 @@ export default function PurchaseHistoryPage() {
 
             <div className="orders-list">
               {visibleOrders.length === 0 ? (
-                <p className="orders-empty-message">
-                  No matching orders were found.
-                </p>
+                <div className="orders-empty-message">
+                  <span className="orders-empty-icon" aria-hidden="true">
+                    ◇
+                  </span>
+
+                  <h3>No orders found</h3>
+
+                  <p className="dpmn-supporting-text">
+                    Try searching with a different order ID or product name.
+                  </p>
+                </div>
               ) : (
                 visibleOrders.map((order) => (
-                  <article
-                    className="order-history-row"
-                    key={order.orderId}
-                  >
+                  <article className="order-history-row" key={order.orderId}>
                     <div className="order-image-list">
-                      {order.items
-                        .slice(0, 4)
-                        .map((item) => (
-                          <div
-                            className="order-image"
-                            key={item.shipmentId}
-                          >
-                            {item.productImageURL ? (
-                              <img
-                                src={
-                                  item.productImageURL
-                                }
-                                alt={item.productName}
-                              />
-                            ) : (
-                              <span aria-hidden="true">
-                                ◒
-                              </span>
-                            )}
-                          </div>
-                        ))}
+                      {order.items.slice(0, 4).map((item) => (
+                        <div className="order-image" key={item.shipmentId}>
+                          {item.productImageURL ? (
+                            <img
+                              src={item.productImageURL}
+                              alt={item.productName}
+                            />
+                          ) : (
+                            <span aria-hidden="true">◒</span>
+                          )}
+                        </div>
+                      ))}
 
                       {order.items.length > 4 && (
-                        <span className="additional-items">
-                          ···
+                        <span
+                          className="additional-items dpmn-badge dpmn-badge-neutral"
+                          aria-label={`${order.items.length - 4} additional items`}
+                        >
+                          +{order.items.length - 4}
                         </span>
                       )}
                     </div>
 
-                    <span className="order-id">
+                    <span className="order-id dpmn-mono">
                       {order.orderId}
                     </span>
 
-                    <time
-                      dateTime={order.purchasedAt}
-                    >
+                    <time dateTime={order.purchasedAt}>
                       {formatDate(order.purchasedAt)}
                     </time>
 
                     <button
                       type="button"
-                      className="view-order-button"
+                      className="view-order-button dpmn-button dpmn-button-gold dpmn-button-small"
                       onClick={() =>
                         navigate(
                           `/profile/${userId}/purchase-history/${order.orderId}`,
                         )
                       }
                     >
-                      View all items
+                      View all items →
                     </button>
                   </article>
                 ))
@@ -342,69 +359,61 @@ export default function PurchaseHistoryPage() {
             </div>
           </section>
 
-          {filteredOrders.length > 0 &&
-            totalPages > 1 && (
-              <nav
-                className="history-pagination"
-                aria-label="Purchase history pages"
-              >
-                {pageWindowStart > 1 && (
-                  <button
-                    type="button"
-                    aria-label="Show previous page numbers"
-                    onClick={movePageWindowBack}
-                  >
-                    ←
-                  </button>
-                )}
+          {filteredOrders.length > 0 && totalPages > 1 && (
+            <nav
+              className="history-pagination"
+              aria-label="Purchase history pages"
+            >
+              {pageWindowStart > 1 && (
+                <button
+                  type="button"
+                  className="pagination-button pagination-arrow"
+                  aria-label="Show previous page numbers"
+                  onClick={movePageWindowBack}
+                >
+                  ←
+                </button>
+              )}
 
-                {displayedPageNumbers.map(
-                  (pageNumber) => (
-                    <button
-                      type="button"
-                      key={pageNumber}
-                      className={
-                        currentPage === pageNumber
-                          ? "active"
-                          : ""
-                      }
-                      onClick={() =>
-                        selectPage(pageNumber)
-                      }
-                    >
-                      {pageNumber}
-                    </button>
-                  ),
-                )}
+              {displayedPageNumbers.map((pageNumber) => (
+                <button
+                  type="button"
+                  key={pageNumber}
+                  className={`pagination-button ${
+                    currentPage === pageNumber ? "active" : ""
+                  }`}
+                  aria-current={currentPage === pageNumber ? "page" : undefined}
+                  onClick={() => selectPage(pageNumber)}
+                >
+                  {pageNumber}
+                </button>
+              ))}
 
-                {canAdvanceWindow && (
-                  <button
-                    type="button"
-                    className="pagination-arrow"
-                    aria-label="Show next page numbers"
-                    onClick={advancePageWindow}
-                  >
-                    →...
-                  </button>
-                )}
+              {canAdvanceWindow && (
+                <button
+                  type="button"
+                  className="pagination-button pagination-arrow"
+                  aria-label="Show next page numbers"
+                  onClick={advancePageWindow}
+                >
+                  →...
+                </button>
+              )}
 
-                {finalPageIsSeparate && (
-                  <button
-                    type="button"
-                    className={
-                      currentPage === totalPages
-                        ? "active"
-                        : ""
-                    }
-                    onClick={() =>
-                      selectPage(totalPages)
-                    }
-                  >
-                    {totalPages}
-                  </button>
-                )}
-              </nav>
-            )}
+              {finalPageIsSeparate && (
+                <button
+                  type="button"
+                  className={`pagination-button ${
+                    currentPage === totalPages ? "active" : ""
+                  }`}
+                  aria-current={currentPage === totalPages ? "page" : undefined}
+                  onClick={() => selectPage(totalPages)}
+                >
+                  {totalPages}
+                </button>
+              )}
+            </nav>
+          )}
         </main>
       </div>
     </BackgroundStickers>

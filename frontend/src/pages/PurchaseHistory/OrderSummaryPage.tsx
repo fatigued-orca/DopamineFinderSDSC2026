@@ -83,8 +83,10 @@ export default function OrderSummaryPage() {
       <BackgroundStickers isDark={false}>
         <div className="purchase-history-shell">
           <Navbar />
-          <main className="order-summary-page page-message">
-            <p >Loading order summary...</p>
+          <main className="order-summary-page dpmn-page">
+            <section className="page-message dpmn-card dpmn-card-padded dpmn-card-blue">
+              <p className="dpmn-supporting-text">Loading order summary...</p>
+            </section>
           </main>
         </div>
       </BackgroundStickers>
@@ -96,11 +98,10 @@ export default function OrderSummaryPage() {
       <BackgroundStickers isDark={false}>
         <div className="purchase-history-shell">
           <Navbar />
-          <main className="order-summary-page">
-            <p>
-              {error ??
-                "Order information is unavailable."}
-            </p>
+          <main className="order-summary-page dpmn-page">
+            <section className="page-message dpmn-card dpmn-card-padded dpmn-card-pink">
+              <p>{error ?? "Order information is unavailable."}</p>
+            </section>
           </main>
         </div>
       </BackgroundStickers>
@@ -123,61 +124,83 @@ export default function OrderSummaryPage() {
       <div className="purchase-history-shell">
         <Navbar />
 
-        <main className="order-summary-page">
+        <main className="order-summary-page dpmn-page">
           <button
             type="button"
-            className="history-back-link"
+            className="history-back-link dpmn-eyebrow dpmn-eyebrow-pink"
             onClick={() =>
-              navigate(
-                `/profile/${userId}/purchase-history`,
-              )
+              navigate(`/profile/${userId}/purchase-history`)
             }
           >
-            ← BACK TO PURCHASE HISTORY
+            ← Back to Purchase History
           </button>
 
           <header className="order-summary-title">
-            <h1>Order Summary</h1>
-            <p>Order ID: {order.orderId}</p>
-            <p>
-              Placed on{" "}
-              {formatDate(order.purchasedAt)}
-            </p>
+            <span className="dpmn-eyebrow dpmn-eyebrow-violet">
+              Order Details
+            </span>
+
+            <h1 className="dpmn-page-title">
+              Order Summary
+              <span className="purchase-title-sparkle" aria-hidden="true">
+                ✦
+              </span>
+            </h1>
+
+            <div className="order-summary-metadata">
+              <span className="order-summary-id dpmn-badge dpmn-badge-violet dpmn-mono">
+                Order ID: {order.orderId}
+              </span>
+
+              <span className="dpmn-supporting-text">
+                Placed on {formatDate(order.purchasedAt)}
+              </span>
+            </div>
           </header>
 
-          <h2 className="order-items-heading">
-            Items in this Order
-          </h2>
+          <section className="order-items-section">
+            <div className="order-section-heading">
+              <div>
+                <span className="dpmn-eyebrow dpmn-eyebrow-blue">
+                  Your Products
+                </span>
 
-          <section className="order-items-card">
-            {order.items.map((item) => {
-              const itemTotal =
-                item.priceAtPurchase *
-                item.quantity;
+                <h2 className="order-items-heading">
+                  Items in this Order
+                </h2>
+              </div>
 
-              const formattedStatus =
-                formatShipmentStatus(item.status);
+              <span className="dpmn-badge dpmn-badge-info">
+                {order.itemCount}{" "}
+                {order.itemCount === 1 ? "item" : "items"}
+              </span>
+            </div>
 
-              return (
-                <article
-                  className="order-summary-item"
-                  key={item.shipmentId}
-                >
-                  <div className="summary-product-image">
-                    {item.productImageURL ? (
-                      <img
-                        src={item.productImageURL}
-                        alt={item.productName}
-                      />
-                    ) : (
-                      <span aria-hidden="true">
-                        ◒
-                      </span>
-                    )}
-                  </div>
+            <div className="order-items-card dpmn-card dpmn-card-blue">
+              {order.items.map((item) => {
+                const itemTotal =
+                  item.priceAtPurchase * item.quantity;
 
-                  <div className="summary-product-info">
-                    <h3>
+                const formattedStatus =
+                  formatShipmentStatus(item.status);
+
+                return (
+                  <article
+                    className="order-summary-item"
+                    key={item.shipmentId}
+                  >
+                    <div className="summary-product-image">
+                      {item.productImageURL ? (
+                        <img
+                          src={item.productImageURL}
+                          alt={item.productName}
+                        />
+                      ) : (
+                        <span aria-hidden="true">◒</span>
+                      )}
+                    </div>
+
+                    <div className="summary-product-info">
                       <button
                         type="button"
                         className="product-title-link"
@@ -187,78 +210,74 @@ export default function OrderSummaryPage() {
                       >
                         {item.productName}
                       </button>
-                    </h3>
 
-                    {item.quantity > 1 && (
-                      <p>
+                      <p className="dpmn-supporting-text">
                         Quantity: {item.quantity}
                       </p>
-                    )}
-                  </div>
+                    </div>
 
-                  <span
-                    className={`summary-status ${getStatusClass(
-                      formattedStatus,
-                    )}`}
-                  >
-                    {formattedStatus ===
-                    "Delivered"
-                      ? "✓ "
-                      : ""}
-                    {formattedStatus}
-                  </span>
-
-                  <div className="summary-item-actions">
-                    <strong>
-                      ${itemTotal.toFixed(2)}
-                    </strong>
-
-                    <button
-                      type="button"
-                      onClick={() =>
-                        navigate(
-                          `/track/${item.trackingNumber}`,
-                        )
-                      }
+                    <span
+                      className={`summary-status dpmn-badge ${getStatusClass(
+                        formattedStatus,
+                      )}`}
                     >
-                      Track
-                    </button>
-                  </div>
-                </article>
-              );
-            })}
+                      {getStatusIcon(formattedStatus)}
+                      {formattedStatus}
+                    </span>
+
+                    <div className="summary-item-actions">
+                      <strong>${itemTotal.toFixed(2)}</strong>
+
+                      <button
+                        type="button"
+                        className="dpmn-button dpmn-button-outline-pink dpmn-button-small"
+                        onClick={() =>
+                          navigate(`/track/${item.trackingNumber}`)
+                        }
+                      >
+                        Track
+                      </button>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
           </section>
 
-          <section className="order-total-card">
-            <div
-              className="order-total-icon"
-              aria-hidden="true"
-            >
-            <img src={receiptIcon} alt="DPMN" width = "40" height = "auto" />
+          <section className="order-total-card dpmn-card dpmn-card-violet">
+            <div className="order-total-icon" aria-hidden="true">
+              <img
+                src={receiptIcon}
+                alt=""
+                width="40"
+                height="40"
+              />
             </div>
 
-            <div className="order-total-details">
-              <div>
-                <span>
-                  Items ({order.itemCount})
+            <div className="order-total-content">
+              <div className="order-total-heading">
+                <span className="dpmn-eyebrow dpmn-eyebrow-violet">
+                  Payment Summary
                 </span>
-                <span>
-                  ${itemsTotal.toFixed(2)}
-                </span>
+
+                <h2>Order Total</h2>
               </div>
 
-              <div>
-                <span>Shipping</span>
-                <span>
-                  ${shippingTotal.toFixed(2)}
-                </span>
-              </div>
+              <div className="order-total-details">
+                <div>
+                  <span>Items ({order.itemCount})</span>
+                  <span>${itemsTotal.toFixed(2)}</span>
+                </div>
 
-              <div className="final-order-total">
-                <strong>Total</strong>
-                <strong>
-                  ${finalTotal.toFixed(2)}
-                </strong>
+                <div>
+                  <span>Shipping</span>
+                  <span>${shippingTotal.toFixed(2)}</span>
+                </div>
+
+                <div className="final-order-total">
+                  <strong>Total</strong>
+                  <strong>${finalTotal.toFixed(2)}</strong>
+                </div>
               </div>
             </div>
           </section>
@@ -279,12 +298,8 @@ function formatDate(date: string): string {
   );
 }
 
-function formatShipmentStatus(
-  status: string,
-): string {
-  switch (
-    status.trim().toLowerCase()
-  ) {
+function formatShipmentStatus(status: string): string {
+  switch (status.trim().toLowerCase()) {
     case "order placed":
     case "order_placed":
         return "Placed";
@@ -308,12 +323,32 @@ function formatShipmentStatus(
 function getStatusClass(status: string): string {
   switch (status) {
     case "Delivered":
-      return "delivered";
+      return "dpmn-badge-success";
 
     case "Lost":
-      return "lost";
+    case "Unknown...":
+      return "dpmn-badge-warning";
+
+    case "Placed":
+      return "dpmn-badge-violet";
 
     default:
-      return "transit";
+      return "dpmn-badge-info";
+  }
+}
+
+function getStatusIcon(status: string): string {
+  switch (status) {
+    case "Delivered":
+      return "✓ ";
+
+    case "Lost":
+      return "☹ ";
+
+    case "Placed":
+      return "◇ ";
+
+    default:
+      return "▣ ";
   }
 }
