@@ -17,6 +17,7 @@ export type NavItemLabel = (typeof NAV_ITEMS)[number];
 const NAV_ITEM_PATHS: Partial<Record<NavItemLabel, string>> = {
   Home: "/",
   Wishlist: "/wishlist",
+  Profile: "/profile"
 };
 
 interface NavbarProps {

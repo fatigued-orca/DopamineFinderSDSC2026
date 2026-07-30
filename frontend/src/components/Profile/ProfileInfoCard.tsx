@@ -10,8 +10,8 @@ type ProfileInfoCardProps = {
 
 export default function ProfileInfoCard({ user }: ProfileInfoCardProps) {
   return (
-    <article className="dpmn-card dpmn-card-padded dpmn-card-pink dpmn-card-interactive 
-      dpmn-card-interactive:hover profile-info-card">
+    <article className="dpmn-card dpmn-card-padded dpmn-card-pink dpmn-card-playful 
+      dpmn-card-playful:hover card-3 profile-info-card">
       <div className="profile-card-heading">
         <div>
           <span className="dpmn-eyebrow dpmn-eyebrow-pink">Account</span>
