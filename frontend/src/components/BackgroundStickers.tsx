@@ -17,22 +17,33 @@ interface CloudConfig {
 
 // The neutral (no hover) sky base color, and how much a `hoverColor` tints it
 // toward that color instead of swapping to a flat fill.
-const SKY_BASE_COLOR = "#8ecbfa";
-const HOVER_TINT_INTENSITY = 30;
+// const SKY_BASE_COLOR = "#8ecbfa";
+const SKY_BASE_COLOR = "#b9e1ff";
+const HOVER_TINT_INTENSITY = 5;
 
-// Soft irregular white patches scattered over a base color, so the page reads
-// as a mostly-solid sky rather than a flat top-to-bottom fade.
+// Color cast for the "white" sky patches — pure white (#ffffff) keeps them
+// neutral; any other hex gives the whole sky a subtle color tint.
+const SKY_PATCH_TINT = "#ffd0dbb8";
+
+// Soft irregular tinted patches scattered over a base color, so the page
+// reads as a mostly-solid sky rather than a flat top-to-bottom fade.
 function skyBackground(baseColor: string): string {
+  const patch = (opacity: number) => `color-mix(in srgb, ${SKY_PATCH_TINT} ${opacity * 100}%, transparent)`;
   return [
-    "radial-gradient(circle at 8% 82%, rgba(255,255,255,0.85) 0%, rgba(255,255,255,0) 28%)",
-    "radial-gradient(circle at 12% 18%, rgba(255,255,255,0.95) 0%, rgba(255,255,255,0) 26%)",
-    "radial-gradient(circle at 42% 55%, rgba(255,255,255,0.8) 0%, rgba(255,255,255,0) 30%)",
-    "radial-gradient(circle at 60% 90%, rgba(255,255,255,0.75) 0%, rgba(255,255,255,0) 32%)",
-    "radial-gradient(circle at 68% 10%, rgba(255,255,255,0.9) 0%, rgba(255,255,255,0) 22%)",
-    "radial-gradient(circle at 88% 62%, rgba(255,255,255,0.85) 0%, rgba(255,255,255,0) 26%)",
+    `radial-gradient(circle at 8% 82%, ${patch(0.85)} 0%, transparent 28%)`,
+    `radial-gradient(circle at 12% 18%, ${patch(0.95)} 0%, transparent 26%)`,
+    `radial-gradient(circle at 42% 55%, ${patch(0.8)} 0%, transparent 30%)`,
+    `radial-gradient(circle at 60% 90%, ${patch(0.75)} 0%, transparent 32%)`,
+    `radial-gradient(circle at 68% 10%, ${patch(0.9)} 0%, transparent 22%)`,
+    `radial-gradient(circle at 88% 62%, ${patch(0.85)} 0%, transparent 26%)`,
     baseColor,
   ].join(", ");
 }
+
+// CLOUD_TINT_STRENGTH (0–1) controls how strong the tint reads: 0 is
+// invisible (original grayscale), 1 fully hides the shading under a flat fill.
+const CLOUD_TINT = "#ffa1b7d7";
+const CLOUD_TINT_STRENGTH = 0.45;
 
 const CLOUDS: CloudConfig[] = [
   { x: "22%", y: "8%", width: 260, opacity: 0.55, duration: 15, delay: 0, drift: 18 },
@@ -268,15 +279,31 @@ export function BackgroundStickers({
     <div className={styles.stickersWrap} style={skyStyle}>
       <div className="pointer-events-none overflow-hidden" style={{ position: "fixed", inset: 0 }}>
         {CLOUDS.map((c, i) => (
-          <motion.img
+          <motion.div
             key={i}
-            src={cloudImg}
-            alt=""
             className="absolute"
             style={{ left: c.x, top: c.y, width: c.width, opacity: isDark ? c.opacity * 0.35 : c.opacity }}
             animate={{ x: [0, c.drift, 0, -c.drift, 0] }}
             transition={{ duration: c.duration, repeat: Infinity, ease: "easeInOut", delay: c.delay }}
-          />
+          >
+            <div style={{ position: "relative", width: "100%" }}>
+              <img src={cloudImg} alt="" style={{ width: "100%", display: "block" }} />
+              <div
+                style={{
+                  position: "absolute",
+                  inset: 0,
+                  backgroundColor: CLOUD_TINT,
+                  opacity: CLOUD_TINT_STRENGTH,
+                  maskImage: `url(${cloudImg})`,
+                  WebkitMaskImage: `url(${cloudImg})`,
+                  maskSize: "100% 100%",
+                  WebkitMaskSize: "100% 100%",
+                  maskRepeat: "no-repeat",
+                  WebkitMaskRepeat: "no-repeat",
+                }}
+              />
+            </div>
+          </motion.div>
         ))}
       </div>
       <div className={`absolute inset-0 pointer-events-none overflow-hidden ${styles.stickersLayer}`}>
