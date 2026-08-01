@@ -15,6 +15,20 @@ import styles from './CheckoutPage.module.css';
 
 const EMPTY_ADDRESS: Address = { line1: '', city: '', state: '', zip: '' };
 
+// A guest who fills out the address form and then gets sent to /login to
+// finish checking out would otherwise come back to a blank form — stash it
+// here across that redirect and restore it on mount.
+const SAVED_ADDRESS_KEY = 'dpmn_checkout_address';
+
+function loadSavedAddress(): Address {
+  try {
+    const raw = sessionStorage.getItem(SAVED_ADDRESS_KEY);
+    return raw ? { ...EMPTY_ADDRESS, ...JSON.parse(raw) } : EMPTY_ADDRESS;
+  } catch {
+    return EMPTY_ADDRESS;
+  }
+}
+
 export function CheckoutPage() {
   const { user, isLoading: isLoadingUser } = useCurrentUser();
   const navigate = useNavigate();
@@ -26,7 +40,7 @@ export function CheckoutPage() {
 
   const [isSeedingTestProducts, setIsSeedingTestProducts] = useState(false);
 
-  const [address, setAddress] = useState<Address>(EMPTY_ADDRESS);
+  const [address, setAddress] = useState<Address>(loadSavedAddress);
   const [isPlacingOrder, setIsPlacingOrder] = useState(false);
   const [orderError, setOrderError] = useState('');
   const [placedOrder, setPlacedOrder] = useState<OrderView | null>(null);
@@ -122,7 +136,8 @@ export function CheckoutPage() {
     event.preventDefault();
 
     if (!user) {
-      navigate('/login');
+      sessionStorage.setItem(SAVED_ADDRESS_KEY, JSON.stringify(address));
+      navigate('/login?redirect=/checkout');
       return;
     }
 
@@ -131,6 +146,7 @@ export function CheckoutPage() {
 
     try {
       const result = await placeCheckout(address);
+      sessionStorage.removeItem(SAVED_ADDRESS_KEY);
       setPlacedOrder(result.order);
       setShipments(result.shipments);
       publishCartCount(0);
