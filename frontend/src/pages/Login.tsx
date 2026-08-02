@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { isAxiosError } from "axios";
 import { api } from "../api/axios";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import "./Login.css";
 
 function Login() {
@@ -11,6 +11,8 @@ function Login() {
     const [loginError, setLoginError] = useState("");
     const [isLoggingIn, setIsLoggingIn] = useState(false);
     const navigate = useNavigate();
+    const [searchParams] = useSearchParams();
+    const redirectTo = searchParams.get("redirect");
 
     const handleLogin = async () => {
         setLoginError("");
@@ -31,7 +33,7 @@ function Login() {
               console.log("Set-Cookie headers:", response.headers["set-cookie"]);
             }
             
-            navigate("/logged-in");
+            navigate(redirectTo || "/logged-in");
           } catch (error) {
             console.error("Login failed.");
             console.error(error);
