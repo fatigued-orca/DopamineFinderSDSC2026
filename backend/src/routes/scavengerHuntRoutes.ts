@@ -15,7 +15,7 @@ scavengerHuntRoutes.get('/', async (req, res) => {
   }
 });
 
-// GET route to fetch the hint of the current scavenger hunt
+// GET route to fetch the hint and time remaining of the current scavenger hunt
 scavengerHuntRoutes.get('/hint', async (req, res) => {
   try {
     // Find the most recent scavenger hunt challenge
@@ -32,8 +32,27 @@ scavengerHuntRoutes.get('/hint', async (req, res) => {
       return res.status(404).json({ message: 'Product not found' });
     }
     
-    // Return just the hint field
-    res.status(200).json({ hint: product.hint });
+    // Calculate time remaining
+    const now = new Date();
+    const timeDiffMs = currentChallenge.expiresAt.getTime() - now.getTime();
+    
+    let hours = 0;
+    let minutes = 0;
+    
+    if (timeDiffMs > 0) {
+      hours = Math.floor(timeDiffMs / (1000 * 60 * 60));
+      minutes = Math.floor((timeDiffMs % (1000 * 60 * 60)) / (1000 * 60));
+    }
+    
+    // Return hint and time remaining
+    res.status(200).json({ 
+      hint: product.hint,
+      timeRemaining: {
+        hours,
+        minutes
+      },
+      expiresAt: currentChallenge.expiresAt
+    });
   } catch (error) {
     res.status(500).json({ message: 'Error fetching scavenger hunt hint', error });
   }

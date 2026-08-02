@@ -39,11 +39,16 @@ export async function createScavengerHuntChallenge() {
         return null;
     }
     
+    // Calculate expiration date (24 hours from now)
+    const expiresAt = new Date();
+    expiresAt.setHours(expiresAt.getHours() + 24);
+    
     // Create new scavenger challenge using Mongoose create function
     const challenge = await ScavengerChallengeModel.create({
         date: new Date(),
         productId: productId,
-        rewardXP: defaultRewardEXP
+        rewardXP: defaultRewardEXP,
+        expiresAt: expiresAt
     });
     
     return challenge;

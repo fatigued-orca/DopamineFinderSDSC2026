@@ -1,37 +1,31 @@
-import { useState, useEffect } from 'react';
-
-// Define the type for hint data
-interface HintData {
-  hint: string;
-}
+import { useEffect, useState } from 'react';
+import { request } from '../api/client';
 
 export function ScavengerHunt() {
   const [isStarted, setIsStarted] = useState(false);
   const [isFound, setIsFound] = useState(false);
   const [hint, setHint] = useState<string | null>(null);
+  const [timeRemaining, setTimeRemaining] = useState<{hours: number, minutes: number} | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Fetch scavenger hunt hint from backend
+  // Fetch scavenger hunt hint and time remaining from backend
   const fetchScavengerHuntHint = async () => {
     setLoading(true);
     setError(null);
     
     try {
-      const response = await fetch('/api/scavenger-hunt/hint');
-      if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`);
-      }
-      
-      const data = await response.json();
+      const data = await request<{ hint?: string | null; timeRemaining?: {hours: number, minutes: number}; expiresAt?: string }>('/api/scavenger-hunt/hint');
       
       // Handle empty or invalid responses
       if (!data || !data.hint) {
         setHint(null);
+        setTimeRemaining(null);
         return;
       }
       
       setHint(data.hint);
+      setTimeRemaining(data.timeRemaining || null);
     } catch (err) {
       setError('Failed to fetch scavenger hunt hint');
       console.error('Error fetching scavenger hunt hint:', err);
@@ -77,9 +71,15 @@ export function ScavengerHunt() {
           ) : (
             <>
               <h3 className="dpmn-section-title text-center">Scavenger Hunt Ends In:</h3>
-              <p className="text-center font-bold">
-                12 hours, 30 minutes
-              </p>
+              {timeRemaining ? (
+                <p className="text-center font-bold">
+                  {timeRemaining.hours} hours, {timeRemaining.minutes} minutes
+                </p>
+              ) : (
+                <p className="text-center font-bold">
+                  24 hours, 0 minutes
+                </p>
+              )}
               
               <div className="dpmn-card dpmn-card-padded dpmn-card-blue">
                 <p className="text-center font-bold">
@@ -115,7 +115,7 @@ export function ScavengerHunt() {
           <span className="font-bold">Placeholder item</span>. 
         </p>
         <p>
-          Come back in <span className="font-bold">12 hours, 30 minutes</span> for tomorrow's scavenger hunt!
+          Come back in <span className="font-bold">24 hours, 0 minutes</span> for tomorrow's scavenger hunt!
         </p>
         <div className="flex justify-center">
           <button

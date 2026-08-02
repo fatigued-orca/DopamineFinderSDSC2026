@@ -6,6 +6,7 @@ export interface ScavengerChallenge{
   productId: mongoose.Types.ObjectId;
   rewardXP: number;
   createdAt: Date;
+  expiresAt: Date;
 }
 
 const ScavengerChallengeSchema: Schema = new Schema({
@@ -26,6 +27,10 @@ const ScavengerChallengeSchema: Schema = new Schema({
   createdAt: {
     type: Date,
     default: Date.now
+  },
+  expiresAt: {
+    type: Date,
+    required: true
   }
 });
 
