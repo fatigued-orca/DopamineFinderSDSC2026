@@ -12,6 +12,8 @@ import { getReviewsByProductId, submitReview } from '../api/reviews';
 //imports below are for the add to cart star animation
 import shootingStarGif from "../assets/shooting-star.gif";
 import { animateStarToCart } from "../lib/animateStarToCart";
+import { addCartItem } from '../api/cart';
+import { publishCartCount } from '../lib/cartEvents';
 
 const DEFAULT_RATING = 'No ratings yet';
 
@@ -159,13 +161,42 @@ export function ProductViewPage() {
 	};
 
 	function handleAddToCart(): void {
-		animateStarToCart(
-			addToCartButtonRef.current,
-			{
-				imageUrl: shootingStarGif,
-				duration: 2000,
-			},
-		);
+		if (!product) {
+			console.error('No product available to add to cart');
+			return;
+		}
+		
+		// Debug: Log the product and its ID to verify it's valid
+		console.log('Product object:', product);
+		console.log('Product ID:', product.id);
+		console.log('Product ID type:', typeof product.id);
+		console.log('Product ID length:', product.id?.length);
+		
+		// Validate that we have a proper product ID
+		if (!product.id || typeof product.id !== 'string' || product.id.length === 0) {
+			console.error('Invalid product ID:', product.id);
+			return;
+		}
+		
+		// Call the API to add item to cart
+		addCartItem(product.id, quantity)
+			.then(response => {
+				// Update the cart count in the navbar
+				publishCartCount(response.cart.itemCount);
+				
+				// Animate the star to cart (existing functionality)
+				animateStarToCart(
+					addToCartButtonRef.current,
+					{
+						imageUrl: shootingStarGif,
+						duration: 2000,
+					},
+				);
+			})
+			.catch(error => {
+				console.error('Failed to add item to cart:', error);
+				// Handle error case - maybe show a notification
+			});
 	}
 
 	return (
