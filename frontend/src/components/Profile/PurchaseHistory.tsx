@@ -68,7 +68,7 @@ export default function PurchaseHistory({ purchases }: PurchaseHistoryProps) {
         <button
           type="button"
           className="dpmn-button dpmn-button-gold dpmn-button-small"
-          onClick={() => navigate("/purchase-history")}
+          onClick={() => navigate("/profile/purchase-history")}
         >
           View all
           <span aria-hidden="true">→</span>
