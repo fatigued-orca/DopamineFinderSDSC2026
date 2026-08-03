@@ -8,7 +8,6 @@ import LoggedIn from "./pages/LoggedIn";
 import Login from "./pages/Login";
 import { ProductViewPage } from "./pages/ProductViewPage";
 import Register from "./pages/Register";
-import ProfilePage from "./pages/Profile/Profile";
 import { TrackShipmentPage } from "./pages/TrackShipmentPage";
 import { ProductListingPage } from "./pages/ProductListingPage";
 import { WishlistPage } from "./pages/WishlistPage";
@@ -38,7 +37,6 @@ function App() {
         <Route path="/wishlist" element={<WishlistPage />} />
         <Route path="/users/:userId/wishlist" element={<PublicWishlistPage />} />
 
-        <Route path="/profile" element={<ProfilePage />} />
         <Route path="/profile/purchase-history" element={<PurchaseHistoryPage />} />
         <Route path="/profile/purchase-history/:orderId" element={<OrderSummaryPage />} />
 

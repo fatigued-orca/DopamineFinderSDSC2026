@@ -13,7 +13,6 @@ import { devUserRoutes } from "./routes/devUserRoutes";
 import { friendRoutes } from "./routes/friendRoutes";
 import { productRoutes } from "./routes/productRoutes";
 import { purchaseHistoryRoutes } from "./routes/purchaseHistoryRoutes";
-import { profileRoutes } from './routes/profileRoutes';
 import { shipmentRoutes } from "./routes/shipmentRoutes";
 import { trainingNoteRoutes } from "./routes/trainingNoteRoutes";
 import { reviewRoutes } from "./routes/reviewRoutes";
@@ -62,7 +61,6 @@ async function startServer(): Promise<void> {
   app.use("/api/wishlist/public", publicWishlistRoutes);
   app.use("/api/wishlist", wishlistRoutes);
   app.use("/api/purchase-history", purchaseHistoryRoutes);
-	app.use('/api/profile', profileRoutes);
   app.use("/api/auth", authRoutes);
   app.use("/api/cart", cartRoutes);
   app.use("/api/friends", friendRoutes);
