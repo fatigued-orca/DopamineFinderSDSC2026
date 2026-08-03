@@ -491,7 +491,6 @@ function WishlistCard({
               className={`${styles.cartButton} dpmn-button dpmn-button-dark dpmn-button-pill`}
               onClick={() => onAddToCart(cartQuantity, cartButtonRef.current)}
             >
-              <CartIcon color="white" size={13} />
               Add to Cart
             </button>
           </div>

@@ -47,7 +47,7 @@ const CLOUD_TINT_STRENGTH = 0.7;
 const CLOUDS: CloudConfig[] = [
   { x: "22%", y: "8%", width: 260, opacity: 0.55, duration: 15, delay: 0, drift: 18 },
   { x: "82%", y: "18%", width: 260, opacity: 0.55, duration: 15, delay: 0, drift: 18 },
-  { x: "35%", y: "28%", width: 260, opacity: 0.55, duration: 15, delay: 0, drift: 18 },
+  { x: "55%", y: "28%", width: 260, opacity: 0.55, duration: 15, delay: 0, drift: 18 },
   { x: "25%", y: "38%", width: 260, opacity: 0.55, duration: 15, delay: 0, drift: 18 },
   { x: "2%", y: "68%", width: 260, opacity: 0.55, duration: 15, delay: 0, drift: 18 },
   { x: "28%", y: "74%", width: 400, opacity: 0.7, duration: 19, delay: 2, drift: 26 },
@@ -220,6 +220,7 @@ interface StickerConfig {
 }
 
 const STICKERS: StickerConfig[] = [
+  // Edges
   { type: "sparkle", color: DPMNcoloring.pink, x: "7%", y: "7%", rotate: 15, size: 64, delay: 0 },
   { type: "bolt", color: DPMNcoloring.blue, x: "86%", y: "5%", rotate: -12, size: 54, delay: 0.5 },
   { type: "star", color: DPMNcoloring.lime, x: "12%", y: "46%", rotate: 8, size: 38, delay: 1.0 },
@@ -232,6 +233,19 @@ const STICKERS: StickerConfig[] = [
   { type: "flower", color: DPMNcoloring.violet, x: "80%", y: "22%", rotate: -5, size: 38, delay: 0.8 },
   { type: "sparkle", color: DPMNcoloring.lime, x: "55%", y: "88%", rotate: 12, size: 46, delay: 0.2 },
   { type: "star", color: DPMNcoloring.orange, x: "3%", y: "70%", rotate: -10, size: 40, delay: 1.4 },
+  // Middle of the page, so stickers scatter across the whole layout instead of just the edges
+  { type: "star", color: DPMNcoloring.blue, x: "35%", y: "12%", rotate: -15, size: 30, delay: 1.6 },
+  { type: "sparkle", color: DPMNcoloring.gold, x: "62%", y: "8%", rotate: 8, size: 36, delay: 0.5 },
+  { type: "flower", color: DPMNcoloring.pink, x: "48%", y: "30%", rotate: 10, size: 26, delay: 1.1 },
+  { type: "bolt", color: DPMNcoloring.lime, x: "68%", y: "42%", rotate: -20, size: 34, delay: 1.8 },
+  { type: "star", color: DPMNcoloring.violet, x: "30%", y: "55%", rotate: 18, size: 32, delay: 0.9 },
+  { type: "sparkle", color: DPMNcoloring.blue, x: "42%", y: "68%", rotate: -10, size: 38, delay: 2.0 },
+  { type: "flower", color: DPMNcoloring.gold, x: "65%", y: "72%", rotate: -8, size: 22, delay: 0.4 },
+  { type: "bolt", color: DPMNcoloring.pink, x: "38%", y: "92%", rotate: 14, size: 40, delay: 1.3 },
+  { type: "star", color: DPMNcoloring.lime, x: "58%", y: "30%", rotate: -6, size: 28, delay: 1.5 },
+  { type: "sparkle", color: DPMNcoloring.orange, x: "24%", y: "60%", rotate: 20, size: 30, delay: 0.7 },
+  { type: "flower", color: DPMNcoloring.blue, x: "50%", y: "50%", rotate: 5, size: 20, delay: 2.2 },
+  { type: "bolt", color: DPMNcoloring.violet, x: "72%", y: "58%", rotate: -18, size: 36, delay: 1.0 },
 ];
 
 function StickerEl({
