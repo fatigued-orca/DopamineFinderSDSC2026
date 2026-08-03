@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { getPublicWishlistBoardItems, listPublicWishlistBoards } from "../api/publicWishlist";
 import { ApiError } from "../api/wishlist";
+import { addCartItem } from "../api/cart";
 import { useWishlist } from "../hooks/useWishlist";
 import type { WishlistBoard, WishlistItemView } from "../types/wishlist";
 import styles from "./WishlistPage.module.css";
@@ -9,8 +10,19 @@ import { Navbar } from "../components/Navbar";
 import { BackgroundStickers } from "../components/BackgroundStickers";
 import { CartIcon, HeartIcon } from "../components/icons";
 import { useToast, ToastStack } from "../components/Toast";
+import { DPMNcoloring } from "../lib/dpmncoloring";
+import { publishCartCount } from "../lib/cartEvents";
+import { animateStarToCart } from "../lib/animateStarToCart";
+import shootingStarGif from "../assets/shooting-star.gif";
 
-const CARD_BORDER_COLORS = ["#FF006D", "#3B82F6", "#84CC16", "#8B5CF6", "#F97316", "#EAB308"];
+const CARD_BORDER_COLORS = [
+  DPMNcoloring.pink,
+  DPMNcoloring.blue,
+  DPMNcoloring.lime,
+  DPMNcoloring.violet,
+  DPMNcoloring.orange,
+  DPMNcoloring.gold,
+];
 
 // Every wishlist mutation can fail (expired session, a delete-delete race,
 // a validation error) — this turns that into a message the user actually
@@ -30,6 +42,7 @@ export function PublicWishlistPage() {
   const [isLoadingBoards, setIsLoadingBoards] = useState(true);
   const [isLoadingItems, setIsLoadingItems] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [hoveredCardColor, setHoveredCardColor] = useState<string | null>(null);
 
   // The viewer's own wishlist — separate from the boards/items being browsed
   // above, which belong to the page owner. This is what powers the heart
@@ -130,17 +143,27 @@ export function PublicWishlistPage() {
     }
   }
 
+  async function handleAddToCart(productId: string, quantity: number) {
+    try {
+      const { cart } = await addCartItem(productId, quantity);
+      publishCartCount(cart.itemCount);
+      showToast(`Added ${quantity} to cart`);
+    } catch (error) {
+      showToast(errorMessage(error));
+    }
+  }
+
   return (
     <div className={styles.page}>
       <ToastStack toasts={toasts} />
-      <BackgroundStickers isDark={false}>
+      <BackgroundStickers isDark={false} showSky hoverColor={hoveredCardColor}>
         <Navbar />
 
-        <main className={styles.main}>
+        <main className={`${styles.main} dpmn-section`}>
           <div className={styles.header}>
             <div>
-              <h1 className={styles.title}>{ownerName ? `${ownerName}'s Wishlist` : "Wishlist"}</h1>
-              <p className={styles.subtitle}>Browse their public wishlist boards</p>
+              <h1 className={`${styles.title} dpmn-page-title`}>{ownerName ? `${ownerName}'s Wishlist` : "Wishlist"}</h1>
+              <p className={`${styles.subtitle} dpmn-supporting-text`}>Browse their public wishlist boards</p>
             </div>
           </div>
 
@@ -185,12 +208,19 @@ export function PublicWishlistPage() {
                       key={item.id}
                       item={item}
                       borderColor={CARD_BORDER_COLORS[index % CARD_BORDER_COLORS.length]}
+                      onHoverChange={(isHovering) =>
+                        setHoveredCardColor(isHovering ? CARD_BORDER_COLORS[index % CARD_BORDER_COLORS.length] : null)
+                      }
                       myUserId={myUserId}
                       myBoards={myBoards}
                       myItems={myItems}
                       isLoadingMyBoards={isLoadingMyWishlist}
                       onOpenSaveMenu={ensureMyWishlistLoaded}
                       onSaveToMyBoard={(boardId) => handleSaveToMyBoard(item.productId, boardId)}
+                      onAddToCart={(quantity, buttonElement) => {
+                        animateStarToCart(buttonElement, { imageUrl: shootingStarGif, duration: 2000 });
+                        handleAddToCart(item.productId, quantity);
+                      }}
                     />
                   ))}
                 </div>
@@ -210,25 +240,30 @@ function CenteredMessage({ text }: { text: string }) {
 function PublicWishlistCard({
   item,
   borderColor,
+  onHoverChange,
   myUserId,
   myBoards,
   myItems,
   isLoadingMyBoards,
   onOpenSaveMenu,
   onSaveToMyBoard,
+  onAddToCart,
 }: {
   item: WishlistItemView;
   borderColor: string;
+  onHoverChange: (isHovering: boolean) => void;
   myUserId: string | null;
   myBoards: WishlistBoard[];
   myItems: WishlistItemView[];
   isLoadingMyBoards: boolean;
   onOpenSaveMenu: () => void;
   onSaveToMyBoard: (boardId: string) => void;
+  onAddToCart: (quantity: number, buttonElement: HTMLButtonElement | null) => void;
 }) {
   const [isSaveMenuOpen, setIsSaveMenuOpen] = useState(false);
   const [cartQuantity, setCartQuantity] = useState(1);
   const menuRef = useRef<HTMLDivElement>(null);
+  const cartButtonRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     if (!isSaveMenuOpen) return;
@@ -245,7 +280,12 @@ function PublicWishlistCard({
   const myMatchingItem = myItems.find((mine) => mine.productId === item.productId);
 
   return (
-    <div className={styles.card} style={{ borderColor, boxShadow: `0 4px 18px -4px ${borderColor}55` }}>
+    <div
+      className={`${styles.card} dpmn-card-interactive`}
+      style={{ borderColor, boxShadow: `4px 4px 0 ${borderColor}` }}
+      onMouseEnter={() => onHoverChange(true)}
+      onMouseLeave={() => onHoverChange(false)}
+    >
       <div className={styles.cardImageWrap}>
         {item.productImageURL ? (
           <img src={item.productImageURL} alt={item.productName ?? ""} className={styles.cardImage} />
@@ -264,7 +304,7 @@ function PublicWishlistCard({
           <div className={styles.quantityRow}>
             <button
               type="button"
-              className={styles.quantityButton}
+              className={`${styles.quantityButton} dpmn-button dpmn-button-secondary dpmn-button-pill`}
               onClick={() => setCartQuantity((q) => Math.max(1, q - 1))}
               aria-label="Decrease quantity"
             >
@@ -273,7 +313,7 @@ function PublicWishlistCard({
             <div className={styles.quantityValue}>{cartQuantity}</div>
             <button
               type="button"
-              className={styles.quantityButton}
+              className={`${styles.quantityButton} dpmn-button dpmn-button-secondary dpmn-button-pill`}
               onClick={() => setCartQuantity((q) => q + 1)}
               aria-label="Increase quantity"
             >
@@ -284,7 +324,7 @@ function PublicWishlistCard({
               <div className={styles.moveMenuWrap} ref={menuRef}>
                 <button
                   type="button"
-                  className={styles.moveBtn}
+                  className={`${styles.moveBtn} dpmn-button dpmn-button-secondary dpmn-button-pill`}
                   onClick={() => {
                     setIsSaveMenuOpen((open) => !open);
                     onOpenSaveMenu();
@@ -323,10 +363,15 @@ function PublicWishlistCard({
           </div>
 
           <div className={styles.buttonRow}>
-            <button type="button" className={styles.buyButton}>
+            <button type="button" className={`${styles.buyButton} dpmn-button dpmn-button-pink dpmn-button-pill`}>
               Buy Now
             </button>
-            <button type="button" className={styles.cartButton}>
+            <button
+              type="button"
+              ref={cartButtonRef}
+              className={`${styles.cartButton} dpmn-button dpmn-button-dark dpmn-button-pill`}
+              onClick={() => onAddToCart(cartQuantity, cartButtonRef.current)}
+            >
               <CartIcon color="white" size={13} />
               Add to Cart
             </button>
