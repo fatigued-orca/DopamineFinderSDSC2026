@@ -177,11 +177,3 @@ export async function getProfilePageData(userId: string) {
 		purchaseHistory,
 	};
 }
-
-export async function getAllProfileUsers() {
-	return UserModel.find()
-		.select('_id name email createdAt updatedAt')
-		.sort({ createdAt: -1 })
-		.lean()
-		.exec();
-}
