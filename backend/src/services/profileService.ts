@@ -146,14 +146,6 @@ async function getProductsForShipments(shipments: ShipmentDocument[]): Promise<M
 	return new Map(products.map((product) => [product.id, product]));
 }
 
-//finds all orders for one user, newest first, then formats them into purchase history
-export async function getPurchaseHistoryForUser(userId: string) {
-	const validUserId = validateUserId(userId);
-	const { orders } = await getOrdersForUser(validUserId);
-
-	return buildPurchaseHistory(orders);
-}
-
 //main profile endpoint - uses all previous functions to finds orders, builds purchase history, 
 //calculates total spent, and find more expensive items
 export async function getProfilePageData(userId: string) {
@@ -162,6 +154,7 @@ export async function getProfilePageData(userId: string) {
 	const purchaseHistory = await buildPurchaseHistory(orders);
 	const mostExpensiveItem = findMostExpensiveItem(purchaseHistory);
 	const totalSpent = calculateTotalSpent(purchaseHistory);
+	const recentPurchases = purchaseHistory.slice(0, 4);
 
 	return {
 		profile: {
@@ -174,6 +167,6 @@ export async function getProfilePageData(userId: string) {
 			totalSpent,
 			mostExpensiveItem,
 		},
-		purchaseHistory,
+		purchaseHistory: recentPurchases
 	};
 }
