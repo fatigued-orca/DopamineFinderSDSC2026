@@ -1,13 +1,17 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { Navbar } from '../components/Navbar';
-import { BoxIcon, StarIcon } from '../components/icons';
+import { BackgroundStickers } from '../components/BackgroundStickers';
+import { BoxIcon, HeartIcon, StarIcon } from '../components/icons';
 import { ApiError, getProductById } from '../api/products';
 import type { ProductView } from '../types/product';
 import styles from './ProductViewPage.module.css';
 import { useAuth } from '../hooks/useAuth';
+import { useWishlist } from '../hooks/useWishlist';
+import { useToast, ToastStack } from '../components/Toast';
 import { ReviewModule } from '../components/ReviewModule';
 import { getReviewsByProductId, submitReview } from '../api/reviews';
+import { DPMNcoloring } from '../lib/dpmncoloring';
 // Removed AuthDebug import
 //imports below are for the add to cart star animation
 import shootingStarGif from "../assets/shooting-star.gif";
@@ -26,10 +30,33 @@ export function ProductViewPage() {
 	const [reviews, setReviews] = useState<any[]>([]);
 	const [reviewsLoading, setReviewsLoading] = useState(false);
 	const [reviewsError, setReviewsError] = useState<string | null>(null);
+	const [hoveredCardColor, setHoveredCardColor] = useState<string | null>(null);
 
 	// Use auth hook to check login state
 	const { isLoggedIn, isLoading: isAuthLoading } = useAuth();
 	const addToCartButtonRef = useRef<HTMLButtonElement | null>(null);
+
+	const {
+		userId: wishlistUserId,
+		boards: wishlistBoards,
+		items: wishlistItems,
+		addItem: addWishlistItem,
+		moveItem: moveWishlistItem,
+	} = useWishlist();
+	const { toasts, showToast } = useToast();
+	const [isWishlistMenuOpen, setIsWishlistMenuOpen] = useState(false);
+	const wishlistMenuRef = useRef<HTMLDivElement>(null);
+
+	useEffect(() => {
+		if (!isWishlistMenuOpen) return;
+		function handleClickOutside(e: MouseEvent) {
+			if (wishlistMenuRef.current && !wishlistMenuRef.current.contains(e.target as Node)) {
+				setIsWishlistMenuOpen(false);
+			}
+		}
+		document.addEventListener('mousedown', handleClickOutside);
+		return () => document.removeEventListener('mousedown', handleClickOutside);
+	}, [isWishlistMenuOpen]);
 
 	useEffect(() => {
 		const currentProductId = productId;
@@ -129,7 +156,7 @@ export function ProductViewPage() {
 
 		return (
 			<div className={styles.imagePlaceholder}>
-				<BoxIcon color="#9CA3AF" size={28} />
+				<BoxIcon color="var(--muted-foreground)" size={28} />
 				<span className={styles.placeholderText}>Product image will appear here</span>
 			</div>
 		);
@@ -199,160 +226,249 @@ export function ProductViewPage() {
 			});
 	}
 
+	const wishlistEntry = product ? wishlistItems.find((item) => item.productId === product.id) : undefined;
+
+	function handleOpenWishlistMenu(): void {
+		if (!wishlistUserId) {
+			showToast('Log in to save items to your wishlist.');
+			return;
+		}
+		setIsWishlistMenuOpen((open) => !open);
+	}
+
+	async function handleSelectWishlistBoard(boardId: string): Promise<void> {
+		if (!product) {
+			return;
+		}
+
+		const board = wishlistBoards.find((b) => b.id === boardId);
+
+		if (wishlistEntry?.boardId === boardId) {
+			if (board) showToast(`Already on "${board.name}"`);
+			setIsWishlistMenuOpen(false);
+			return;
+		}
+
+		try {
+			if (wishlistEntry) {
+				await moveWishlistItem(wishlistEntry.id, boardId);
+			} else {
+				await addWishlistItem(product.id, boardId);
+			}
+			if (board) showToast(`Saved to "${board.name}"`);
+		} catch (error) {
+			showToast(error instanceof ApiError ? error.message : 'Something went wrong. Please try again.');
+		}
+		setIsWishlistMenuOpen(false);
+	}
+
 	return (
 		<div className={styles.page}>
-			<div className={styles.sticker} />
-			<Navbar activeItem={undefined} />
+			<ToastStack toasts={toasts} />
+			<BackgroundStickers isDark={false} showSky hoverColor={hoveredCardColor}>
+				<Navbar activeItem="Home" />
 
-			<main className={styles.main}>
-				{!isLoading && error ? (
-					<section className={styles.notFoundCard}>
-						<p className={styles.department}>Product not found</p>
-						<h1 className={styles.notFoundTitle}>We could not load this product.</h1>
-						<p className={styles.notFoundText}>
-							The product may have been removed or the link may be invalid.
-						</p>
-					</section>
-				) : null}
+				<main className={`${styles.main} dpmn-section`}>
+					{!isLoading && error ? (
+						<section className={`${styles.notFoundCard} dpmn-card dpmn-card-padded`}>
+							<p className={`${styles.department} dpmn-eyebrow dpmn-eyebrow-pink`}>Product not found</p>
+							<h1 className={`${styles.notFoundTitle} dpmn-page-title`}>We could not load this product.</h1>
+							<p className={styles.notFoundText}>
+								The product may have been removed or the link may be invalid.
+							</p>
+						</section>
+					) : null}
 
-				{!isLoading && !error ? (
-				<div className={styles.grid}>
-					<section className={styles.leftColumn}>
-						<div className={styles.imagePanel}>
-							{isLoading && <div className={styles.skeletonLarge} />}
-							{!isLoading && !error && imageContent}
-							{!isLoading && error && (
-								<div className={styles.imagePlaceholder}>
-									<BoxIcon color="#9CA3AF" size={28} />
-									<span className={styles.placeholderText}>Image unavailable for now</span>
+					{!isLoading && !error ? (
+					<div className={styles.grid}>
+						<section className={styles.leftColumn}>
+							<div
+								className={`${styles.imagePanel} dpmn-card-interactive dpmn-card-orange`}
+								onMouseEnter={() => setHoveredCardColor(DPMNcoloring.orange)}
+								onMouseLeave={() => setHoveredCardColor(null)}
+							>
+								{isLoading && <div className={styles.skeletonLarge} />}
+								{!isLoading && !error && imageContent}
+								{!isLoading && error && (
+									<div className={styles.imagePlaceholder}>
+										<BoxIcon color="var(--muted-foreground)" size={28} />
+										<span className={styles.placeholderText}>Image unavailable for now</span>
+									</div>
+								)}
+							</div>
+
+							<div
+								className={`${styles.actionPanel} dpmn-card-interactive dpmn-card-pink`}
+								onMouseEnter={() => setHoveredCardColor(DPMNcoloring.pink)}
+								onMouseLeave={() => setHoveredCardColor(null)}
+							>
+								<div className={styles.quantityRow}>
+									<button
+										type="button"
+										className={`${styles.quantityButton} dpmn-button dpmn-button-secondary dpmn-button-pill`}
+										onClick={() => setQuantity((value) => Math.max(1, value - 1))}
+									>
+										-
+									</button>
+									<div className={styles.quantityValue}>{quantity}</div>
+									<button
+										type="button"
+										className={`${styles.quantityButton} dpmn-button dpmn-button-secondary dpmn-button-pill`}
+										onClick={() => setQuantity((value) => value + 1)}
+									>
+										+
+									</button>
+									<div className={styles.wishlistMenuWrap} ref={wishlistMenuRef}>
+										<button
+											type="button"
+											className={`${styles.wishlistButton} dpmn-button dpmn-button-secondary dpmn-button-pill`}
+											onClick={handleOpenWishlistMenu}
+											aria-label="Move to board"
+										>
+											<HeartIcon color="#FF006D" size={13} />
+										</button>
+										{isWishlistMenuOpen && (
+											<div className={styles.wishlistMenu}>
+												<div className={styles.wishlistMenuLabel}>Move to board</div>
+												{wishlistBoards.map((board) => (
+													<button
+														key={board.id}
+														type="button"
+														className={`${styles.wishlistMenuItem} ${board.id === wishlistEntry?.boardId ? styles.wishlistMenuItemActive : ''}`}
+														onClick={() => handleSelectWishlistBoard(board.id)}
+													>
+														{board.name}
+														{board.id === wishlistEntry?.boardId && <span className={styles.wishlistMenuCheck}>✓</span>}
+													</button>
+												))}
+											</div>
+										)}
+									</div>
 								</div>
-							)}
-						</div>
 
-						<div className={styles.actionPanel}>
-							<div className={styles.quantityRow}>
-								<button type="button" className={styles.quantityButton} onClick={() => setQuantity((value) => Math.max(1, value - 1))}>
-									-
-								</button>
-								<div className={styles.quantityValue}>{quantity}</div>
-								<button type="button" className={styles.quantityButton} onClick={() => setQuantity((value) => value + 1)}>
-									+
-								</button>
-							</div>
-
-							<div className={styles.buttonRow}>
-								<button type="button" className={styles.buyButton}>
-									Buy Now
-								</button>
-								<button ref = {addToCartButtonRef} type="button" className={styles.cartButton} onClick = {handleAddToCart}>
-									Add to Cart
-								</button>
-							</div>
-						</div>
-					</section>
-
-					<section className={styles.rightPanel}>
-						<div className={styles.infoCard}>
-							<p className={styles.department}>{product?.department ?? 'Department'}</p>
-							<h1 className={styles.title}>{title}</h1>
-
-							<div className={styles.ratingRow}>
-								<div className={styles.starWrap}>
-									<StarIcon color="#FFDD00" />
-								</div>
-								<span className={styles.ratingValue}>{averageRating}</span>
-							</div>
-
-							<div className={styles.detailBlock}>
-								<div className={styles.detailLabel}>Price</div>
-								<div className={styles.detailValue}>{product ? `$${product.price.toFixed(2)}` : '—'}</div>
-							</div>
-
-							<div className={styles.detailBlock}>
-								<div className={styles.detailLabel}>Overview</div>
-								<div className={styles.detailText}>
-									{isLoading && <div className={styles.skeletonLineLong} />}
-									{!isLoading && error && <span>{error}</span>}
-									{!isLoading && !error && (
-										<span>{product?.description ?? 'More product details will live here.'}</span>
-									)}
+								<div className={styles.buttonRow}>
+									<button type="button" className={`${styles.buyButton} dpmn-button dpmn-button-pink dpmn-button-pill`}>
+										Buy Now
+									</button>
+									<button
+										ref={addToCartButtonRef}
+										type="button"
+										className={`${styles.cartButton} dpmn-button dpmn-button-dark dpmn-button-pill`}
+										onClick={handleAddToCart}
+									>
+										Add to Cart
+									</button>
 								</div>
 							</div>
+						</section>
 
-							<div className={styles.detailGrid}>
-                                {/* Placeholder stock indicator */}
-								<div className={styles.miniCard}>
-									<span className={styles.detailLabel}>Availability</span>
-									<span className={styles.detailValue}>In stock</span>
+						<section className={styles.rightPanel}>
+							<div
+								className={`${styles.infoCard} dpmn-card-interactive dpmn-card-gold`}
+								onMouseEnter={() => setHoveredCardColor(DPMNcoloring.gold)}
+								onMouseLeave={() => setHoveredCardColor(null)}
+							>
+								<p className={`${styles.department} dpmn-eyebrow dpmn-eyebrow-pink`}>{product?.department ?? 'Department'}</p>
+								<h1 className={`${styles.title} dpmn-page-title`}>{title}</h1>
+
+								<div className={styles.ratingRow}>
+									<div className={styles.starWrap}>
+										<StarIcon color="var(--dpmn-gold)" />
+									</div>
+									<span className={styles.ratingValue}>{averageRating}</span>
 								</div>
-							</div>
-							
-							{/* Reviews Section */}
-							<div className={styles.reviewsSection}>
-								<h2 className={styles.reviewsHeader}>Reviews</h2>
-								
-								{/* Review Module - Conditionally rendered based on auth state */}
-							 {!isAuthLoading && (
-								 <ReviewModule 
-								   productId={productId ?? ''} 
-								   isLoggedIn={isLoggedIn}
-								   onNewReview={handleNewReview}
-								 />
-							 )}
-								
-								{/* Existing reviews section */}
-								<div className={styles.reviewsList}>
-									{reviewsLoading ? (
-										<div className={styles.loadingText}>Loading reviews...</div>
-									) : reviewsError ? (
-										<div className={styles.errorText}>{reviewsError}</div>
-									) : reviews.length > 0 ? (
-										reviews
-											.slice() // Create a copy to avoid mutating the original array
-											.sort((a, b) => b.rating - a.rating) // Sort by rating descending
-											.map((review) => (
-											<div key={review.id} className={styles.reviewCard}>
-												<div className={styles.reviewHeader}>
 
-													<span className={styles.reviewUser}>
-														{review.user?.name || 'Anonymous User'}
-													</span>
-													<div className={styles.starRating}>
-														{[1, 2, 3, 4, 5].map((star) => (
-															<span 
-																key={star} 
-																className={star <= review.rating ? styles.filledStar : styles.emptyStar}
-															>
-																★
+								<div className={styles.detailBlock}>
+									<div className={styles.detailLabel}>Price</div>
+									<div className={styles.detailValue}>{product ? `$${product.price.toFixed(2)}` : '—'}</div>
+								</div>
+
+								<div className={styles.detailBlock}>
+									<div className={styles.detailLabel}>Overview</div>
+									<div className={styles.detailText}>
+										{isLoading && <div className={styles.skeletonLineLong} />}
+										{!isLoading && error && <span>{error}</span>}
+										{!isLoading && !error && (
+											<span>{product?.description ?? 'More product details will live here.'}</span>
+										)}
+									</div>
+								</div>
+
+								<div className={styles.detailGrid}>
+									{/* Placeholder stock indicator */}
+									<div className={styles.miniCard}>
+										<span className={styles.detailLabel}>Availability</span>
+										<span className="dpmn-badge dpmn-badge-success">In stock</span>
+									</div>
+								</div>
+
+								{/* Reviews Section */}
+								<div className={styles.reviewsSection}>
+									<h2 className={styles.reviewsHeader}>Reviews</h2>
+
+									{/* Review Module - Conditionally rendered based on auth state */}
+								 {!isAuthLoading && (
+									 <ReviewModule
+									   productId={productId ?? ''}
+									   isLoggedIn={isLoggedIn}
+									   onNewReview={handleNewReview}
+									 />
+								 )}
+
+									{/* Existing reviews section */}
+									<div className={styles.reviewsList}>
+										{reviewsLoading ? (
+											<div className={styles.loadingText}>Loading reviews...</div>
+										) : reviewsError ? (
+											<div className={styles.errorText}>{reviewsError}</div>
+										) : reviews.length > 0 ? (
+											reviews
+												.slice() // Create a copy to avoid mutating the original array
+												.sort((a, b) => b.rating - a.rating) // Sort by rating descending
+												.map((review) => (
+												<div key={review.id} className={styles.reviewCard}>
+													<div className={styles.reviewHeader}>
+
+														<span className={styles.reviewUser}>
+															{review.user?.name || 'Anonymous User'}
+														</span>
+														<div className={styles.starRating}>
+															{[1, 2, 3, 4, 5].map((star) => (
+																<span
+																	key={star}
+																	className={star <= review.rating ? styles.filledStar : styles.emptyStar}
+																>
+																	★
+																</span>
+															))}
+														</div>
+													</div>
+													<div className={styles.reviewContent}>
+														{review.content.split('\n').map((line: string, index: number) => (
+															<span key={index}>
+																{line}
+																<br />
 															</span>
 														))}
 													</div>
+													<div className={styles.reviewDate}>
+														{new Date(review.createdAt).toLocaleDateString()}
+													</div>
 												</div>
-												<div className={styles.reviewContent}>
-													{review.content.split('\n').map((line: string, index: number) => (
-														<span key={index}>
-															{line}
-															<br />
-														</span>
-													))}
-												</div>
-												<div className={styles.reviewDate}>
-													{new Date(review.createdAt).toLocaleDateString()}
-												</div>
+											))
+										) : (
+											<div className={styles.noReviewsPlaceholder}>
+												No reviews for this product yet.
 											</div>
-										))
-									) : (
-										<div className={styles.noReviewsPlaceholder}>
-											No reviews for this product yet.
-										</div>
-									)}
+										)}
+									</div>
 								</div>
 							</div>
-						</div>
-					</section>
-				</div>
-				) : null}
-			</main>
+						</section>
+					</div>
+					) : null}
+				</main>
+			</BackgroundStickers>
 		</div>
 	);
 }
