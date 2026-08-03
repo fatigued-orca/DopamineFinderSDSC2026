@@ -282,18 +282,23 @@
   font-size: 0.9rem;
 }
 
+.auto-fit-text-container {
+  width: 100%;
+  min-width: 0;
+  margin-block: auto;
+  overflow: hidden;
+}
+
 .total-amount {
   display: block;
-  max-width: 100%;
-  margin-top: 0.25rem;
+  width: max-content;
+  max-width: none;
   color: var(--foreground);
   font-family: var(--font-display);
-  font-size: clamp(2.15rem, 5vw, 4rem);
   font-weight: var(--font-weight-bold);
   line-height: 1;
   letter-spacing: -0.05em;
-  overflow-wrap: anywhere;
-  padding-top: 25%;
+  white-space: nowrap;
 }
 
 .expensive-item-panel {
@@ -527,10 +532,10 @@
     grid-template-columns: 1fr 1fr;
   }
 
-  .total-amount {
+  /* .total-amount {
     padding-left: 25%;
     padding-bottom: 30%;
-  }
+  } */
 
   .purchase-row {
     grid-template-columns: 4rem minmax(0, 1fr) max-content;
@@ -579,9 +584,9 @@
     grid-template-columns: 1fr;
   }
 
-  .total-amount {
+  /* .total-amount {
     font-size:50px;
-  }
+  } */
 
   .total-spent-panel {
     padding-right: 40%;

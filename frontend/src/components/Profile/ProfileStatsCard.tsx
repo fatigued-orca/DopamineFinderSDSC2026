@@ -1,4 +1,75 @@
+import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
+
+type AutoFitTextProps = {
+  children: string;
+  className?: string;
+  maximumFontSize?: number;
+  minimumFontSize?: number;
+};
+
+function AutoFitText({
+  children,
+  className = "",
+  maximumFontSize = 64,
+  minimumFontSize = 16,
+}: AutoFitTextProps) {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const textRef = useRef<HTMLElement>(null);
+  const [fontSize, setFontSize] = useState(maximumFontSize);
+
+  useEffect(() => {
+    function resizeText() {
+      const container = containerRef.current;
+      const text = textRef.current;
+
+      if (!container || !text) {
+        return;
+      }
+
+      let nextFontSize = maximumFontSize;
+
+      text.style.fontSize = `${nextFontSize}px`;
+
+      while (
+        text.scrollWidth > container.clientWidth &&
+        nextFontSize > minimumFontSize
+      ) {
+        nextFontSize -= 1;
+        text.style.fontSize = `${nextFontSize}px`;
+      }
+
+      setFontSize(nextFontSize);
+    }
+
+    resizeText();
+
+    const container = containerRef.current;
+
+    if (!container) {
+      return;
+    }
+
+    const resizeObserver = new ResizeObserver(resizeText);
+    resizeObserver.observe(container);
+
+    return () => {
+      resizeObserver.disconnect();
+    };
+  }, [children, maximumFontSize, minimumFontSize]);
+
+  return (
+    <div ref={containerRef} className="auto-fit-text-container">
+      <strong
+        ref={textRef}
+        className={className}
+        style={{ fontSize: `${fontSize}px` }}
+      >
+        {children}
+      </strong>
+    </div>
+  );
+}
 
 type ProfileStatsCardProps = {
   totalSpent: number;
@@ -17,18 +88,10 @@ export default function ProfileStatsCard({
 }: ProfileStatsCardProps) {
   const navigate = useNavigate();
 
-  const formattedTotal = totalSpent.toLocaleString("en-US", {
-    style: "currency",
-    currency: "USD",
-  });
+  const formattedTotal = totalSpent.toLocaleString("en-US", { style: "currency", currency: "USD" });
 
-  const formattedItemPrice =
-    itemPrice === null
-      ? null
-      : itemPrice.toLocaleString("en-US", {
-          style: "currency",
-          currency: "USD",
-        });
+  const formattedItemPrice = itemPrice === null
+      ? null : itemPrice.toLocaleString("en-US", { style: "currency", currency: "USD" });
 
   const hasMostExpensiveItem = Boolean(productId && itemPrice !== null);
 
@@ -44,7 +107,7 @@ export default function ProfileStatsCard({
           <span>TOTAL SPENT</span>
         </div>
 
-        <strong className="total-amount">{formattedTotal}</strong>
+        <AutoFitText className="total-amount" maximumFontSize={64} minimumFontSize={16}>{formattedTotal}</AutoFitText>
 
       </section>
 
