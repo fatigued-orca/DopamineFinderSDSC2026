@@ -133,12 +133,12 @@ export default function OrderSummaryPage() {
         </div>
 
         <div className="order-summary-metadata">
-          <div>
+          <div className="dpmn-card dpmn-card-violet dpmn-card-interactive">
             <span>Order ID</span>
             <strong className="dpmn-mono">{order.orderId}</strong>
           </div>
 
-          <div>
+          <div className="dpmn-card dpmn-card-violet dpmn-card-interactive">
             <span>Placed</span>
             <strong>{formatDate(order.purchasedAt)}</strong>
           </div>

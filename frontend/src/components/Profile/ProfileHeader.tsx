@@ -6,23 +6,29 @@ export default function ProfileHeader({ initials }: ProfileHeaderProps) {
   return (
     <section className="profile-title-row">
       <div className="profile-heading">
-        {/* <span className="sparkle">✦</span> */}
-
-        <div className="avatar-header">
-          {initials}
+        <div className="avatar-header" aria-label={`Profile initials: ${initials}`}>
+          <span>{initials}</span>
         </div>
 
-        <h1>
-          My Profile
-          <span className="flower">✤</span>
-        </h1>
+        <div className="profile-heading-text">
+          <h1 className="dpmn-page-title">
+            My Profile
+            <span className="profile-title-sparkle" aria-hidden="true">
+              ✦
+            </span>
+          </h1>
+
+          <p className="dpmn-supporting-text">
+            Your stats, account details, and latest purchases.
+          </p>
+        </div>
       </div>
 
       <button
         type="button"
-        className="settings-button"
+        className="dpmn-button dpmn-button-outline-violet avatar-button"
       >
-        ⚙ Settings
+        Edit Avatar
       </button>
     </section>
   );

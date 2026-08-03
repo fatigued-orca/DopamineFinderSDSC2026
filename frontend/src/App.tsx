@@ -38,7 +38,7 @@ function App() {
         <Route path="/wishlist" element={<WishlistPage />} />
         <Route path="/users/:userId/wishlist" element={<PublicWishlistPage />} />
 
-        <Route path="/profile/:userId" element={<ProfilePage />} />
+        <Route path="/profile" element={<ProfilePage />} />
         <Route path="/profile/purchase-history" element={<PurchaseHistoryPage />} />
         <Route path="/profile/purchase-history/:orderId" element={<OrderSummaryPage />} />
 

@@ -263,8 +263,8 @@ export default function PurchaseHistoryPage() {
         <div className="orders-table">
           <div className="orders-header" aria-hidden="true">
             <span>Items</span>
-            <span>Order ID</span>
-            <span>Date Purchased</span>
+            <span className="orderId">Order ID</span>
+            <span className="date-purchased">Date Purchased</span>
             <span>Actions</span>
           </div>
 

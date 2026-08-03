@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react";
-import { useParams } from "react-router-dom"; //new
 import { Navbar } from "../../components/Navbar";
 import { BackgroundStickers } from "../../components/BackgroundStickers";
 import ProfileHeader from "../../components/Profile/ProfileHeader";
 import ProfileInfoCard from "../../components/Profile/ProfileInfoCard";
 import ProfileStatsCard from "../../components/Profile/ProfileStatsCard";
-import PurchaseHistory, { type Purchase } from "../../components/Profile/PurchaseHistory";
+import PurchaseHistory, {
+  type Purchase,
+} from "../../components/Profile/PurchaseHistory";
 import "./Profile.css";
 
 type ProfileApiData = {
@@ -13,7 +14,6 @@ type ProfileApiData = {
   name: string;
   email: string;
   createdAt: string;
-  // updatedAt: string;
 };
 
 type MostExpensiveItem = {
@@ -45,7 +45,6 @@ type PurchaseApiData = {
 const API_BASE_URL = "http://localhost:4000/api/profile";
 
 export default function Profile() {
-  const { userId } = useParams<{ userId: string }>(); //new
   const [profile, setProfile] = useState<ProfileApiData | null>(null);
   const [stats, setStats] = useState<StatsApiData | null>(null);
   const [purchases, setPurchases] = useState<Purchase[]>([]);
@@ -54,22 +53,24 @@ export default function Profile() {
 
   useEffect(() => {
     async function fetchProfileData() {
-      if (!userId) { //new
-        setError("No user ID was provided.");
-        setIsLoading(false);
-        return;
-      }
-
       try {
         setIsLoading(true);
         setError(null);
 
-        const response = await fetch(`${API_BASE_URL}/${userId}`);
+        const response = await fetch(API_BASE_URL, {
+          credentials: "include",
+        });
 
-        const result = await response.json();
+        const result = await response.json().catch(() => null);
 
         if (!response.ok) {
-          throw new Error(result?.message ?? "Failed to load profile information.");
+          if (response.status === 401) {
+            throw new Error("You must log in to view your profile.");
+          }
+
+          throw new Error(
+            result?.message ?? "Failed to load profile information.",
+          );
         }
 
         const profileResult = result as {
@@ -81,27 +82,22 @@ export default function Profile() {
         setProfile(profileResult.profile);
         setStats(profileResult.stats);
 
-        const formattedPurchases: Purchase[] =
-          profileResult.purchaseHistory
-            .slice(0, 4)
-            .map((purchase) => ({
-              id: purchase.shipmentId,
-              trackingNumber: purchase.trackingNumber,
-              name: purchase.productName,
-              imageURL: purchase.productImageURL,
-              date: new Date(
-                purchase.purchasedAt,
-              ).toLocaleDateString("en-US", {
-                month: "short",
-                day: "numeric",
-                year: "numeric",
-              }),
-              quantity: purchase.quantity,
-              status: formatPurchaseStatus(
-                purchase.status,
-              ),
-              price: purchase.priceAtPurchase * purchase.quantity
-            }));
+        const formattedPurchases = profileResult.purchaseHistory
+          .slice(0, 4)
+          .map<Purchase>((purchase) => ({
+            id: purchase.shipmentId,
+            trackingNumber: purchase.trackingNumber,
+            name: purchase.productName,
+            imageURL: purchase.productImageURL,
+            date: new Date(purchase.purchasedAt).toLocaleDateString("en-US", {
+              month: "short",
+              day: "numeric",
+              year: "numeric",
+            }),
+            quantity: purchase.quantity,
+            status: formatPurchaseStatus(purchase.status),
+            price: purchase.priceAtPurchase * purchase.quantity,
+          }));
 
         setPurchases(formattedPurchases);
       } catch (error: unknown) {
@@ -118,114 +114,103 @@ export default function Profile() {
     }
 
     void fetchProfileData();
-  }, [userId]); //edit
+  }, []);
 
-  //Temp loading page 
   if (isLoading) {
     return (
-      <BackgroundStickers isDark={false}>
-        <div className="profile-shell">
-          <Navbar />
-          <main className="profile-page">
-            <p>Loading profile...</p>
-          </main>
+      <ProfilePageFrame>
+        <div className="profile-message dpmn-card dpmn-card-multicolor">
+          <h1>Loading profile</h1>
+          <p className="dpmn-supporting-text">Gathering your latest stats...</p>
         </div>
-      </BackgroundStickers>
+      </ProfilePageFrame>
     );
   }
 
-  //errors
   if (error) {
     return (
-      <BackgroundStickers isDark={false}>
-        <div className="profile-shell">
-          <Navbar />
-          <main className="profile-page">
-            <p>{error}</p>
-          </main>
+      <ProfilePageFrame>
+        <div className="profile-message dpmn-card dpmn-card-pink">
+          <h1>Profile unavailable</h1>
+          <p className="dpmn-supporting-text">{error}</p>
         </div>
-      </BackgroundStickers>
+      </ProfilePageFrame>
     );
   }
 
   if (!profile || !stats) {
     return (
-      <BackgroundStickers isDark={false}>
-        <div className="profile-shell">
-          <Navbar />
-          <main className="profile-page">
-            <p>Profile data is unavailable.</p>
-          </main>
+      <ProfilePageFrame>
+        <div className="profile-message dpmn-card dpmn-card-gold">
+          <span className="profile-message-icon" aria-hidden="true">
+            ?
+          </span>
+          <h1>No profile data</h1>
+          <p className="dpmn-supporting-text">Profile data is currently unavailable.</p>
         </div>
-      </BackgroundStickers>
+      </ProfilePageFrame>
     );
   }
-
-  function getInitials(name: string): string {
-    const parts = name.trim().split(/\s+/).filter(Boolean);
-
-    if (parts.length === 0) {
-      return "?";
-    }
-
-    if (parts.length === 1) {
-      return parts[0].charAt(0).toUpperCase();
-    }
-
-    return `${parts[0].charAt(0)}${parts[parts.length - 1].charAt(0)}`.toUpperCase();
-  }
-
 
   const initials = getInitials(profile.name);
 
   const user = {
-    name: profile.name || "Unnamed user!!",
+    name: profile.name || "Unnamed user",
     email: profile.email,
     memberSince: new Date(profile.createdAt).toLocaleDateString("en-US", {
       month: "short",
       day: "numeric",
-      year: "numeric"
-    })
+      year: "numeric",
+    }),
   };
 
+  return (
+    <ProfilePageFrame>
+      <ProfileHeader initials={initials} />
 
+      <section className="profile-top-grid">
+        <ProfileInfoCard user={user} />
+
+        <ProfileStatsCard
+          totalSpent={stats.totalSpent}
+          itemName={stats.mostExpensiveItem?.productName ?? "No purchases yet"}
+          itemPrice={stats.mostExpensiveItem?.priceAtPurchase ?? null}
+          itemImageURL={stats.mostExpensiveItem?.productImageURL}
+          productId={stats.mostExpensiveItem?.productId}
+        />
+      </section>
+
+      <PurchaseHistory purchases={purchases} />
+    </ProfilePageFrame>
+  );
+}
+
+function ProfilePageFrame({ children }: { children: React.ReactNode }) {
   return (
     <BackgroundStickers isDark={false}>
       <div className="profile-shell">
-        <Navbar />
-
-        <main className="profile-page">
-          <ProfileHeader initials={initials} />
-
-          <section className="profile-top-grid">
-            <ProfileInfoCard user={user} />
-
-            <ProfileStatsCard
-              totalSpent={stats.totalSpent}
-              itemName={
-                stats.mostExpensiveItem?.productName ??
-                "No purchases yet"
-              }
-              itemPrice={
-                stats.mostExpensiveItem?.priceAtPurchase ?? null
-              }
-              itemImageURL={
-                stats.mostExpensiveItem?.productImageURL
-              }
-              productId={
-                stats.mostExpensiveItem?.productId
-              }
-            />
-          </section>
-
-          <PurchaseHistory purchases={purchases} userId={userId!} />
-        </main>
+        <Navbar activeItem="Profile" />
+        <main className="profile-page">{children}</main>
       </div>
     </BackgroundStickers>
   );
 }
 
-function formatPurchaseStatus(status: string): Purchase["status"]{
+function getInitials(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+
+  if (parts.length === 0) {
+    return "?";
+  }
+
+  if (parts.length === 1) {
+    return parts[0].charAt(0).toUpperCase();
+  }
+
+  return `${parts[0].charAt(0)}${parts[parts.length - 1].charAt(0)}`.toUpperCase();
+}
+
+function formatPurchaseStatus(status: string): Purchase["status"] {
   switch (status.trim().toLowerCase()) {
     case "order placed":
     case "order_placed":
@@ -241,9 +226,11 @@ function formatPurchaseStatus(status: string): Purchase["status"]{
     case "delivered":
       return "Delivered";
 
-    default: 
-      console.warn("Unknown purchase status received:", status);
-      return "Unknown..."
+    case "lost":
+      return "Lost";
 
+    default:
+      console.warn("Unknown purchase status received:", status);
+      return "Unknown...";
   }
 }
