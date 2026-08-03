@@ -31,6 +31,19 @@ function toProduct(raw: RawProduct): Product {
   };
 }
 
+function toProductView(raw: RawProduct): ProductView {
+  return {
+    id: raw._id,
+    name: raw.name,
+    description: raw.description,
+    price: raw.price,
+    listingImageURL: raw.listingImageURL,
+    department: raw.department,
+    createdAt: '',
+    updatedAt: '',
+  };
+}
+
 export async function listProducts(query: ProductListQuery, signal?: AbortSignal): Promise<PaginatedResult<Product>> {
   const params = new URLSearchParams({
     page: String(query.page),
@@ -45,7 +58,7 @@ export async function listProducts(query: ProductListQuery, signal?: AbortSignal
 }
 
 export function getProductById(productId: string): Promise<ProductView> {
-  return request<ProductView>(`/api/products/${productId}`);
+  return request<RawProduct>(`/api/products/${productId}`).then(toProductView);
 }
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
@@ -67,3 +80,4 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 
   return response.json() as Promise<T>;
 }
+
