@@ -153,6 +153,19 @@ export function PublicWishlistPage() {
     }
   }
 
+  // "Buy Now" reuses the same cart pipeline as "Add to Cart" — it puts the
+  // item on the server-side cart and jumps straight to checkout, rather than
+  // a separate cart-bypassing order flow that doesn't exist anywhere yet.
+  async function handleBuyNow(productId: string, quantity: number) {
+    try {
+      const { cart } = await addCartItem(productId, quantity);
+      publishCartCount(cart.itemCount);
+      navigate("/checkout");
+    } catch (error) {
+      showToast(errorMessage(error));
+    }
+  }
+
   return (
     <div className={styles.page}>
       <ToastStack toasts={toasts} />
@@ -221,6 +234,7 @@ export function PublicWishlistPage() {
                         animateStarToCart(buttonElement, { imageUrl: shootingStarGif, duration: 2000 });
                         handleAddToCart(item.productId, quantity);
                       }}
+                      onBuyNow={(quantity) => handleBuyNow(item.productId, quantity)}
                     />
                   ))}
                 </div>
@@ -248,6 +262,7 @@ function PublicWishlistCard({
   onOpenSaveMenu,
   onSaveToMyBoard,
   onAddToCart,
+  onBuyNow,
 }: {
   item: WishlistItemView;
   borderColor: string;
@@ -259,6 +274,7 @@ function PublicWishlistCard({
   onOpenSaveMenu: () => void;
   onSaveToMyBoard: (boardId: string) => void;
   onAddToCart: (quantity: number, buttonElement: HTMLButtonElement | null) => void;
+  onBuyNow: (quantity: number) => void;
 }) {
   const [isSaveMenuOpen, setIsSaveMenuOpen] = useState(false);
   const [cartQuantity, setCartQuantity] = useState(1);
@@ -363,7 +379,11 @@ function PublicWishlistCard({
           </div>
 
           <div className={styles.buttonRow}>
-            <button type="button" className={`${styles.buyButton} dpmn-button dpmn-button-pink dpmn-button-pill`}>
+            <button
+              type="button"
+              className={`${styles.buyButton} dpmn-button dpmn-button-pink dpmn-button-pill`}
+              onClick={() => onBuyNow(cartQuantity)}
+            >
               Buy Now
             </button>
             <button

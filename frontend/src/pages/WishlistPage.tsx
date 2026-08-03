@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ImgHTMLAttributes } from "react";
+import { useNavigate } from "react-router-dom";
 import { ApiError } from "../api/wishlist";
 import { addCartItem } from "../api/cart";
 import { useWishlist } from "../hooks/useWishlist";
@@ -6,7 +7,7 @@ import type { WishlistBoard, WishlistItemView } from "../types/wishlist";
 import styles from "./WishlistPage.module.css";
 import { Navbar } from "../components/Navbar";
 import { BackgroundStickers } from "../components/BackgroundStickers";
-import { CartIcon, CloseIcon, HeartIcon, LinkIcon } from "../components/icons";
+import { CloseIcon, HeartIcon, LinkIcon } from "../components/icons";
 import { useToast, ToastStack } from "../components/Toast";
 import { DPMNcoloring } from "../lib/dpmncoloring";
 import { publishCartCount } from "../lib/cartEvents";
@@ -79,6 +80,7 @@ export function WishlistPage() {
   } = useWishlist();
 
   const { toasts, showToast } = useToast();
+  const navigate = useNavigate();
   const [activeBoardId, setActiveBoardId] = useState<string | null>(null);
   const [sortBy, setSortBy] = useState<SortBy>("added");
   const [isNewBoardModalOpen, setIsNewBoardModalOpen] = useState(false);
@@ -125,6 +127,19 @@ export function WishlistPage() {
       const { cart } = await addCartItem(productId, quantity);
       publishCartCount(cart.itemCount);
       showToast(`Added ${quantity} to cart`);
+    } catch (error) {
+      showToast(errorMessage(error));
+    }
+  }
+
+  // "Buy Now" reuses the same cart pipeline as "Add to Cart" — it puts the
+  // item on the server-side cart and jumps straight to checkout, rather than
+  // a separate cart-bypassing order flow that doesn't exist anywhere yet.
+  async function handleBuyNow(productId: string, quantity: number) {
+    try {
+      const { cart } = await addCartItem(productId, quantity);
+      publishCartCount(cart.itemCount);
+      navigate("/checkout");
     } catch (error) {
       showToast(errorMessage(error));
     }
@@ -235,6 +250,7 @@ export function WishlistPage() {
                         animateStarToCart(buttonElement, { imageUrl: shootingStarGif, duration: 2000 });
                         handleAddToCart(item.productId, quantity);
                       }}
+                      onBuyNow={(quantity) => handleBuyNow(item.productId, quantity)}
                     />
                     );
                   })}
@@ -373,6 +389,7 @@ function WishlistCard({
   onMoveToBoard,
   onRequestRemove,
   onAddToCart,
+  onBuyNow,
 }: {
   item: WishlistItemView;
   boards: WishlistBoard[];
@@ -381,6 +398,7 @@ function WishlistCard({
   onMoveToBoard: (boardId: string) => void;
   onRequestRemove: () => void;
   onAddToCart: (quantity: number, buttonElement: HTMLButtonElement | null) => void;
+  onBuyNow: (quantity: number) => void;
 }) {
   const [isMoveMenuOpen, setIsMoveMenuOpen] = useState(false);
   const [cartQuantity, setCartQuantity] = useState(1);
@@ -482,7 +500,11 @@ function WishlistCard({
           </div>
 
           <div className={styles.buttonRow}>
-            <button type="button" className={`${styles.buyButton} dpmn-button dpmn-button-pink dpmn-button-pill`}>
+            <button
+              type="button"
+              className={`${styles.buyButton} dpmn-button dpmn-button-pink dpmn-button-pill`}
+              onClick={() => onBuyNow(cartQuantity)}
+            >
               Buy Now
             </button>
             <button
