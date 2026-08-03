@@ -6,9 +6,11 @@ import {
   registerUser,
   requestPasswordReset,
 } from '../services/authService';
+import { mergeGuestCartIntoUserCart } from '../services/cartMergeService';
 import { asyncHandler } from '../utils/asyncHandler';
 import type { AuthenticatedRequest } from '../middleware/requireAuth';
 import { SESSION_COOKIE_NAME, SESSION_MAX_AGE_MS, createSessionToken } from '../utils/authSession';
+import { GUEST_COOKIE_NAME, readGuestToken } from '../utils/guestSession';
 
 function setSessionCookie(response: Response, userId: string): void {
   response.cookie(SESSION_COOKIE_NAME, createSessionToken(userId), {
@@ -20,15 +22,37 @@ function setSessionCookie(response: Response, userId: string): void {
   });
 }
 
+// A guest may have added items to a cart (keyed by a guest cookie id) before
+// logging in — fold those into their real account's cart so they aren't
+// silently lost now that checkout requires an account.
+async function adoptGuestCart(request: Request, response: Response, userId: string): Promise<void> {
+  const guestToken = request.cookies?.[GUEST_COOKIE_NAME];
+  const guestId = typeof guestToken === 'string' ? readGuestToken(guestToken) : null;
+
+  if (!guestId) {
+    return;
+  }
+
+  await mergeGuestCartIntoUserCart(guestId, userId);
+  response.clearCookie(GUEST_COOKIE_NAME, {
+    httpOnly: true,
+    sameSite: 'lax',
+    secure: process.env.NODE_ENV === 'production',
+    path: '/',
+  });
+}
+
 export const register = asyncHandler(async (request: Request, response: Response) => {
   const user = await registerUser(request.body);
   setSessionCookie(response, user.id);
+  await adoptGuestCart(request, response, user.id);
   response.status(201).json(user);
 });
 
 export const login = asyncHandler(async (request: Request, response: Response) => {
   const user = await loginUser(request.body);
   setSessionCookie(response, user.id);
+  await adoptGuestCart(request, response, user.id);
   response.json(user);
 });
 
