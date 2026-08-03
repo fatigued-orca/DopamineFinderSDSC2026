@@ -1,5 +1,6 @@
 import { UserModel } from '../models/user';
 import { HttpError } from '../utils/httpError';
+import { recordWeeklyXP } from './leaderboardService';
 
 export async function addCurrency(userId: string, amount: number): Promise<number> {
   const user = await UserModel.findById(userId).exec();
@@ -50,7 +51,10 @@ export async function addExperience(userId: string, amount: number): Promise<num
   if (!updatedUser) {
     throw new HttpError(404, 'User not found.');
   }
-  
+
+  // Keep the league cohort's weekly XP in sync with total experience earned.
+  await recordWeeklyXP(userId, amount);
+
   return updatedUser.experience || 0;
 }
 

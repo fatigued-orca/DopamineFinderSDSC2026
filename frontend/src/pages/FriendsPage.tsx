@@ -3,6 +3,7 @@ import { formatDistanceToNow } from "date-fns";
 import { Link } from "react-router-dom";
 import { addFriend, getFriendCode, listFriends } from "../api/friends";
 import { BackgroundStickers } from "../components/BackgroundStickers";
+import { LeaderboardView } from "../components/LeaderboardView";
 import { Navbar } from "../components/Navbar";
 import { useCurrentUser } from "../hooks/useCurrentUser";
 import type { FriendView } from "../types/friend";
@@ -19,7 +20,7 @@ export function FriendsPage() {
   const [message, setMessage] = useState("");
   const [isLoading, setIsLoading] = useState(true);
   const [isAdding, setIsAdding] = useState(false);
-  const [leaderboardScope, setLeaderboardScope] = useState<"friends" | "everyone">("friends");
+  const [leaderboardScope, setLeaderboardScope] = useState<"friends" | "public">("friends");
 
   useEffect(() => {
     if (isUserLoading) return;
@@ -217,16 +218,14 @@ export function FriendsPage() {
               </button>
               <button
                 type="button"
-                className={leaderboardScope === "everyone" ? styles.activeScope : ""}
-                onClick={() => setLeaderboardScope("everyone")}
+                className={leaderboardScope === "public" ? styles.activeScope : ""}
+                onClick={() => setLeaderboardScope("public")}
               >
-                <GlobeIcon /> Everyone
+                <GlobeIcon /> Public
               </button>
             </div>
           </header>
-          <div className={styles.leaderboardEmpty}>
-            Leaderboard results will appear when the backend is connected.
-          </div>
+          <LeaderboardView scope={leaderboardScope} />
               </section>
             </>
           )}

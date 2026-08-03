@@ -1,0 +1,32 @@
+export type LeagueTier = "Bronze" | "Silver" | "Gold" | "Diamond";
+
+export type LeaderboardZone = "promotion" | "safe" | "demotion";
+
+export interface LeaderboardEntryView {
+  userId: string;
+  name: string | null;
+  weeklyXP: number;
+  rank: number;
+  zone: LeaderboardZone;
+  isCurrentUser: boolean;
+}
+
+export interface LeaderboardCohortView {
+  tier: LeagueTier;
+  weekIdentifier: string;
+  entries: LeaderboardEntryView[];
+}
+
+// The Friends leaderboard is a lifetime comparison (total experience), so it
+// has no weeklyXP, tier, or promotion/demotion zone.
+export interface FriendsLeaderboardEntryView {
+  userId: string;
+  name: string | null;
+  experience: number;
+  rank: number;
+  isCurrentUser: boolean;
+}
+
+export interface FriendsLeaderboardView {
+  entries: FriendsLeaderboardEntryView[];
+}

@@ -1,5 +1,6 @@
 import { Schema, model, Types, type HydratedDocument } from 'mongoose';
 import type { RegisterUserInput } from '../types/user';
+import type { LeagueTier } from '../types/leaderboard';
 
 export interface User extends Omit<RegisterUserInput, 'password'> {
   passwordHash: string;
@@ -9,6 +10,13 @@ export interface User extends Omit<RegisterUserInput, 'password'> {
   friendCode?: string;
   currencyBalance: number;
   experience: number;
+  // Weekly League fields: `experience` above is the all-time total, while
+  // `weeklyXP` is the value ranked within the current league cohort and is
+  // reset to 0 on each promotion/demotion pass.
+  weeklyXP: number;
+  currentTier: LeagueTier;
+  currentCohortId: Types.ObjectId | null;
+  lastXPReset: Date | null;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -58,7 +66,25 @@ const userSchema = new Schema<User>(
     experience: {
       type: Number,
       default: 0,
-    }
+    },
+    weeklyXP: {
+      type: Number,
+      default: 0,
+    },
+    currentTier: {
+      type: String,
+      enum: ['Bronze', 'Silver', 'Gold', 'Diamond'],
+      default: 'Bronze',
+    },
+    currentCohortId: {
+      type: Schema.Types.ObjectId,
+      ref: 'LeaderboardCohort',
+      default: null,
+    },
+    lastXPReset: {
+      type: Date,
+      default: null,
+    },
   },
   {
     timestamps: true,
