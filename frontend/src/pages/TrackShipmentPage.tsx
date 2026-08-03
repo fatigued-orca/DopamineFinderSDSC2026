@@ -20,7 +20,7 @@ import { DPMNcoloring } from "../lib/dpmncoloring";
 const MAP_COLORS = {
   mapBg: "#F0FBFF",
   routeLine: DPMNcoloring.blue,
-  routeWidth: "2.5",
+  routeWidth: "1.5",
   courierMarker: DPMNcoloring.pink,
   courierRing: DPMNcoloring.blue,
   stopDot: DPMNcoloring.orange,
@@ -36,6 +36,13 @@ type MapColors = typeof MAP_COLORS;
 // kept from the original design.
 const VBW = 660;
 const VBH = 190;
+
+// scaleStop maps 0-1 stop coordinates straight onto [0, VBW] x [0, VBH], so a
+// stop at the edge of its normalized range renders right at the canvas edge
+// with no room for its label. These margins shrink the usable drawing area
+// so waypoints (and their labels) sit inset from the card's sides instead.
+const MAP_MARGIN_X = 70;
+const MAP_MARGIN_Y = 34;
 
 const STATUS_LABELS: Record<ShipmentStatus, string> = {
   order_placed: "Order placed",
@@ -59,16 +66,20 @@ export function TrackShipmentPage() {
     return () => clearInterval(id);
   }, []);
 
-  const pulseR = 10 + pulse * 14;
+  const pulseR = 7 + pulse * 10;
   const pulseOp = (1 - pulse) * 0.5;
 
   // The backend sends route stops and the courier's position normalized to
   // 0-1; scaleStop maps them into this map's pixel viewBox, and
   // catmullRomToBezierPath draws a smooth line through however many stops
   // this particular shipment has (2-6 stops, not a fixed number).
-  const routePoints = shipment ? shipment.route.map((stop) => scaleStop(stop, VBW, VBH)) : [];
+  const insetStop = (stop: { x: number; y: number }) => {
+    const p = scaleStop(stop, VBW - MAP_MARGIN_X * 2, VBH - MAP_MARGIN_Y * 2);
+    return { x: p.x + MAP_MARGIN_X, y: p.y + MAP_MARGIN_Y };
+  };
+  const routePoints = shipment ? shipment.route.map(insetStop) : [];
   const routeD = catmullRomToBezierPath(routePoints);
-  const courierPos = shipment ? scaleStop(shipment.courierPosition, VBW, VBH) : { x: 0, y: 0 };
+  const courierPos = shipment ? insetStop(shipment.courierPosition) : { x: 0, y: 0 };
 
   return (
     <div className={styles.page}>
@@ -121,8 +132,8 @@ export function TrackShipmentPage() {
 
               {/* ── Map card ── */}
               <div
-                className={`${styles.mapOuter} dpmn-card-interactive dpmn-card-blue`}
-                onMouseEnter={() => setHoveredCardColor(DPMNcoloring.blue)}
+                className={`${styles.mapOuter} dpmn-card-interactive dpmn-card-pink`}
+                onMouseEnter={() => setHoveredCardColor(DPMNcoloring.pink)}
                 onMouseLeave={() => setHoveredCardColor(null)}
               >
                 <svg
@@ -153,7 +164,7 @@ export function TrackShipmentPage() {
                     d={routeD}
                     fill="none"
                     stroke={MAP_COLORS.routeLine}
-                    strokeWidth="6"
+                    strokeWidth="3.5"
                     strokeLinecap="round"
                     opacity="0.15"
                   />
@@ -163,7 +174,7 @@ export function TrackShipmentPage() {
                     fill="none"
                     stroke="url(#routeGrad)"
                     strokeWidth={MAP_COLORS.routeWidth}
-                    strokeDasharray="6 5"
+                    strokeDasharray="5 4"
                     strokeLinecap="round"
                   />
 
@@ -203,18 +214,18 @@ export function TrackShipmentPage() {
                     <circle
                       cx={0}
                       cy={0}
-                      r={13}
+                      r={9}
                       fill="none"
                       stroke={MAP_COLORS.courierMarker}
                       strokeWidth="1.2"
                       opacity={0.3}
                     />
                     {/* Filled marker */}
-                    <circle cx={0} cy={0} r={9} fill={MAP_COLORS.courierMarker} filter="url(#glow)" />
-                    <circle cx={0} cy={0} r={3.5} fill="#FFFFFF" />
+                    <circle cx={0} cy={0} r={6} fill={MAP_COLORS.courierMarker} filter="url(#glow)" />
+                    <circle cx={0} cy={0} r={2.3} fill="#FFFFFF" />
                     <text
                       x={0}
-                      y={-19}
+                      y={-14}
                       textAnchor="middle"
                       fill={MAP_COLORS.courierMarker}
                       fontSize="10"
@@ -242,8 +253,8 @@ export function TrackShipmentPage() {
 
                 {/* Courier card */}
                 <div
-                  className={`${styles.courierCard} dpmn-card-interactive dpmn-card-blue`}
-                  onMouseEnter={() => setHoveredCardColor(DPMNcoloring.blue)}
+                  className={`${styles.courierCard} dpmn-card-interactive dpmn-card-orange`}
+                  onMouseEnter={() => setHoveredCardColor(DPMNcoloring.orange)}
                   onMouseLeave={() => setHoveredCardColor(null)}
                 >
                   <p className={styles.cardLabel}>Courier</p>
@@ -268,8 +279,8 @@ export function TrackShipmentPage() {
 
                 {/* Delivery window card */}
                 <div
-                  className={`${styles.windowCard} dpmn-card-interactive dpmn-card-pink`}
-                  onMouseEnter={() => setHoveredCardColor(DPMNcoloring.pink)}
+                  className={`${styles.windowCard} dpmn-card-interactive dpmn-card-lime`}
+                  onMouseEnter={() => setHoveredCardColor(DPMNcoloring.lime)}
                   onMouseLeave={() => setHoveredCardColor(null)}
                 >
                   <p className={styles.cardLabelWindow}>Delivery Window</p>
@@ -386,9 +397,10 @@ function StopNode({
   const ly = labelPos === "above" ? y - lOff : y + lOff + 3;
 
   if (icon === "house") {
+    const s = 0.7;
     return (
       <g>
-        <g transform={`translate(${x - 11}, ${y - 13})`}>
+        <g transform={`translate(${x - 11 * s}, ${y - 13 * s}) scale(${s})`}>
           <path
             d="M11 2L1 9.5h2.5V18h5v-5h5v5h5V9.5H21L11 2z"
             fill="none"
@@ -414,8 +426,8 @@ function StopNode({
 
   return (
     <g>
-      <circle cx={x} cy={y} r={6} fill={tk.mapBg} stroke={tk.stopDot} strokeWidth="2" />
-      <circle cx={x} cy={y} r={2.5} fill={tk.stopDot} />
+      <circle cx={x} cy={y} r={4.5} fill={tk.mapBg} stroke={tk.stopDot} strokeWidth="1.5" />
+      <circle cx={x} cy={y} r={1.8} fill={tk.stopDot} />
       <text
         x={x}
         y={ly}
