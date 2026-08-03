@@ -1,6 +1,6 @@
 import { Types } from 'mongoose';
 import { UserModel, type UserDocument } from '../models/user';
-import { OrderModel, type OrderDocument } from '../models/order';
+import { OrderModel, type OrderDocument } from '../models/orderModel';
 import { ShipmentModel, type ShipmentDocument } from '../models/shipment';
 import { ProductModel, type ProductDocument } from '../models/productModel';
 import type { ShipmentStatus } from '../types/shipment';
@@ -64,6 +64,7 @@ function findMostExpensiveItem(purchaseHistory: PurchaseHistoryItem[]): MostExpe
 	};
 }
 
+// Loads the user and all orders whose userId points to that user
 async function getOrdersForUser( userId: Types.ObjectId ): Promise<{
 	user: UserDocument;
 	orders: OrderDocument[];
@@ -74,11 +75,7 @@ async function getOrdersForUser( userId: Types.ObjectId ): Promise<{
 		throw new HttpError(404, 'User not found.');
 	}
 
-	if (user.orders.length === 0) {
-		return { user, orders: [] };
-	}
-
-	const orders = await OrderModel.find({ _id: { $in: user.orders } }).sort({ createdAt: -1 }).exec();
+	const orders = await OrderModel.find({ userId }).sort({ createdAt: -1 }).exec();
 
 	return { user, orders };
 }
@@ -105,16 +102,16 @@ async function buildPurchaseHistory(orders: OrderDocument[]): Promise<PurchaseHi
 			const progress = computeShipmentProgress(shipment.route, now);
 
 			purchaseHistory.push({
-				orderId: order.id,
+				orderId: order.orderId,
 				shipmentId: shipment.id,
 				trackingNumber: shipment.trackingNumber,
 				productId: shipment.productId.toString(),
-				productName: product?.name ?? 'Unknown product',
+				productName: product?.name ?? "Unknown product",
 				productImageURL: product?.listingImageURL ?? undefined,
 				priceAtPurchase: shipment.priceAtPurchase,
 				quantity: shipment.quantity,
 				status: progress.status,
-				purchasedAt: shipment.placedAt
+				purchasedAt: order.createdAt,
 			});
 		}
 	}

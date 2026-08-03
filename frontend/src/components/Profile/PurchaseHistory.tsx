@@ -57,7 +57,7 @@ export default function PurchaseHistory({ purchases }: PurchaseHistoryProps) {
   const navigate = useNavigate();
 
   return (
-    <section className="dpmn-card dpmn-card-gold dpmn-card-playful dpmn-card-playful:hover 
+    <section className="dpmn-card dpmn-card-gold dpmn-card-playful 
       card-3 scale-small purchase-history-card">
       <header className="purchase-history-header">
         <div>

@@ -34,7 +34,7 @@ export default function ProfileStatsCard({
 
   return (
     <article className="dpmn-card dpmn-card-padded dpmn-card-blue dpmn-card-playful 
-      dpmn-card-playful:hover card-2 profile-stats-card">
+      card-2 profile-stats-card">
       <section className="total-spent-panel">
         <div className="profile-stat-label">
           <span className="profile-stat-icon profile-stat-icon-lime" aria-hidden="true">
