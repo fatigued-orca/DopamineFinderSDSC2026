@@ -7,6 +7,7 @@ import { createShipmentsForOrder, toShipmentView } from './shipmentService';
 import type { Address } from '../types/address';
 import type { OrderItemInput } from '../types/orderTypes';
 import { HttpError } from '../utils/httpError';
+import ScavengerChallengeModel from '../models/scavengerChallenge';
 
 function pad(num: number, size = 2) {
     return num.toString().padStart(size, '0');
@@ -66,9 +67,29 @@ export async function createOrder(userId: string, shippingAddress: Address, item
 
     await UserModel.findByIdAndUpdate(userId, { $push: { orders: order._id } }).exec();
 
-    return { order: toOrderSummary(order), shipments };
-}
+    // Check if the order contains the daily scavenger hunt target
+    const currentChallenge = await checkForScavengerHuntTarget(order, items);
+    let scavengerHuntProductName = null;
+    let scavengerHuntProductImageURL = null;
 
+    if (currentChallenge) {
+        const product = await ProductModel.findById(currentChallenge);
+        if (product) {
+            scavengerHuntProductName = product.name;
+            scavengerHuntProductImageURL = product.listingImageURL;
+            console.log(`Scavenger hunt target product name: ${scavengerHuntProductName}`);
+            console.log(`Scavenger hunt target product image URL: ${scavengerHuntProductImageURL}`);
+        }
+    }
+
+    return {
+        order: toOrderSummary(order),
+        shipments,
+        hasScavengerHuntTarget: !!currentChallenge,
+        scavengerHuntProductName,
+        scavengerHuntProductImageURL
+    };
+}
 export async function addShipmentsToOrder(
     orderId: string,
     requestingUserId: string,
@@ -121,3 +142,33 @@ export async function getAllOrders() {
         })),
     );
 }
+
+// Check if the order contains the daily scavenger hunt target and print success message
+async function checkForScavengerHuntTarget(order: any, items: OrderItemInput[]) {
+    try {
+        // Get the current scavenger hunt challenge
+        const currentChallenge = await ScavengerChallengeModel.findOne({}).sort({ date: -1 });
+
+        if (!currentChallenge) {
+            return null;
+        }
+
+        // Check if any items in the order match the scavenger hunt target
+        const hasScavengerHuntTarget = items.some(item =>
+            item.productId.toString() === currentChallenge.productId.toString()
+        );
+
+        if (hasScavengerHuntTarget) {
+            console.log(`SUCCESS: Order ${order.orderId} contains the daily scavenger hunt target!`);
+            console.log(`Scavenger hunt target product ID: ${currentChallenge.productId}`);
+        }
+
+        return currentChallenge.productId;
+    } catch (error) {
+        // Silently fail if there's an error checking for scavenger hunt target
+        // This prevents disrupting the order process
+        console.error('Error checking for scavenger hunt target:', error);
+        return null;
+    }
+}
+
