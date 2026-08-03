@@ -19,7 +19,7 @@ export type Purchase = {
 
 type PurchaseHistoryProps = {
   purchases: Purchase[];
-  userId: string;
+  // userId: string;
 };
 
 function getStatusClass(status: Purchase["status"]): string {
