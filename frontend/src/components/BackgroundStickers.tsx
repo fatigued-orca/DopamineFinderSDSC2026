@@ -15,15 +15,11 @@ interface CloudConfig {
   drift: number;
 }
 
-// The neutral (no hover) sky base color, and how much a `hoverColor` tints it
-// toward that color instead of swapping to a flat fill.
-// const SKY_BASE_COLOR = "#8ecbfa";
-const SKY_BASE_COLOR = "#b9e1ff";
-const HOVER_TINT_INTENSITY = 5;
+const SKY_BASE_COLOR = "#8ecbfa";
 
 // Color cast for the "white" sky patches — pure white (#ffffff) keeps them
 // neutral; any other hex gives the whole sky a subtle color tint.
-const SKY_PATCH_TINT = "#ffd0dbb8";
+const SKY_PATCH_TINT = "#ffffff96";
 
 // Soft irregular tinted patches scattered over a base color, so the page
 // reads as a mostly-solid sky rather than a flat top-to-bottom fade.
@@ -42,8 +38,11 @@ function skyBackground(baseColor: string): string {
 
 // CLOUD_TINT_STRENGTH (0–1) controls how strong the tint reads: 0 is
 // invisible (original grayscale), 1 fully hides the shading under a flat fill.
-const CLOUD_TINT = "#ffa1b7d7";
-const CLOUD_TINT_STRENGTH = 0.45;
+// CLOUD_TINT_DEFAULT is used when nothing is hovered; while a card is
+// hovered the clouds tint to that card's color instead (see `hoverColor`).
+// const CLOUD_TINT_DEFAULT = "#ffa1b7d7";
+const CLOUD_TINT_DEFAULT = "#ffffffd7";
+const CLOUD_TINT_STRENGTH = 0.7;
 
 const CLOUDS: CloudConfig[] = [
   { x: "22%", y: "8%", width: 260, opacity: 0.55, duration: 15, delay: 0, drift: 18 },
@@ -267,13 +266,8 @@ export function BackgroundStickers({
   hoverColor?: string | null;
   children: ReactNode;
 }) {
-  const skyStyle = showSky
-    ? {
-        background: skyBackground(
-          hoverColor ? `color-mix(in srgb, ${hoverColor} ${HOVER_TINT_INTENSITY}%, white)` : SKY_BASE_COLOR,
-        ),
-      }
-    : undefined;
+  const skyStyle = showSky ? { background: skyBackground(SKY_BASE_COLOR) } : undefined;
+  const cloudTint = hoverColor ?? CLOUD_TINT_DEFAULT;
 
   return (
     <div className={styles.stickersWrap} style={skyStyle}>
@@ -292,8 +286,9 @@ export function BackgroundStickers({
                 style={{
                   position: "absolute",
                   inset: 0,
-                  backgroundColor: CLOUD_TINT,
+                  backgroundColor: cloudTint,
                   opacity: CLOUD_TINT_STRENGTH,
+                  transition: "background-color 0.35s ease",
                   maskImage: `url(${cloudImg})`,
                   WebkitMaskImage: `url(${cloudImg})`,
                   maskSize: "100% 100%",
