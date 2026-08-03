@@ -1,6 +1,7 @@
 import { BrowserRouter as Router, Route, Routes } from "react-router-dom";
 import LandingPage from "./LandingPage";
 import CartPage from "./pages/CartPage";
+import { CheckoutPage } from "./pages/CheckoutPage";
 import ChangePassword from "./pages/ChangePassword";
 import ForgotPassword from "./pages/ForgotPassword";
 import LoggedIn from "./pages/LoggedIn";
@@ -12,6 +13,7 @@ import { TrackShipmentPage } from "./pages/TrackShipmentPage";
 import { ProductListingPage } from "./pages/ProductListingPage";
 import { WishlistPage } from "./pages/WishlistPage";
 import { PublicWishlistPage } from "./pages/PublicWishlistPage";
+import { FriendsPage } from "./pages/FriendsPage";
 // (Avalon's location tracker imports will be here too)
 import PurchaseHistoryPage from "./pages/PurchaseHistory/PurchaseHistoryPage";
 import OrderSummaryPage from "./pages/PurchaseHistory/OrderSummaryPage";
@@ -22,6 +24,7 @@ function App() {
       <Routes>
         <Route path="/" element={<LandingPage />} />
         <Route path="/cart" element={<CartPage />} />
+        <Route path="/checkout" element={<CheckoutPage />} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
         <Route path="/forgot-password" element={<ForgotPassword />} />
@@ -39,6 +42,7 @@ function App() {
         <Route path="/profile/purchase-history" element={<PurchaseHistoryPage />} />
         <Route path="/profile/purchase-history/:orderId" element={<OrderSummaryPage />} />
 
+        <Route path="/friends" element={<FriendsPage />} />
       </Routes>
     </Router>
   );

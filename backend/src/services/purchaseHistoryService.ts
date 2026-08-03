@@ -1,6 +1,6 @@
 import { Types } from "mongoose";
 import { UserModel } from "../models/user";
-import { OrderModel, type OrderDocument } from "../models/order";
+import { OrderModel, type OrderDocument } from "../models/orderModel";
 import { ShipmentModel, type ShipmentDocument } from "../models/shipment";
 import { ProductModel, type ProductDocument } from "../models/productModel";
 import type { ShipmentStatus } from "../types/shipment";
@@ -26,26 +26,22 @@ export type PurchaseHistoryOrder = {
     items: PurchaseHistoryOrderItem[];
 };
 
-function validateObjectId(id: string, label: string): Types.ObjectId {
-    if (!Types.ObjectId.isValid(id)) {
-        throw new HttpError(400, `Invalid ${label}.`);
+function validateUserId(userId: string): Types.ObjectId {
+    if (!Types.ObjectId.isValid(userId)) {
+    throw new HttpError(400, "Invalid user id.");
     }
 
-    return new Types.ObjectId(id);
+    return new Types.ObjectId(userId);
 }
 
 async function findUserOrders(userId: Types.ObjectId): Promise<OrderDocument[]> {
-    const user = await UserModel.findById(userId).exec();
+    const userExists = await UserModel.exists({_id: userId});
 
-    if (!user) {
+    if (!userExists) {
         throw new HttpError(404, "User not found.");
     }
 
-    if (user.orders.length === 0) {
-        return [];
-    }
-
-    return OrderModel.find({ _id: { $in: user.orders } }).sort({ createdAt: -1 }).exec();
+    return OrderModel.find({ userId }).sort({ createdAt: -1 }).exec();
 }
 
 async function getShipmentMap( orders: OrderDocument[] ): Promise<Map<string, ShipmentDocument>> {
@@ -96,19 +92,17 @@ function formatOrder(
             trackingNumber: shipment.trackingNumber,
             productId: shipment.productId.toString(),
             productName: product?.name ?? "Unknown product",
-            productImageURL:
-            product?.listingImageURL ?? undefined,
+            productImageURL: product?.listingImageURL ?? undefined,
             quantity: shipment.quantity,
             priceAtPurchase: shipment.priceAtPurchase,
             status: progress.status,
         });
     }
 
-    const totalAmount = items.reduce((sum, item) => sum + 
-        item.priceAtPurchase * item.quantity, 0);
+    const totalAmount = items.reduce((sum, item) => sum + item.priceAtPurchase * item.quantity, 0);
 
     return {
-        orderId: order.id,
+        orderId: order.orderId,
         purchasedAt: order.createdAt,
         itemCount: items.length,
         totalAmount,
@@ -125,7 +119,7 @@ async function formatOrders(orders: OrderDocument[]): Promise<PurchaseHistoryOrd
 }
 
 export async function getOrdersForPurchaseHistory(userId: string): Promise<PurchaseHistoryOrder[]> {
-    const validUserId = validateObjectId(userId, "user id");
+    const validUserId = validateUserId(userId);
     const orders = await findUserOrders(validUserId);
 
     return formatOrders(orders);
@@ -134,24 +128,18 @@ export async function getOrdersForPurchaseHistory(userId: string): Promise<Purch
 export async function getOrderSummaryForUser(userId: string, orderId: string): 
     Promise<PurchaseHistoryOrder> {
     
-    const validUserId = validateObjectId(userId, "user id");
-    const validOrderId = validateObjectId(orderId, "order id");
-    const user = await UserModel.findById(validUserId).exec();
+    const validUserId = validateUserId(userId);;
+    // const validOrderId = validateObjectId(orderId, "order id");
+    const userExists = await UserModel.exists({ _id: validUserId });
 
-    if (!user) {
+    if (!userExists) {
         throw new HttpError(404, "User not found.");
     }
 
-    const ownsOrder = user.orders.some((storedOrderId) => storedOrderId.equals(validOrderId));
-
-    if (!ownsOrder) {
-        throw new HttpError(404, "Order not found for this user.");
-    }
-
-    const order = await OrderModel.findById(validOrderId).exec();
+    const order = await OrderModel.findOne({orderId, userId: validUserId}).exec();
 
     if (!order) {
-        throw new HttpError(404, "Order not found.");
+        throw new HttpError(404, "Order not found for this user.");
     }
 
     const [formattedOrder] = await formatOrders([order]);
