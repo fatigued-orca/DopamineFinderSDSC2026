@@ -1,5 +1,6 @@
 import scavengerHuntCompletionModel from '../models/scavengerHuntCompletion';
 import ScavengerChallengeModel from '../models/scavengerChallenge';
+import { addExperience } from './userCurrencyService';
 import mongoose from 'mongoose';
 import { Types } from 'mongoose';
 
@@ -41,8 +42,8 @@ export async function getActiveScavengerHuntCompletionForUser(userId: string) {
     .populate('scavengerChallengeId', 'date productId rewardXP expiresAt');
 }
 
-// Record a scavenger hunt completion for a user
-export async function recordScavengerHuntCompletion(userId: string, challengeId: string) {
+// Record a scavenger hunt completion for a user. false if completion exists already
+export async function recordScavengerHuntCompletion(userId: string, challengeId: string, expReward: number) {
   try {
     // Check if user has already completed this challenge
     const existingCompletion = await scavengerHuntCompletionModel.findOne({
@@ -61,9 +62,9 @@ export async function recordScavengerHuntCompletion(userId: string, challengeId:
       scavengerChallengeId: new Types.ObjectId(challengeId)
     });
 
-    // Optionally, reward user with XP
-    // await UserModel.findByIdAndUpdate(userId, { $inc: { experience: challenge.rewardXP } }).exec();
+    await addExperience(userId, expReward); // Add 100 XP to the user for completing the scavenger hunt challenge
 
+    //true return means the completion is not a duplicate and was successfully recorded
     return true;
   } catch (error) {
     console.error('Error recording scavenger hunt completion:', error);

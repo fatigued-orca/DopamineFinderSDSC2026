@@ -5,6 +5,7 @@ import {
   getActiveScavengerHuntCompletionForUser,
   recordScavengerHuntCompletion
 } from '../services/scavengerHuntCompletionService';
+import { addCurrency } from '../services/userCurrencyService';
 import ScavengerChallengeModel from '../models/scavengerChallenge';
 import scavengerHuntCompletionModel from '../models/scavengerHuntCompletion';
 import { asyncHandler } from '../utils/asyncHandler';
@@ -49,48 +50,6 @@ export const getActiveCompletionForUser = asyncHandler(async (request: Request, 
   }
 });
 
-// POST /scavenger-hunt/completions - Record a scavenger hunt completion for the authenticated user (requires authentication)
-export const createScavengerHuntCompletion = asyncHandler(async (request: Request, response: Response) => {
-  try {
-    const userId = (request as AuthenticatedRequest).userId;
-    
-    // Get the current scavenger hunt challenge
-    const currentChallenge = await ScavengerChallengeModel.findOne({}).sort({ date: -1 });
-    
-    if (!currentChallenge) {
-      response.status(404).json({ message: 'No current scavenger hunt challenge found' });
-      return;
-    }
-    
-    // Check if user has already completed this challenge
-    const existingCompletion = await scavengerHuntCompletionModel.findOne({
-      userId: new Types.ObjectId(userId),
-      scavengerChallengeId: currentChallenge._id
-    });
-    
-    if (existingCompletion) {
-      response.status(400).json({ 
-        message: 'User has already completed this scavenger hunt challenge',
-        completionId: existingCompletion._id
-      });
-      return;
-    }
-    
-    // Create new completion record
-    const newCompletion = await scavengerHuntCompletionModel.create({
-      userId: new Types.ObjectId(userId),
-      scavengerChallengeId: currentChallenge._id
-    });
-    
-    response.status(201).json({
-      message: 'Scavenger hunt completion recorded successfully',
-      completionId: newCompletion._id,
-      scavengerChallengeId: currentChallenge._id
-    });
-  } catch (error) {
-    response.status(500).json({ message: 'Error recording scavenger hunt completion', error });
-  }
-});
 
 // DELETE /scavenger-hunt/completions/:id - Delete a scavenger hunt completion by ID (development route)
 export const deleteScavengerHuntCompletion = asyncHandler(async (request: Request, response: Response) => {
@@ -120,3 +79,4 @@ export const deleteScavengerHuntCompletion = asyncHandler(async (request: Reques
     response.status(500).json({ message: 'Error deleting scavenger hunt completion', error });
   }
 });
+

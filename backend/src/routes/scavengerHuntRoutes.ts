@@ -6,7 +6,6 @@ import {
   getAllCompletions,
   getCompletionCountByUser,
   getActiveCompletionForUser,
-  createScavengerHuntCompletion
 } from '../controllers/scavengerHuntCompletionController';
 import { requireAuth } from '../middleware/requireAuth';
 
@@ -88,7 +87,5 @@ scavengerHuntRoutes.get('/completions/count', requireAuth, getCompletionCountByU
 // GET /scavenger-hunt/completions/active - Fetch scavenger hunt completion for a particular user for currently active scavenger hunt (requires authentication)
 scavengerHuntRoutes.get('/completions/active', requireAuth, getActiveCompletionForUser);
 
-// POST /scavenger-hunt/completions - Record a scavenger hunt completion for the authenticated user (requires authentication)
-scavengerHuntRoutes.post('/completions', requireAuth, createScavengerHuntCompletion);
 
 export { scavengerHuntRoutes };
