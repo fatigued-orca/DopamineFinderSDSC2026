@@ -146,7 +146,13 @@ export function CheckoutPage() {
 
     try {
       const result = await placeCheckout(address);
-      sessionStorage.removeItem(SAVED_ADDRESS_KEY);
+      if (result.hasScavengerHuntTarget) {
+        const productName = result.scavengerHuntProductName ?? 'Unknown product';
+        console.log(
+          `SUCCESS: Checkout response confirmed the daily scavenger hunt target: ${productName}`,
+        );
+      }
+
       setPlacedOrder(result.order);
       setShipments(result.shipments);
       publishCartCount(0);

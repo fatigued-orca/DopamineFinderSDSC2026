@@ -1,0 +1,131 @@
+import { useEffect, useState } from 'react';
+import { request } from '../api/client';
+
+export function ScavengerHunt() {
+  const [isStarted, setIsStarted] = useState(false);
+  const [isFound, setIsFound] = useState(false);
+  const [hint, setHint] = useState<string | null>(null);
+  const [timeRemaining, setTimeRemaining] = useState<{hours: number, minutes: number} | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  // Fetch scavenger hunt hint and time remaining from backend
+  const fetchScavengerHuntHint = async () => {
+    setLoading(true);
+    setError(null);
+    
+    try {
+      const data = await request<{ hint?: string | null; timeRemaining?: {hours: number, minutes: number}; expiresAt?: string }>('/api/scavenger-hunt/hint');
+      
+      // Handle empty or invalid responses
+      if (!data || !data.hint) {
+        setHint(null);
+        setTimeRemaining(null);
+        return;
+      }
+      
+      setHint(data.hint);
+      setTimeRemaining(data.timeRemaining || null);
+    } catch (err) {
+      setError('Failed to fetch scavenger hunt hint');
+      console.error('Error fetching scavenger hunt hint:', err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // When component is started, fetch hint
+  useEffect(() => {
+    if (isStarted && !isFound) {
+      fetchScavengerHuntHint();
+    }
+  }, [isStarted, isFound]);
+
+  if (!isStarted) {
+    return (
+      <div className="dpmn-card dpmn-card-padded dpmn-card-pink" style={{ width: '600px' }}>
+        <h4 className="dpmn-section-title text-center" style={{ padding:'20px'}}>Daily Scavenger Hunt</h4>
+        <div className="flex justify-center items-center h-full">
+          <button
+            onClick={() => setIsStarted(true)}
+            className="dpmn-button dpmn-button-primary dpmn-button-large"
+          >
+            Start today's challenge
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  // When component is started but not found, show loading or error state
+  if (!isFound) {
+    return (
+      <div className="dpmn-card dpmn-card-padded dpmn-card-pink" style={{ width: '600px' }}>
+        <div className="flex flex-col gap-4">
+          {loading ? (
+            <p className="text-center">Loading scavenger hunt hint...</p>
+          ) : error ? (
+            <p className="text-center text-red-500">Failed to fetch scavenger hunt hint</p>
+          ) : hint === null ? (
+            <p className="text-center text-red-500">There is no ongoing scavenger hunt, check again later!</p>
+          ) : (
+            <>
+              <h3 className="dpmn-section-title text-center">Scavenger Hunt Ends In:</h3>
+              {timeRemaining ? (
+                <p className="text-center font-bold">
+                  {timeRemaining.hours} hours, {timeRemaining.minutes} minutes
+                </p>
+              ) : (
+                <p className="text-center font-bold">
+                  24 hours, 0 minutes
+                </p>
+              )}
+              
+              <div className="dpmn-card dpmn-card-padded dpmn-card-blue">
+                <p className="text-center font-bold">
+                  Hint for today's item: 
+                  <br />
+                </p>
+                <p className="text-center">
+                  {hint}
+                </p>
+              </div>
+              
+              <div className="flex justify-center">
+                <button
+                  onClick={() => setIsFound(true)}
+                  className="dpmn-button dpmn-button-outline-pink"
+                >
+                  Debug: Mark as found
+                </button>
+              </div>
+            </>
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="dpmn-card dpmn-card-padded dpmn-card-pink" style={{ width: '600px' }}>
+      <h4 className="dpmn-section-title text-center" style={{ padding:'20px'}}>Daily Scavenger Hunt</h4>
+      <div className="flex flex-col gap-4">
+        <p className="text-center">
+          You found today's item: 
+          <span className="font-bold">Placeholder item</span>. 
+        </p>
+        <p>
+          Come back in <span className="font-bold">24 hours, 0 minutes</span> for tomorrow's scavenger hunt!
+        </p>
+        <div className="flex justify-center">
+          <button
+            onClick={() => setIsFound(false)}
+            className="dpmn-button dpmn-button-outline-pink"
+          >
+            Debug: Reset to hunt mode
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
