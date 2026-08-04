@@ -1,0 +1,373 @@
+.page {
+  min-height: 100vh;
+  background: #f7f8fa;
+  color: #20242d;
+  text-align: left;
+}
+
+.main {
+  position: relative;
+  width: min(760px, calc(100% - 44px));
+  margin: 0 auto;
+  padding: 24px 0 68px;
+}
+
+.title {
+  margin: 0 0 6px;
+  color: #111827;
+  font-size: 28px;
+  font-weight: 850;
+  letter-spacing: -0.03em;
+}
+
+.subtitle {
+  margin: 0 0 24px;
+  color: #6b7280;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.centeredMessage,
+.accessMessage {
+  position: relative;
+  z-index: 1;
+  width: min(520px, 100%);
+  margin: 60px auto 0;
+  padding: 40px 30px;
+  border: 1.5px solid #d8a3ff;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow: 5px 6px 0 #e7c8fb;
+  color: #777e8c;
+  text-align: center;
+}
+
+.accessMessage h2 {
+  margin: 0 0 10px;
+  color: #171b24;
+  font-size: 22px;
+  font-weight: 850;
+}
+
+.accessMessage p {
+  margin: 0 auto 22px;
+  max-width: 390px;
+  font-size: 13px;
+}
+
+.loginLink {
+  display: inline-flex;
+  border-radius: 10px;
+  background: #8f00ff;
+  color: #fff;
+  padding: 10px 24px;
+  font-size: 13px;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.feedback {
+  width: fit-content;
+  margin-bottom: 16px;
+  border: 2px solid #ff006d;
+  border-radius: 999px;
+  background: rgba(255, 0, 109, 0.08);
+  color: #ff006d;
+  padding: 8px 14px;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.panel {
+  overflow: hidden;
+  margin-bottom: 18px;
+  border: 1.5px solid;
+  border-radius: 15px;
+  background: rgba(255, 255, 255, 0.7);
+}
+
+.itemsPanel {
+  border-color: #a9e8ff;
+  box-shadow: 4px 5px 0 #d4f2fc;
+}
+
+.recipientPanel {
+  border-color: #d8a3ff;
+  box-shadow: 4px 5px 0 #e7c8fb;
+}
+
+.deliveryPanel {
+  border-color: #a9e8ff;
+  box-shadow: 4px 5px 0 #d4f2fc;
+}
+
+.messagePanel {
+  border-color: #ffcda9;
+  box-shadow: 4px 5px 0 #ffe2cc;
+}
+
+.panelHeader {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 16px;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+.eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0;
+  color: #20242d;
+  font-size: 13px;
+  font-weight: 850;
+}
+
+.panelHint {
+  color: #969caa;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.badgeSoon {
+  border-radius: 999px;
+  background: #eceef2;
+  color: #777e8c;
+  padding: 4px 10px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.itemList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.itemRow {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.055);
+}
+
+.itemRow:last-child {
+  border-bottom: 0;
+}
+
+.itemImage {
+  width: 52px;
+  height: 52px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background: #f9fafb;
+  overflow: hidden;
+}
+
+.itemImage img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  padding: 6px;
+  box-sizing: border-box;
+}
+
+.itemImage span {
+  color: #6b7280;
+  font-size: 18px;
+  font-weight: 900;
+}
+
+.itemInfo {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.itemInfo strong {
+  overflow: hidden;
+  color: #171b24;
+  font-size: 13px;
+  font-weight: 800;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.itemInfo span {
+  color: #969caa;
+  font-size: 11px;
+  font-weight: 650;
+}
+
+.itemGiftActions {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ghostButton,
+.secondaryButton {
+  border: 1.5px solid #e5e7eb;
+  border-radius: 999px;
+  background: #fff;
+  color: #6b7280;
+  padding: 6px 12px;
+  font-size: 11px;
+  font-weight: 800;
+  white-space: nowrap;
+  cursor: not-allowed;
+}
+
+.secondaryButton {
+  border-radius: 10px;
+  padding: 10px 16px;
+  font-size: 12px;
+}
+
+.placeholderBody {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px;
+}
+
+.placeholderBody p {
+  margin: 0;
+  color: #7d8493;
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.recipientBody {
+  padding: 16px;
+}
+
+.recipientTabs {
+  display: inline-flex;
+  margin-bottom: 12px;
+  padding: 3px;
+  border-radius: 999px;
+  background: #eceef2;
+}
+
+.recipientTab {
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: #777e8c;
+  padding: 7px 14px;
+  font-size: 11px;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.recipientTabActive {
+  background: #fff;
+  color: #8b1cf1;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.14);
+}
+
+.recipientSelect,
+.recipientCodeInput {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  border: 1.5px solid #d4a8ff;
+  border-radius: 10px;
+  background: #f8f2ff;
+  padding: 11px 13px;
+  color: #4a2a70;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  outline: none;
+}
+
+.recipientCodeInput {
+  letter-spacing: 0.1em;
+}
+
+.recipientSelect:focus,
+.recipientCodeInput:focus {
+  border-color: #a236ff;
+  box-shadow: 0 0 0 3px rgba(162, 54, 255, 0.12);
+}
+
+.recipientHint {
+  margin: 10px 0 0;
+  color: #a1a6b1;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.messageInput {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 14px 16px;
+  border: 0;
+  background: transparent;
+  color: #20242d;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  resize: vertical;
+  outline: none;
+}
+
+.messageInput::placeholder {
+  color: #a1a6b1;
+}
+
+.continueBar {
+  margin-top: 6px;
+}
+
+.continueButton {
+  width: 100%;
+  border: 0;
+  border-radius: 12px;
+  background: #9cff00;
+  color: #111111;
+  padding: 15px 18px;
+  font-size: 14px;
+  font-weight: 900;
+  cursor: not-allowed;
+  opacity: 0.72;
+}
+
+@media (max-width: 640px) {
+  .main {
+    width: min(100% - 26px, 520px);
+    padding-top: 20px;
+  }
+
+  .title {
+    font-size: 24px;
+  }
+
+  .itemRow {
+    grid-template-columns: 44px minmax(0, 1fr);
+  }
+
+  .itemGiftActions {
+    grid-column: 1 / -1;
+    flex-direction: row;
+  }
+
+  .placeholderBody {
+    flex-direction: column;
+    align-items: stretch;
+    text-align: center;
+  }
+}

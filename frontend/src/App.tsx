@@ -13,6 +13,7 @@ import { ProductListingPage } from "./pages/ProductListingPage";
 import { WishlistPage } from "./pages/WishlistPage";
 import { PublicWishlistPage } from "./pages/PublicWishlistPage";
 import { FriendsPage } from "./pages/FriendsPage";
+import { GiftingPage } from "./pages/GiftingPage";
 // (Avalon's location tracker imports will be here too)
 
 function App() {
@@ -35,6 +36,7 @@ function App() {
         <Route path="/wishlist" element={<WishlistPage />} />
         <Route path="/users/:userId/wishlist" element={<PublicWishlistPage />} />
         <Route path="/friends" element={<FriendsPage />} />
+        <Route path="/gifting" element={<GiftingPage />} />
       </Routes>
     </Router>
   );
