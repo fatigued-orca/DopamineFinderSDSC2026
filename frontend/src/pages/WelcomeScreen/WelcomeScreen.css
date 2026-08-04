@@ -11,22 +11,136 @@
   background: var(--background);
 }
 
-/*
-  Box animation stage
-*/
+/* intro and instruction */
 
-.welcome-screen__box-stage {
+.welcome-intro,
+.welcome-instructions {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: var(--space-5);
+  transition:
+    opacity 500ms ease,
+    visibility 500ms ease;
+  --card-hover-rotate: 0deg;
+}
+
+.welcome-view--visible {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.welcome-view--hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* instruction pages */
+
+.welcome-instructions {
+  z-index: 10;
+  background: transparent;
+}
+
+.welcome-instructions_entry {
+  width: min(92vw, 58rem);
+}
+
+.welcome-instructions.welcome-view--visible
+  .welcome-instructions_entry {
+  animation: welcome-instructions-enter 500ms ease-out both;
+}
+
+.welcome-instructions_card {
+  display: flex;
+  min-height: min(78vh, 38rem);
+  flex-direction: column;
+  gap: var(--space-5);
+  padding: var(--space-6);
+}
+
+.welcome-instructions_progress {
+  display: flex;
+  justify-content: center;
+  gap: var(--space-2);
+}
+
+.welcome-instructions_dot {
+  width: 0.7rem;
+  height: 0.7rem;
+  background: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  transition:
+    width var(--transition-playful),
+    background-color var(--transition-standard),
+    border-color var(--transition-standard);
+}
+
+.welcome-instructions_dot--active {
+  width: 2rem;
+  background: var(--dpmn-pink);
+  border-color: var(--dpmn-pink);
+}
+
+.welcome-instructions_page {
+  display: grid;
+  flex: 1;
+  grid-template-columns:
+    minmax(0, 1.2fr)
+    minmax(16rem, 0.8fr);
+  align-items: center;
+  gap: var(--space-6);
+  animation: welcome-instruction-page-enter 400ms ease-out both;
+}
+
+.welcome-instructions_image-wrapper {
+  display: grid;
+  min-height: 20rem;
+  place-items: center;
+  padding: var(--space-4);
+  overflow: hidden;
+  background: var(--dpmn-blue-soft);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+}
+
+.welcome-instructions_image {
+  width: 100%;
+  height: 100%;
+  max-height: 24rem;
+  object-fit: contain;
+}
+
+.welcome-instructions_copy {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.welcome-instructions_actions {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+/* box animation */
+
+.welcome-screen_box-stage {
   position: absolute;
   top: 63%;
   left: 50%;
-  z-index: 4;
+  z-index: 12;
   width: min(20vw, 30rem);
   aspect-ratio: 1;
   pointer-events: none;
   transform: translate(-50%, -50%);
 }
 
-.welcome-screen__box {
+.welcome-screen_box {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -34,24 +148,19 @@
   object-fit: contain;
 }
 
-.welcome-screen__box--closed {
+.welcome-screen_box--closed {
   opacity: 0;
-  animation: welcome-closed-box-sequence 2.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: welcome-closed-box-sequence 2.65s
+    cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
-.welcome-screen__box--opened {
+.welcome-screen_box--opened {
   opacity: 0;
   transform: scale(0.92);
   animation: welcome-opened-box-sequence 1.2s ease-out 2.15s forwards;
 }
 
-/*
-  Temporary logo used for the upward launch.
-
-  It fades out at the same time the matching logo inside the card appears.
-*/
-
-.welcome-screen__flying-logo {
+.welcome-screen_flying-logo {
   position: absolute;
   top: 34%;
   left: 50%;
@@ -65,18 +174,16 @@
     cubic-bezier(0.16, 1, 0.3, 1) 2.3s forwards;
 }
 
-/*
-  Elements that burst out of the open box
-*/
+/* elements bursting fro box */
 
-.welcome-screen__burst-elements {
+.welcome-screen_burst-elements {
   position: absolute;
   inset: 0;
   z-index: 2;
   pointer-events: none;
 }
 
-.welcome-screen__burst-element {
+.welcome-screen_burst-element {
   position: absolute;
   top: 50%;
   left: 50%;
@@ -99,44 +206,39 @@
       calc(3.25s + var(--burst-delay)) infinite;
 }
 
-.welcome-screen__burst-circle,
-.welcome-screen__burst-square,
-.welcome-screen__burst-diamond,
-.welcome-screen__burst-dot {
+.welcome-screen_burst-circle,
+.welcome-screen_burst-square,
+.welcome-screen_burst-diamond,
+.welcome-screen_burst-dot {
   font-size: 0;
 }
 
-.welcome-screen__burst-circle {
+.welcome-screen_burst-circle {
   border: 0.35rem solid var(--burst-color);
   border-radius: 50% 86% 70% 61%;
 }
 
-.welcome-screen__burst-square {
+.welcome-screen_burst-square {
   border: 0.35rem solid var(--burst-color);
   border-radius: 0.2rem;
 }
 
-.welcome-screen__burst-diamond {
+.welcome-screen_burst-diamond {
   background: var(--burst-color);
   border-radius: 0.15rem;
 }
 
-.welcome-screen__burst-dot {
+.welcome-screen_burst-dot {
   background: var(--burst-color);
   border-radius: 50%;
 }
-
-/*
-  The wrapper handles the card entrance.
-  The card itself remains free to use .dpmn-card-playful:hover.
-*/
 
 .welcome-card-entry {
   position: relative;
   z-index: 3;
   width: min(90vw, 32rem);
   opacity: 0;
-  pointer-events: none;
+  pointer-events: auto;
   transform: scale(0.96);
   animation: welcome-card-enter 600ms ease-out 3.55s forwards;
 }
@@ -144,7 +246,7 @@
 .welcome-card {
   --card-hover-x: -4px;
   --card-hover-y: -7px;
-  --card-hover-scale: 1.06;
+  --card-hover-scale: 1.15;
   --card-hover-rotate: 0deg;
 
   display: flex;
@@ -156,7 +258,7 @@
   padding: var(--space-7);
 }
 
-.welcome-card__logo {
+.welcome-card_logo {
   width: min(80%, 19rem);
   height: auto;
   opacity: 0;
@@ -164,42 +266,148 @@
   animation: welcome-final-logo-enter 550ms ease-out 3.55s forwards;
 }
 
-.welcome-card__content {
+.welcome-card_content {
   display: flex;
-  width: min(100%, 19rem);
+  width: min(100%, 22rem);
   flex-direction: column;
   gap: var(--space-4);
   margin-top: var(--space-4);
 }
 
-.welcome-card__actions {
+.welcome-card_actions {
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
   gap: var(--space-3);
   opacity: 0;
   transform: translateY(1.25rem);
+  pointer-events: none;
   animation: welcome-actions-enter 600ms ease-out 4s forwards;
 }
 
-.welcome-card__actions .dpmn-button {
-  width: 100%;
+/* star-shaped buttons */
+
+.welcome-star-button {
+  position: relative;
+  isolation: isolate;
+  width: 9rem;
+  height: 9rem;
+  flex: 0 0 14rem;
+  padding: 5.25rem;
+  color: #ffffff;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  text-align: center;
+  line-height: 1.15;
+  transition: transform 280ms
+    cubic-bezier(0.17, 0.88, 0.35, 1.3);
 }
 
-.welcome-card__demo {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  padding: var(--space-4);
-  animation: welcome-demo-enter var(--transition-playful) both;
+.welcome-star-button::before {
+  position: absolute;
+  inset: 0.4rem;
+  z-index: -1;
+  content: "";
+  background: var(--welcome-star-color);
+  filter: drop-shadow(4px 5px 0 rgb(23 23 26 / 22%));
+
+  mask:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpolygon points='50,4 61,34 94,35 68,55 77,88 50,69 23,88 32,55 6,35 39,34' fill='black' stroke='black' stroke-width='8' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+
+  -webkit-mask:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpolygon points='50,4 61,34 94,35 68,55 77,88 50,69 23,88 32,55 6,35 39,34' fill='black' stroke='black' stroke-width='8' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+
+  transition:
+    filter var(--transition-standard),
+    background-color var(--transition-standard);
 }
 
-/*
-  Closed box:
-  - drops from above
-  - bounces
-  - shakes
-  - disappears when the open box appears
-*/
+.welcome-star-button::after {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  content: "";
+  background: var(--welcome-star-border-color);
+
+  mask:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpolygon points='50,4 61,34 94,35 68,55 77,88 50,69 23,88 32,55 6,35 39,34' fill='black' stroke='black' stroke-width='8' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+
+  -webkit-mask:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpolygon points='50,4 61,34 94,35 68,55 77,88 50,69 23,88 32,55 6,35 39,34' fill='black' stroke='black' stroke-width='8' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+}
+
+.welcome-star-button span {
+  position: relative;
+  z-index: 1;
+  max-width: 6rem;
+  font-size: 0.95rem;
+  font-weight: var(--font-weight-semibold);
+}
+
+.welcome-star-button--pink {
+  --welcome-star-color: var(--dpmn-pink);
+  --welcome-star-border-color: #d7005d;
+}
+
+.welcome-star-button--violet {
+  --welcome-star-color: var(--dpmn-violet);
+  --welcome-star-border-color: #7800d3;
+}
+
+.welcome-star-button:hover {
+  box-shadow: none;
+  transform: translateY(-0.25rem) rotate(-5deg) scale(1.09);
+}
+
+.welcome-star-button:nth-child(2):hover {
+  transform: translateY(-0.25rem) rotate(5deg) scale(1.09);
+}
+
+.welcome-star-button:hover::before {
+  filter:
+    brightness(1.1)
+    drop-shadow(6px 7px 0 rgb(23 23 26 / 25%));
+}
+
+.welcome-star-button:active {
+  box-shadow: none;
+  transform: translateY(0) scale(0.97);
+}
+
+.welcome-star-button:active::before {
+  filter: drop-shadow(2px 3px 0 rgb(23 23 26 / 20%));
+}
+
+
+@keyframes welcome-instructions-enter {
+  from {
+    opacity: 0;
+    transform: translateY(1rem) scale(0.98);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes welcome-instruction-page-enter {
+  from {
+    opacity: 0;
+    transform: translateX(1rem);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
 
 @keyframes welcome-closed-box-sequence {
   0% {
@@ -254,10 +462,6 @@
   }
 }
 
-/*
-  Open box briefly pops into view and then disappears.
-*/
-
 @keyframes welcome-opened-box-sequence {
   0% {
     opacity: 0;
@@ -284,15 +488,13 @@
   }
 }
 
-/*
-  The flying logo begins inside the box, shoots upward,
-  settles into position, and crossfades into the card logo.
-*/
-
 @keyframes welcome-logo-flight {
   0% {
     opacity: 0;
-    transform: translate(-50%, 3.5rem) scale(0.12) rotate(-14deg);
+    transform:
+      translate(-50%, 3.5rem)
+      scale(0.12)
+      rotate(-14deg);
   }
 
   12% {
@@ -301,29 +503,36 @@
 
   58% {
     opacity: 1;
-    transform: translate(-50%, -5.5rem) scale(1.12) rotate(5deg);
+    transform:
+      translate(-50%, -5.5rem)
+      scale(1.12)
+      rotate(5deg);
   }
 
   78% {
     opacity: 1;
-    transform: translate(-50%, -4.7rem) scale(0.97) rotate(-2deg);
+    transform:
+      translate(-50%, -4.7rem)
+      scale(0.97)
+      rotate(-2deg);
   }
 
   90% {
     opacity: 1;
-    transform: translate(-50%, -5rem) scale(1) rotate(0);
+    transform:
+      translate(-50%, -5rem)
+      scale(1)
+      rotate(0);
   }
 
   100% {
     opacity: 0;
-    transform: translate(-50%, -5rem) scale(1) rotate(0);
+    transform:
+      translate(-50%, -5rem)
+      scale(1)
+      rotate(0);
   }
 }
-
-/*
-  Each decoration starts inside the box and travels to its
-  final viewport-relative position.
-*/
 
 @keyframes welcome-element-burst {
   0% {
@@ -361,11 +570,6 @@
   }
 }
 
-/*
-  The decorations remain near their final positions but continue
-  slowly floating and twinkling.
-*/
-
 @keyframes welcome-element-float {
   0%,
   100% {
@@ -399,7 +603,6 @@
 
   to {
     opacity: 1;
-    pointer-events: auto;
     transform: scale(1);
   }
 }
@@ -417,21 +620,313 @@
 }
 
 @keyframes welcome-actions-enter {
+  from {
+    opacity: 0;
+    transform: translateY(1.25rem);
+    pointer-events: none;
+  }
+
   to {
     opacity: 1;
     transform: translateY(0);
+    pointer-events: auto;
   }
 }
 
-@keyframes welcome-demo-enter {
-  from {
-    opacity: 0;
-    transform: translateY(-0.5rem) scale(0.97);
+/* packed-into-box exit sequence */
+
+.welcome-screen--exiting {
+  pointer-events: none;
+  animation: welcome-screen-exit 350ms ease-in 1150ms forwards;
+}
+
+.welcome-screen--exiting .welcome-star-button:hover,
+.welcome-screen--exiting .dpmn-card-playful:hover {
+  transform: none;
+}
+
+.welcome-screen--exiting .welcome-screen_box--opened {
+  animation: welcome-exit-open-box 950ms ease-out forwards;
+}
+
+.welcome-screen--exiting .welcome-screen_box--closed {
+  animation: welcome-exit-closed-box 650ms ease-out 850ms forwards;
+}
+
+/*
+  pull all floating stars and shapes toward box
+  The burst elements begin at 50vh and the box is at 63vh,
+  so final vertical offset is 13vh
+*/
+
+.welcome-screen--exiting .welcome-screen_burst-element {
+  animation: welcome-element-pack 750ms
+    cubic-bezier(0.55, 0, 0.8, 0.35) forwards;
+}
+
+.welcome-screen--exiting .welcome-card-entry {
+  animation: welcome-card-pack 800ms cubic-bezier(0.55, 0, 0.8, 0.35) forwards;
+}
+
+.welcome-screen--exiting .welcome-instructions_entry {
+  animation: welcome-instructions-pack 800ms cubic-bezier(0.55, 0, 0.8, 0.35) forwards;
+}
+
+.welcome-screen--exiting .welcome-instructions_card {
+  pointer-events: none;
+  animation: welcome-instructions-card-pack 800ms cubic-bezier(0.55, 0, 0.8, 0.35) forwards;
+}
+
+.welcome-screen--exiting .welcome-card_actions,
+.welcome-screen--exiting .welcome-instructions_actions {
+  animation: welcome-actions-pack 250ms ease-in forwards;
+}
+
+.welcome-screen--exiting .welcome-card_logo,
+.welcome-screen--exiting .welcome-instructions_page,
+.welcome-screen--exiting .welcome-instructions_progress {
+  animation: welcome-content-pack 450ms ease-in forwards;
+}
+
+@keyframes welcome-instructions-card-pack {
+  0% {
+    transform: scale(1) rotate(0);
   }
 
-  to {
+  35% {
+    transform: scale(1.02) rotate(1deg);
+  }
+
+  78% {
+    transform: scale(0.4) rotate(-5deg);
+  }
+
+  100% {
+    transform: scale(0.08) rotate(-10deg);
+  }
+}
+
+@keyframes welcome-exit-open-box {
+  0% {
+    opacity: 0;
+    transform: scale(0.7) translateY(0.75rem);
+  }
+
+  18% {
     opacity: 1;
-    transform: translateY(0) scale(1);
+    transform: scale(1.08) translateY(0);
+  }
+
+  75% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+
+  100% {
+    opacity: 0;
+    transform: scale(0.92) translateY(0.5rem);
+  }
+}
+
+@keyframes welcome-exit-closed-box {
+  0% {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+
+  25% {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+
+  60% {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  100% {
+    opacity: 0;
+    transform: scale(0.75) rotate(4deg);
+  }
+}
+
+@keyframes welcome-element-pack {
+  0% {
+    opacity: 1;
+    transform:
+      translate(
+        calc(-50% + var(--burst-x)),
+        calc(-50% + var(--burst-y))
+      )
+      scale(1)
+      rotate(var(--burst-rotation));
+  }
+
+  65% {
+    opacity: 1;
+    transform:
+      translate(-50%, calc(-50% + 13vh))
+      scale(0.45)
+      rotate(calc(var(--burst-rotation) + 240deg));
+  }
+
+  100% {
+    opacity: 0;
+    transform:
+      translate(-50%, calc(-50% + 13vh))
+      scale(0.05)
+      rotate(calc(var(--burst-rotation) + 420deg));
+  }
+}
+
+@keyframes welcome-card-pack {
+  0% {
+    opacity: 1;
+    transform:
+      translateY(0)
+      scale(1)
+      rotate(0);
+  }
+
+  35% {
+    opacity: 1;
+    transform:
+      translateY(-1rem)
+      scale(1.04)
+      rotate(-2deg);
+  }
+
+  78% {
+    opacity: 1;
+    transform:
+      translateY(18vh)
+      scale(0.35)
+      rotate(8deg);
+  }
+
+  100% {
+    opacity: 0;
+    transform:
+      translateY(20vh)
+      scale(0.05)
+      rotate(16deg);
+  }
+}
+
+@keyframes welcome-instructions-pack {
+  0% {
+    opacity: 1;
+    transform:
+      translateY(0)
+      scale(1)
+      rotate(0);
+  }
+
+  35% {
+    opacity: 1;
+    transform:
+      translateY(-1rem)
+      scale(1.02)
+      rotate(1deg);
+  }
+
+  78% {
+    opacity: 1;
+    transform:
+      translateY(18vh)
+      scale(0.28)
+      rotate(-6deg);
+  }
+
+  100% {
+    opacity: 0;
+    transform:
+      translateY(20vh)
+      scale(0.04)
+      rotate(-12deg);
+  }
+}
+
+@keyframes welcome-actions-pack {
+  to {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+}
+
+@keyframes welcome-content-pack {
+  to {
+    opacity: 0;
+    transform:
+      translateY(1rem)
+      scale(0.65);
+  }
+}
+
+@keyframes welcome-screen-exit {
+  to {
+    opacity: 0;
+  }
+}
+
+
+@media (max-width: 700px) {
+  .welcome-intro,
+  .welcome-instructions {
+    padding: var(--space-4);
+  }
+
+  .welcome-card_actions {
+    gap: var(--space-2);
+  }
+
+  .welcome-card_logo {
+    width: min(82%, 16rem);
+    padding-top: 8%;
+  }
+
+  .welcome-star-button {
+    width: 7.7rem;
+    height: 7.7rem;
+    flex-basis: 7.7rem;
+    padding: 1.4rem;
+  }
+
+  .welcome-star-button span {
+    max-width: 5.3rem;
+    font-size: 0.82rem;
+  }
+
+  .welcome-instructions_card {
+    min-height: auto;
+    max-height: calc(100dvh - 2rem);
+    padding: var(--space-4);
+    overflow-y: auto;
+  }
+
+  .welcome-instructions_page {
+    grid-template-columns: 1fr;
+    gap: var(--space-4);
+  }
+
+  .welcome-instructions_image-wrapper {
+    min-height: 12rem;
+  }
+
+  .welcome-instructions_image {
+    max-height: 14rem;
+  }
+
+  .welcome-instructions_actions {
+    position: sticky;
+    bottom: 0;
+    padding-top: var(--space-3);
+    background: var(--card);
+  }
+
+  .welcome-screen--exiting .welcome-card-entry,
+  .welcome-screen--exiting .welcome-instructions_entry {
+    transform-origin: center bottom;
   }
 }
 
@@ -440,11 +935,11 @@
     padding: var(--space-4);
   }
 
-  .welcome-screen__box-stage {
+  .welcome-screen_box-stage {
     width: min(54vw, 12rem);
   }
 
-  .welcome-screen__flying-logo {
+  .welcome-screen_flying-logo {
     width: min(72vw, 16rem);
   }
 
@@ -457,28 +952,32 @@
     padding: var(--space-5);
   }
 
-  .welcome-card__logo {
+  .welcome-card_logo {
     width: min(82%, 16rem);
+    padding-top: 8%;
   }
 
-  /*
-    Reduce the distance traveled on small screens so decorations
-    remain within the viewport.
-  */
-
-  .welcome-screen__burst-element {
-    --mobile-burst-scale: 0.72;
+  .welcome-instructions_actions .dpmn-button {
+    flex: 1;
   }
 }
 
+@media (max-width: 390px) {
+  .welcome-card_actions {
+    flex-direction: column;
+  }
+}
+
+/* reduced motion stuff */
+
 @media (prefers-reduced-motion: reduce) {
-  .welcome-screen__box--closed,
-  .welcome-screen__box--opened,
-  .welcome-screen__flying-logo {
+  .welcome-screen_box--closed,
+  .welcome-screen_box--opened,
+  .welcome-screen_flying-logo {
     display: none;
   }
 
-  .welcome-screen__burst-element {
+  .welcome-screen_burst-element {
     opacity: 0.7;
     animation: none;
     transform:
@@ -492,19 +991,34 @@
 
   .welcome-card-entry {
     opacity: 1;
-    pointer-events: auto;
     transform: none;
     animation: none;
   }
 
-  .welcome-card__logo,
-  .welcome-card__actions {
+  .welcome-card_logo,
+  .welcome-card_actions {
     opacity: 1;
     transform: none;
     animation: none;
   }
 
-  .welcome-card__demo {
-    animation-duration: 0.01ms;
+  .welcome-card_actions {
+    pointer-events: auto;
+  }
+
+  .welcome-instructions_entry,
+  .welcome-instructions_page {
+    animation: none;
+  }
+
+  .welcome-screen--exiting {
+    animation: welcome-screen-exit 200ms ease forwards;
+  }
+
+  .welcome-screen--exiting .welcome-card-entry,
+  .welcome-screen--exiting .welcome-instructions_entry,
+  .welcome-screen--exiting .welcome-screen_burst-element {
+    opacity: 0;
+    animation: none;
   }
 }

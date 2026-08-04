@@ -2,11 +2,16 @@ import { useState, type CSSProperties } from "react";
 import boxClosed from "../../assets/box_closed.svg";
 import boxOpened from "../../assets/box_opened.svg";
 import dpmnLogo from "../../assets/dpmn_logo.svg";
+import placeholder1 from "../../assets/instructions-one.png";
+import placeholder2 from "../../assets/instructions-two.png";
+import placeholder3 from "../../assets/instructions-three.png";
 import "./WelcomeScreen.css";
 
 type WelcomeScreenProps = {
   onStartShopping: () => void;
 };
+
+type WelcomeView = "intro" | "instructions";
 
 type BurstElementStyle = CSSProperties & {
   "--burst-x": string;
@@ -22,6 +27,13 @@ type BurstElement = {
   symbol: string;
   className?: string;
   style: BurstElementStyle;
+};
+
+type InstructionPage = {
+  title: string;
+  description: string;
+  image: string;
+  imageAlt: string;
 };
 
 const burstElements: BurstElement[] = [
@@ -123,7 +135,7 @@ const burstElements: BurstElement[] = [
   },
   {
     symbol: "",
-    className: "welcome-screen__burst-circle",
+    className: "welcome-screen_burst-circle",
     style: {
       "--burst-x": "-42vw",
       "--burst-y": "0vh",
@@ -136,7 +148,7 @@ const burstElements: BurstElement[] = [
   },
   {
     symbol: "",
-    className: "welcome-screen__burst-square",
+    className: "welcome-screen_burst-square",
     style: {
       "--burst-x": "39vw",
       "--burst-y": "3vh",
@@ -149,7 +161,7 @@ const burstElements: BurstElement[] = [
   },
   {
     symbol: "",
-    className: "welcome-screen__burst-diamond",
+    className: "welcome-screen_burst-diamond",
     style: {
       "--burst-x": "25vw",
       "--burst-y": "-38vh",
@@ -162,7 +174,7 @@ const burstElements: BurstElement[] = [
   },
   {
     symbol: "",
-    className: "welcome-screen__burst-dot",
+    className: "welcome-screen_burst-dot",
     style: {
       "--burst-x": "-27vw",
       "--burst-y": "-13vh",
@@ -175,21 +187,83 @@ const burstElements: BurstElement[] = [
   },
 ];
 
+const instructionPages: InstructionPage[] = [
+  {
+    title: "Instruction 1",
+    description:
+      "Some description for instruction 1",
+    image: placeholder1,
+    imageAlt: "placeholder for image 1",
+  },
+  {
+    title: "Instruction 2",
+    description:
+      "Some description for instruction 2",
+    image: placeholder2,
+    imageAlt: "placeholder for image 2",
+  },
+  {
+    title: "Instruction 3",
+    description:
+      "Some description for instruction 3",
+    image: placeholder3,
+    imageAlt: "placeholder for image 3",
+  },
+];
+
 export default function WelcomeScreen({
   onStartShopping,
 }: WelcomeScreenProps) {
+  const [currentView, setCurrentView] = useState<WelcomeView>("intro");
+  const [instructionPage, setInstructionPage] = useState(0);
+  const [isExiting, setIsExiting] = useState(false);
+
+  const currentInstruction = instructionPages[instructionPage];
+
+  const isFirstInstruction = instructionPage === 0;
+
+  const isLastInstruction = instructionPage === instructionPages.length - 1;
+
+  function handleStartShopping() {
+    if (isExiting) {
+      return;
+    }
+    setIsExiting(true);
+    window.setTimeout(() => { onStartShopping();}, 1500);
+  }
+
+  function handleOpenInstructions() {
+    setInstructionPage(0);
+    setCurrentView("instructions");
+  }
+
+  function handleNextInstruction() {
+    if (isLastInstruction) {
+      return;
+    }
+    setInstructionPage((currentPage) => currentPage + 1);
+  }
+
+  function handlePreviousInstruction() {
+    if (isFirstInstruction) {
+      return;
+    }
+    setInstructionPage((currentPage) => currentPage - 1);
+  }
+
+  function handleReturnToWelcome() {
+    setCurrentView("intro");
+  }
 
   return (
-    <main className="welcome-screen">
+    <main className={`welcome-screen welcome-screen--${currentView} ${isExiting ? "welcome-screen--exiting" : ""}`}>
       <div
-        className="welcome-screen__burst-elements"
+        className="welcome-screen_burst-elements"
         aria-hidden="true"
       >
         {burstElements.map((element, index) => (
           <span
-            className={`welcome-screen__burst-element ${
-              element.className ?? ""
-            }`}
+            className={`welcome-screen_burst-element ${element.className ?? ""}`}
             style={element.style}
             key={index}
           >
@@ -198,55 +272,156 @@ export default function WelcomeScreen({
         ))}
       </div>
 
-      <div className="welcome-screen__box-stage" aria-hidden="true">
+      <div
+        className="welcome-screen_box-stage"
+        aria-hidden="true"
+      >
         <img
-          className="welcome-screen__box welcome-screen__box--closed"
+          className="welcome-screen_box welcome-screen_box--closed"
           src={boxClosed}
           alt=""
         />
 
         <img
-          className="welcome-screen__box welcome-screen__box--opened"
+          className="welcome-screen_box welcome-screen_box--opened"
           src={boxOpened}
           alt=""
         />
       </div>
 
-      <img
-        className="welcome-screen__flying-logo"
-        src={dpmnLogo}
-        alt=""
-        aria-hidden="true"
-      />
+      <div
+        className={`welcome-intro ${currentView === "intro" ? "welcome-view--visible" : "welcome-view--hidden"}`}
+        aria-hidden={currentView !== "intro"}
+      >
+        <img
+          className="welcome-screen_flying-logo"
+          src={dpmnLogo}
+          alt=""
+          aria-hidden="true"
+        />
 
-      <div className="welcome-card-entry">
-        <section className="dpmn-card dpmn-card-multicolor dpmn-card-padded dpmn-card-playful welcome-card">
-          <img
-            className="welcome-card__logo"
-            src={dpmnLogo}
-            alt="DPMN"
-          />
+        <div className="welcome-card-entry">
+          <section className="dpmn-card dpmn-card-multicolor dpmn-card-padded dpmn-card-playful welcome-card">
+            <img
+              className="welcome-card_logo"
+              src={dpmnLogo}
+              alt="DPMN"
+            />
 
-          <div className="welcome-card__content">
-            <div className="welcome-card__actions">
-              <button
-                className="dpmn-button dpmn-button-primary dpmn-button-large"
-                type="button"
-                onClick={onStartShopping}
-              >
-                Start Shopping B)
-              </button>
+            <div className="welcome-card_content">
+              <div className="welcome-card_actions">
+                <button
+                  className="dpmn-button welcome-star-button welcome-star-button--pink"
+                  type="button"
+                  onClick={handleStartShopping}
+                  disabled={isExiting}
+                >
+                  <span>Start Shopping B)</span>
+                </button>
 
-              <button
-                className="dpmn-button dpmn-button-primary dpmn-button-large"
-                type="button"
-              >
-                "What is DPMN????"
-              </button>
+                <button
+                  className="dpmn-button welcome-star-button welcome-star-button--violet"
+                  type="button"
+                  onClick={handleOpenInstructions}
+                  disabled={isExiting}
+                >
+                  <span>What is DPMN??</span>
+                </button>
+              </div>
             </div>
-          </div>
-        </section>
+          </section>
+        </div>
       </div>
+
+      <section
+        className={`welcome-instructions ${
+          currentView === "instructions"
+            ? "welcome-view--visible"
+            : "welcome-view--hidden"
+        }`}
+        aria-hidden={currentView !== "instructions"}
+      >
+        <div className="welcome-instructions_entry">
+          <article className="dpmn-card dpmn-card-multicolor dpmn-card-padded dpmn-card-playful welcome-instructions_card">
+            <div
+              className="welcome-instructions_progress"
+              aria-label={`Instruction ${instructionPage + 1} of ${
+                instructionPages.length
+              }`}
+            >
+              {instructionPages.map((page, index) => (
+                <span
+                  className={`welcome-instructions_dot ${
+                    index === instructionPage
+                      ? "welcome-instructions_dot--active"
+                      : ""
+                  }`}
+                  key={page.title}
+                  aria-hidden="true"
+                />
+              ))}
+            </div>
+
+            <div
+              className="welcome-instructions_page"
+              key={currentInstruction.title}
+            >
+              <div className="welcome-instructions_image-wrapper">
+                <img
+                  className="welcome-instructions_image"
+                  src={currentInstruction.image}
+                  alt={currentInstruction.imageAlt}
+                />
+              </div>
+
+              <div className="welcome-instructions_copy">
+                <p className="dpmn-eyebrow dpmn-eyebrow-pink">
+                  How DPMN works
+                </p>
+
+                <h2 className="dpmn-section-title">
+                  {currentInstruction.title}
+                </h2>
+
+                <p className="dpmn-supporting-text">
+                  {currentInstruction.description}
+                </p>
+              </div>
+            </div>
+
+            <div className="welcome-instructions_actions">
+              <button
+                className="dpmn-button dpmn-button-secondary"
+                type="button"
+                onClick={isFirstInstruction ? handleReturnToWelcome : handlePreviousInstruction}
+                disabled={isExiting}
+              >
+                {isFirstInstruction ? "Back" : "Previous"}
+              </button>
+
+              {isLastInstruction ? (
+                <button
+                  className="dpmn-button dpmn-button-primary"
+                  type="button"
+                  onClick={handleStartShopping}
+                  disabled={isExiting}
+                >
+                  Start Shopping B)
+                </button>
+              ) : (
+                <button
+                  className="dpmn-button dpmn-button-primary"
+                  type="button"
+                  onClick={handleNextInstruction}
+                  disabled={isExiting}
+                >
+                  Next
+                </button>
+              )}
+            </div>
+          </article>
+        </div>
+      </section>
     </main>
   );
 }
