@@ -2,6 +2,13 @@ import { Router } from 'express';
 import { createScavengerHuntChallenge } from '../services/scavengerHuntService';
 import ScavengerChallengeModel from '../models/scavengerChallenge';
 import { ProductModel } from '../models/productModel';
+import {
+  getAllCompletions,
+  getCompletionCountByUser,
+  getActiveCompletionForUser,
+  createScavengerHuntCompletion
+} from '../controllers/scavengerHuntCompletionController';
+import { requireAuth } from '../middleware/requireAuth';
 
 const scavengerHuntRoutes = Router();
 
@@ -71,5 +78,17 @@ scavengerHuntRoutes.post('/', async (req, res) => {
     res.status(500).json({ message: 'Error creating scavenger hunt challenge', error });
   }
 });
+
+// GET /scavenger-hunt/completions - Fetch all scavenger hunt completions
+scavengerHuntRoutes.get('/completions', getAllCompletions);
+
+// GET /scavenger-hunt/completions/count - Fetch total completion count for a particular user (requires authentication)
+scavengerHuntRoutes.get('/completions/count', requireAuth, getCompletionCountByUser);
+
+// GET /scavenger-hunt/completions/active - Fetch scavenger hunt completion for a particular user for currently active scavenger hunt (requires authentication)
+scavengerHuntRoutes.get('/completions/active', requireAuth, getActiveCompletionForUser);
+
+// POST /scavenger-hunt/completions - Record a scavenger hunt completion for the authenticated user (requires authentication)
+scavengerHuntRoutes.post('/completions', requireAuth, createScavengerHuntCompletion);
 
 export { scavengerHuntRoutes };

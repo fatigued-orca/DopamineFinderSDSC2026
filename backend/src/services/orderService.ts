@@ -8,6 +8,7 @@ import type { Address } from '../types/address';
 import type { OrderItemInput } from '../types/orderTypes';
 import { HttpError } from '../utils/httpError';
 import ScavengerChallengeModel from '../models/scavengerChallenge';
+import scavengerHuntCompletionModel from '../models/scavengerHuntCompletion';
 
 function pad(num: number, size = 2) {
     return num.toString().padStart(size, '0');
@@ -71,25 +72,35 @@ export async function createOrder(userId: string, shippingAddress: Address, item
     const currentChallenge = await checkForScavengerHuntTarget(order, items);
     let scavengerHuntProductName = null;
     let scavengerHuntProductImageURL = null;
+    let userCompletedChallenge = false;
 
+    // If the order contains the scavenger hunt target, fetch the product details and record the completion
     if (currentChallenge) {
-        const product = await ProductModel.findById(currentChallenge);
+        const product = await ProductModel.findById(currentChallenge.productId);
+
+        // If the product exists, extract its name and image URL.
         if (product) {
             scavengerHuntProductName = product.name;
             scavengerHuntProductImageURL = product.listingImageURL;
-            console.log(`Scavenger hunt target product name: ${scavengerHuntProductName}`);
-            console.log(`Scavenger hunt target product image URL: ${scavengerHuntProductImageURL}`);
         }
+        
+        // Record that the user completed this challenge
+        console.log(`User ${userId} has completed scavenger hunt challenge ${currentChallenge._id}.`);
+        userCompletedChallenge = await recordScavengerHuntCompletion(userId, currentChallenge._id.toString());
     }
 
+    //return the order summary, shipments, and scavenger hunt details
     return {
         order: toOrderSummary(order),
         shipments,
         hasScavengerHuntTarget: !!currentChallenge,
         scavengerHuntProductName,
-        scavengerHuntProductImageURL
+        scavengerHuntProductImageURL,
+        userCompletedChallenge
     };
 }
+
+
 export async function addShipmentsToOrder(
     orderId: string,
     requestingUserId: string,
@@ -157,13 +168,10 @@ async function checkForScavengerHuntTarget(order: any, items: OrderItemInput[]) 
         const hasScavengerHuntTarget = items.some(item =>
             item.productId.toString() === currentChallenge.productId.toString()
         );
-
-        if (hasScavengerHuntTarget) {
-            console.log(`SUCCESS: Order ${order.orderId} contains the daily scavenger hunt target!`);
-            console.log(`Scavenger hunt target product ID: ${currentChallenge.productId}`);
+        if(!hasScavengerHuntTarget) {
+            return null;
         }
-
-        return currentChallenge.productId;
+        return currentChallenge;
     } catch (error) {
         // Silently fail if there's an error checking for scavenger hunt target
         // This prevents disrupting the order process
@@ -172,3 +180,46 @@ async function checkForScavengerHuntTarget(order: any, items: OrderItemInput[]) 
     }
 }
 
+export async function recordScavengerHuntCompletion(userId: string, challengeId: string) {
+    try {
+        // Check if user has already completed this challenge
+        const existingCompletion = await scavengerHuntCompletionModel.findOne({
+            userId: new Types.ObjectId(userId),
+            scavengerChallengeId: new Types.ObjectId(challengeId)
+        });
+
+        if (existingCompletion) {
+            // User has already completed this challenge, don't duplicate
+            console.log(`User ${userId} has already completed scavenger hunt challenge ${challengeId}.`);
+            return false;
+        }
+
+        // Create new completion record
+        await scavengerHuntCompletionModel.create({
+            userId: new Types.ObjectId(userId),
+            scavengerChallengeId: new Types.ObjectId(challengeId)
+        });
+
+        // TODO: Optionally, you can also update the user's experience points or other rewards here
+        // await UserModel.findByIdAndUpdate(userId, { $inc: { experience: challenge.rewardXP } }).exec();
+
+        return true;
+    } catch (error) {
+        console.error('Error recording scavenger hunt completion:', error);
+        return false;
+    }
+}
+
+export async function hasUserCompletedScavengerHuntChallenge(userId: string, challengeId: string) {
+    try {
+        const completion = await scavengerHuntCompletionModel.findOne({
+            userId: new Types.ObjectId(userId),
+            scavengerChallengeId: new Types.ObjectId(challengeId)
+        });
+        
+        return !!completion;
+    } catch (error) {
+        console.error('Error checking user scavenger hunt completion:', error);
+        return false;
+    }
+}
