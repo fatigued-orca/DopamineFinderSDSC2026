@@ -9,6 +9,7 @@ export interface CheckoutResult {
   hasScavengerHuntTarget?: boolean;
   scavengerHuntProductName?: string;
   scavengerHuntProductImageURL?: string;
+  userCompletedChallenge?: boolean;
 }
 
 export function placeCheckout(shippingAddress: Address): Promise<CheckoutResult> {

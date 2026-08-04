@@ -7,6 +7,7 @@ import { placeCheckout } from '../api/checkout';
 import { listProducts } from '../api/products';
 import { useCurrentUser } from '../hooks/useCurrentUser';
 import { publishCartCount } from '../lib/cartEvents';
+import { useToast, ToastStack } from '../components/Toast';
 import type { CartView } from '../types/cart';
 import type { Address } from '../types/address';
 import type { OrderView } from '../types/order';
@@ -32,6 +33,7 @@ function loadSavedAddress(): Address {
 export function CheckoutPage() {
   const { user, isLoading: isLoadingUser } = useCurrentUser();
   const navigate = useNavigate();
+  const { toasts, showToast } = useToast();
 
   const [cart, setCart] = useState<CartView | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -45,6 +47,7 @@ export function CheckoutPage() {
   const [orderError, setOrderError] = useState('');
   const [placedOrder, setPlacedOrder] = useState<OrderView | null>(null);
   const [shipments, setShipments] = useState<ShipmentView[] | null>(null);
+  const [pendingScavengerHuntToast, setPendingScavengerHuntToast] = useState<string | null>(null);
 
   async function loadCart() {
     setIsLoading(true);
@@ -66,6 +69,15 @@ export function CheckoutPage() {
   useEffect(() => {
     loadCart();
   }, []);
+
+  useEffect(() => {
+    if (!shipments || !pendingScavengerHuntToast) {
+      return;
+    }
+
+    showToast(pendingScavengerHuntToast);
+    setPendingScavengerHuntToast(null);
+  }, [pendingScavengerHuntToast, shipments, showToast]);
 
   const handleQuantityChange = async (productId: string, quantity: number) => {
     setIsUpdating(true);
@@ -146,8 +158,9 @@ export function CheckoutPage() {
 
     try {
       const result = await placeCheckout(address);
-      if (result.hasScavengerHuntTarget) {
+      if (result.userCompletedChallenge) {
         const productName = result.scavengerHuntProductName ?? 'Unknown product';
+        setPendingScavengerHuntToast(`You found today's scavenger hunt item: ${productName}!`);
         console.log(
           `SUCCESS: Checkout response confirmed the daily scavenger hunt target: ${productName}`,
         );
@@ -168,6 +181,7 @@ export function CheckoutPage() {
   if (shipments) {
     return (
       <div className={styles.page}>
+        <ToastStack toasts={toasts} />
         <BackgroundStickers isDark={false}>
           <Navbar activeItem="Cart" />
 
@@ -212,6 +226,7 @@ export function CheckoutPage() {
 
   return (
     <div className={styles.page}>
+      <ToastStack toasts={toasts} />
       <BackgroundStickers isDark={false}>
         <Navbar activeItem="Cart" />
 
