@@ -4,7 +4,7 @@ import ScavengerHuntSession from '../models/scavengerHuntSession';
 import mongoose from 'mongoose';
 import { Types } from 'mongoose';
 
-const defaultRewardEXP = 150;
+const defaultRewardEXP = 500;
 
 async function selectRandomProduct(){
     // Find all products that have a non-empty "hint" field

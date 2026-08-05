@@ -18,7 +18,7 @@ const NAV_ITEM_PATHS: Partial<Record<NavItemLabel, string>> = {
   Home: "/",
   Wishlist: "/wishlist",
   Games: "/games",
-  Profile: "/profile",
+  Profile: "/profile/purchase-history",
   Friends: "/friends",
 };
 
