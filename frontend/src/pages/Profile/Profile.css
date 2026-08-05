@@ -9,8 +9,21 @@
   background: transparent;
 }
 
+/* .profile-shell > * {
+  position: relative;
+  z-index: 1;
+} */
+
 .profile-shell > * {
   position: relative;
+}
+
+.profile-shell > nav,
+.profile-shell > header {
+  z-index: 100;
+}
+
+.profile-page {
   z-index: 1;
 }
 
@@ -526,6 +539,10 @@
 @media (max-width: 960px) {
   .profile-top-grid {
     grid-template-columns: 1fr;
+  }
+
+  .profile-page .dpmn-card-playful:hover {
+    transform: translate(-2px, -2px);
   }
 
   .profile-stats-card {
