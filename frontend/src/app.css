@@ -580,7 +580,7 @@
   .dpmn-button-primary,
   .dpmn-button-pink {
     color: #ffffff;
-    background: #b2004d;
+    background: var(--dpmn-pink);
   }
 
   .dpmn-button-secondary {
