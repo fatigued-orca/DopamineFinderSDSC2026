@@ -230,6 +230,7 @@ export function PublicWishlistPage() {
                       isLoadingMyBoards={isLoadingMyWishlist}
                       onOpenSaveMenu={ensureMyWishlistLoaded}
                       onSaveToMyBoard={(boardId) => handleSaveToMyBoard(item.productId, boardId)}
+                      showToast={showToast}
                       onAddToCart={(quantity, buttonElement) => {
                         animateStarToCart(buttonElement, { imageUrl: shootingStarGif, duration: 2000 });
                         handleAddToCart(item.productId, quantity);
@@ -263,6 +264,7 @@ function PublicWishlistCard({
   onSaveToMyBoard,
   onAddToCart,
   onBuyNow,
+  showToast,
 }: {
   item: WishlistItemView;
   borderColor: string;
@@ -275,6 +277,7 @@ function PublicWishlistCard({
   onSaveToMyBoard: (boardId: string) => void;
   onAddToCart: (quantity: number, buttonElement: HTMLButtonElement | null) => void;
   onBuyNow: (quantity: number) => void;
+  showToast: (message: string) => void;
 }) {
   const [isSaveMenuOpen, setIsSaveMenuOpen] = useState(false);
   const [cartQuantity, setCartQuantity] = useState(1);
@@ -336,46 +339,48 @@ function PublicWishlistCard({
               +
             </button>
 
-            {myUserId && (
-              <div className={styles.moveMenuWrap} ref={menuRef}>
-                <button
-                  type="button"
-                  className={`${styles.moveBtn} dpmn-button dpmn-button-secondary dpmn-button-pill`}
-                  onClick={() => {
-                    setIsSaveMenuOpen((open) => !open);
-                    onOpenSaveMenu();
-                  }}
-                  aria-label="Save to one of my boards"
-                >
-                  <HeartIcon color="#FF006D" size={13} />
-                </button>
-                {isSaveMenuOpen && (
-                  <div className={styles.moveMenu}>
-                    <div className={styles.moveMenuLabel}>Save to my board</div>
-                    {isLoadingMyBoards && myBoards.length === 0 ? (
-                      <div className={styles.moveMenuLabel}>Loading your boards…</div>
-                    ) : (
-                      myBoards.map((board) => (
-                      <button
-                        key={board.id}
-                        type="button"
-                        className={`${styles.moveMenuItem} ${
-                          myMatchingItem?.boardId === board.id ? styles.moveMenuItemActive : ""
-                        }`}
-                        onClick={() => {
-                          onSaveToMyBoard(board.id);
-                          setIsSaveMenuOpen(false);
-                        }}
-                      >
-                        {board.name}
-                        {myMatchingItem?.boardId === board.id && <span className={styles.moveMenuCheck}>✓</span>}
-                      </button>
-                      ))
-                    )}
-                  </div>
-                )}
-              </div>
-            )}
+            <div className={styles.moveMenuWrap} ref={menuRef}>
+              <button
+                type="button"
+                className={`${styles.moveBtn} dpmn-button dpmn-button-secondary dpmn-button-pill`}
+                onClick={() => {
+                  if (!myUserId) {
+                    showToast("Log in to save items to your wishlist.");
+                    return;
+                  }
+                  setIsSaveMenuOpen((open) => !open);
+                  onOpenSaveMenu();
+                }}
+                aria-label="Save to one of my boards"
+              >
+                <HeartIcon color="#FF006D" size={13} />
+              </button>
+              {isSaveMenuOpen && (
+                <div className={styles.moveMenu}>
+                  <div className={styles.moveMenuLabel}>Save to my board</div>
+                  {isLoadingMyBoards && myBoards.length === 0 ? (
+                    <div className={styles.moveMenuLabel}>Loading your boards…</div>
+                  ) : (
+                    myBoards.map((board) => (
+                    <button
+                      key={board.id}
+                      type="button"
+                      className={`${styles.moveMenuItem} ${
+                        myMatchingItem?.boardId === board.id ? styles.moveMenuItemActive : ""
+                      }`}
+                      onClick={() => {
+                        onSaveToMyBoard(board.id);
+                        setIsSaveMenuOpen(false);
+                      }}
+                    >
+                      {board.name}
+                      {myMatchingItem?.boardId === board.id && <span className={styles.moveMenuCheck}>✓</span>}
+                    </button>
+                    ))
+                  )}
+                </div>
+              )}
+            </div>
           </div>
 
           <div className={styles.buttonRow}>
