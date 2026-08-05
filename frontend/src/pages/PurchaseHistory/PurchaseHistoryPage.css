@@ -735,15 +735,17 @@
   font-size: 1.25rem;
 }
 
+@media (max-width: 1270px) {
+  .purchase-history-page .dpmn-card-playful:hover {
+    transform: translate(-2px, -2px);
+  }
+  
+}
 
 @media (max-width: 960px) {
   .purchase-page-header,
   .order-summary-header {
     align-items: flex-start;
-  }
-
-  .purchase-history-page .dpmn-card-playful:hover {
-    transform: translate(-2px, -2px);
   }
 
   .history-search-card {
