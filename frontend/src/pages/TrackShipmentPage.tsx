@@ -132,7 +132,7 @@ export function TrackShipmentPage() {
 
               {/* ── Map card ── */}
               <div
-                className={`${styles.mapOuter} dpmn-card-interactive dpmn-card-pink`}
+                className={`${styles.mapOuter} dpmn-card-playful card-4 dpmn-card-pink`}
                 onMouseEnter={() => setHoveredCardColor(DPMNcoloring.pink)}
                 onMouseLeave={() => setHoveredCardColor(null)}
               >
@@ -242,7 +242,7 @@ export function TrackShipmentPage() {
               <div className={styles.tripleGrid}>
               {/* ── Timeline ── */}
               <div
-                className={`${styles.timelineCard} dpmn-card-interactive`}
+                className={`${styles.timelineCard} dpmn-card-playful card-4`}
                 onMouseEnter={() => setHoveredCardColor(DPMNcoloring.gold)}
                 onMouseLeave={() => setHoveredCardColor(null)}
               >
@@ -253,7 +253,7 @@ export function TrackShipmentPage() {
 
                 {/* Courier card */}
                 <div
-                  className={`${styles.courierCard} dpmn-card-interactive dpmn-card-orange`}
+                  className={`${styles.courierCard} dpmn-card-playful card-2 dpmn-card-orange`}
                   onMouseEnter={() => setHoveredCardColor(DPMNcoloring.orange)}
                   onMouseLeave={() => setHoveredCardColor(null)}
                 >
@@ -279,7 +279,7 @@ export function TrackShipmentPage() {
 
                 {/* Delivery window card */}
                 <div
-                  className={`${styles.windowCard} dpmn-card-interactive dpmn-card-lime`}
+                  className={`${styles.windowCard} dpmn-card-playful card-3 dpmn-card-lime`}
                   onMouseEnter={() => setHoveredCardColor(DPMNcoloring.lime)}
                   onMouseLeave={() => setHoveredCardColor(null)}
                 >

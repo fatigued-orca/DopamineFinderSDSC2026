@@ -225,12 +225,14 @@ export function WishlistPage() {
                 <div className={styles.itemsGrid}>
                   {visibleItems.map((item, index) => {
                     const cardColor = CARD_BORDER_COLORS[index % CARD_BORDER_COLORS.length];
+                    const rotateClass = `card-${(index % 4) + 1}`;
                     return (
                     <WishlistCard
                       key={item.id}
                       item={item}
                       boards={boards}
                       borderColor={cardColor}
+                      rotateClass={rotateClass}
                       onHoverChange={(isHovering) => setHoveredCardColor(isHovering ? cardColor : null)}
                       onMoveToBoard={async (boardId) => {
                         const board = boards.find((b) => b.id === boardId);
@@ -385,6 +387,7 @@ function WishlistCard({
   item,
   boards,
   borderColor,
+  rotateClass,
   onHoverChange,
   onMoveToBoard,
   onRequestRemove,
@@ -394,6 +397,7 @@ function WishlistCard({
   item: WishlistItemView;
   boards: WishlistBoard[];
   borderColor: string;
+  rotateClass: string;
   onHoverChange: (isHovering: boolean) => void;
   onMoveToBoard: (boardId: string) => void;
   onRequestRemove: () => void;
@@ -421,7 +425,7 @@ function WishlistCard({
 
   return (
     <div
-      className={`${styles.card} dpmn-card-interactive`}
+      className={`${styles.card} dpmn-card-playful ${rotateClass}`}
       style={{ borderColor, boxShadow: `4px 4px 0 ${borderColor}` }}
       onMouseEnter={() => onHoverChange(true)}
       onMouseLeave={() => onHoverChange(false)}

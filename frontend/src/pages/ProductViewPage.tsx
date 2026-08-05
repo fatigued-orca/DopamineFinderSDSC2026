@@ -301,7 +301,7 @@ export function ProductViewPage() {
 					<div className={styles.grid}>
 						<section className={styles.leftColumn}>
 							<div
-								className={`${styles.imagePanel} dpmn-card-interactive dpmn-card-orange`}
+								className={`${styles.imagePanel} dpmn-card-playful card-1 dpmn-card-orange`}
 								onMouseEnter={() => setHoveredCardColor(DPMNcoloring.orange)}
 								onMouseLeave={() => setHoveredCardColor(null)}
 							>
@@ -316,7 +316,7 @@ export function ProductViewPage() {
 							</div>
 
 							<div
-								className={`${styles.actionPanel} dpmn-card-interactive dpmn-card-pink`}
+								className={`${styles.actionPanel} dpmn-card-playful card-2 dpmn-card-pink`}
 								onMouseEnter={() => setHoveredCardColor(DPMNcoloring.pink)}
 								onMouseLeave={() => setHoveredCardColor(null)}
 							>
@@ -386,7 +386,7 @@ export function ProductViewPage() {
 
 						<section className={styles.rightPanel}>
 							<div
-								className={`${styles.infoCard} dpmn-card-interactive dpmn-card-gold`}
+								className={`${styles.infoCard} dpmn-card-playful card-3 dpmn-card-gold`}
 								onMouseEnter={() => setHoveredCardColor(DPMNcoloring.gold)}
 								onMouseLeave={() => setHoveredCardColor(null)}
 							>

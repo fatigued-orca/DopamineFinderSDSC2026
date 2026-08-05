@@ -221,6 +221,7 @@ export function PublicWishlistPage() {
                       key={item.id}
                       item={item}
                       borderColor={CARD_BORDER_COLORS[index % CARD_BORDER_COLORS.length]}
+                      rotateClass={`card-${(index % 4) + 1}`}
                       onHoverChange={(isHovering) =>
                         setHoveredCardColor(isHovering ? CARD_BORDER_COLORS[index % CARD_BORDER_COLORS.length] : null)
                       }
@@ -255,6 +256,7 @@ function CenteredMessage({ text }: { text: string }) {
 function PublicWishlistCard({
   item,
   borderColor,
+  rotateClass,
   onHoverChange,
   myUserId,
   myBoards,
@@ -268,6 +270,7 @@ function PublicWishlistCard({
 }: {
   item: WishlistItemView;
   borderColor: string;
+  rotateClass: string;
   onHoverChange: (isHovering: boolean) => void;
   myUserId: string | null;
   myBoards: WishlistBoard[];
@@ -300,7 +303,7 @@ function PublicWishlistCard({
 
   return (
     <div
-      className={`${styles.card} dpmn-card-interactive`}
+      className={`${styles.card} dpmn-card-playful ${rotateClass}`}
       style={{ borderColor, boxShadow: `4px 4px 0 ${borderColor}` }}
       onMouseEnter={() => onHoverChange(true)}
       onMouseLeave={() => onHoverChange(false)}
@@ -397,7 +400,6 @@ function PublicWishlistCard({
               className={`${styles.cartButton} dpmn-button dpmn-button-dark dpmn-button-pill`}
               onClick={() => onAddToCart(cartQuantity, cartButtonRef.current)}
             >
-              <CartIcon color="white" size={13} />
               Add to Cart
             </button>
           </div>
