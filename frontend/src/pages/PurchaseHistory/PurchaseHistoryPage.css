@@ -742,6 +742,10 @@
     align-items: flex-start;
   }
 
+  .purchase-history-page .dpmn-card-playful:hover {
+    transform: translate(-2px, -2px);
+  }
+
   .history-search-card {
     grid-template-columns: 1fr;
   }
