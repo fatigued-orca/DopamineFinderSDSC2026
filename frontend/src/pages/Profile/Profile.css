@@ -535,14 +535,16 @@
   font-size: clamp(2rem, 5vw, 3.25rem);
 }
 
+@media (max-width: 1270px) {
+  .profile-page .dpmn-card-playful:hover {
+    transform: translate(-2px, -2px);
+  }
+}
+
 /* Styling for different screen sizes */
 @media (max-width: 960px) {
   .profile-top-grid {
     grid-template-columns: 1fr;
-  }
-
-  .profile-page .dpmn-card-playful:hover {
-    transform: translate(-2px, -2px);
   }
 
   .profile-stats-card {
