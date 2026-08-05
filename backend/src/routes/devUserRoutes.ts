@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { listUsers } from '../controllers/devUserController';
-import { deleteScavengerHuntCompletion } from '../controllers/scavengerHuntCompletionController';
+import { deleteScavengerHuntCompletion } from '../controllers/scavengerHuntController';
 
 const devUserRoutes = Router();
 
