@@ -7,6 +7,14 @@
 
 .purchase-history-shell > * {
   position: relative;
+}
+
+.purchase-history-shell > nav,
+.purchase-history-shell > header {
+  z-index: 100;
+}
+
+.purchase-history-page {
   z-index: 1;
 }
 
@@ -28,7 +36,7 @@
 
 .purchase-page-message {
   display: flex;
-  min-height: 24rem;
+  min-height: 18rem;
   flex-direction: column;
   align-items: center;
   justify-content: center;
@@ -37,9 +45,25 @@
   text-align: center;
 }
 
-.purchase-page-message h1 {
-  font-size: clamp(2rem, 5vw, 3.25rem);
+.purchase-page-message-wrapper {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding-top: var(--space-2);
 }
+
+.purchase-page-message {
+  width: min(100%, 42rem);
+  min-height: 20rem;
+  margin-inline: auto;
+  padding: var(--space-7);
+}
+
+.purchase-page-message h1 {
+  /* font-size: clamp(2rem, 5vw, 3.25rem); */
+  font-size: clamp(1.75rem, 4vw, 2.5rem);
+}
+
 
 .purchase-message-icon {
   display: grid;
