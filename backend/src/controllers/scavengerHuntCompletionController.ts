@@ -38,7 +38,10 @@ export const getActiveCompletionForUser = asyncHandler(async (request: Request, 
   try {
     const userId = (request as AuthenticatedRequest).userId;
     const completion = await getActiveScavengerHuntCompletionForUser(userId);
-    
+    if(completion === null) {
+      response.status(200).json(null);
+      return;
+    }
     if (!completion) {
       response.status(404).json({ message: 'No active scavenger hunt completion found for this user' });
       return;

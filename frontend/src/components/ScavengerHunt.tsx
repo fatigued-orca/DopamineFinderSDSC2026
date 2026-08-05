@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { request } from '../api/client';
+import { scavengerHuntApi } from '../api/scavengerHunt';
 
 export function ScavengerHunt() {
   const [isStarted, setIsStarted] = useState(false);
@@ -34,12 +35,25 @@ export function ScavengerHunt() {
     }
   };
 
-  // When component is started, fetch hint
-  useEffect(() => {
-    if (isStarted && !isFound) {
-      fetchScavengerHuntHint();
+  // Check if user has already completed the current scavenger hunt
+  const checkUserCompletion = async () => {
+    try {
+      const completionData = await scavengerHuntApi.checkCompletion();
+      if(completionData === null) setIsFound(false);
+      else setIsFound(true);
+    } catch (err) {
+      setError('Failed to check scavenger hunt completion');
+      console.error('Error checking scavenger hunt completion:', err);
     }
-  }, [isStarted, isFound]);
+  };
+
+  // When component is started, fetch hint and check completion
+  useEffect(() => {
+    if (isStarted) {
+      fetchScavengerHuntHint();
+      checkUserCompletion();
+    }
+  }, [isStarted]);
 
   if (!isStarted) {
     return (
@@ -90,15 +104,6 @@ export function ScavengerHunt() {
                   {hint}
                 </p>
               </div>
-              
-              <div className="flex justify-center">
-                <button
-                  onClick={() => setIsFound(true)}
-                  className="dpmn-button dpmn-button-outline-pink"
-                >
-                  Debug: Mark as found
-                </button>
-              </div>
             </>
           )}
         </div>
@@ -117,14 +122,6 @@ export function ScavengerHunt() {
         <p>
           Come back in <span className="font-bold">24 hours, 0 minutes</span> for tomorrow's scavenger hunt!
         </p>
-        <div className="flex justify-center">
-          <button
-            onClick={() => setIsFound(false)}
-            className="dpmn-button dpmn-button-outline-pink"
-          >
-            Debug: Reset to hunt mode
-          </button>
-        </div>
       </div>
     </div>
   );
