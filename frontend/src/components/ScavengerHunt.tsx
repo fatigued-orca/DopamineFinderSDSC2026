@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { request } from '../api/client';
 import { scavengerHuntApi } from '../api/scavengerHunt';
 
 export function ScavengerHunt() {
@@ -9,6 +8,8 @@ export function ScavengerHunt() {
   const [timeRemaining, setTimeRemaining] = useState<{hours: number, minutes: number} | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [completedHuntItem, setCompletedHuntItem] = useState<string | null>(null);
+  const [completedHuntItemImageURL, setCompletedHuntItemImageURL] = useState<string | null>(null);
 
   // Fetch scavenger hunt hint and time remaining from backend
   const fetchScavengerHuntHint = async () => {
@@ -16,8 +17,7 @@ export function ScavengerHunt() {
     setError(null);
     
     try {
-      const data = await request<{ hint?: string | null; timeRemaining?: {hours: number, minutes: number}; expiresAt?: string }>('/api/scavenger-hunt/hint');
-      
+      const data = await scavengerHuntApi.getHint();
       // Handle empty or invalid responses
       if (!data || !data.hint) {
         setHint(null);
@@ -39,13 +39,36 @@ export function ScavengerHunt() {
   const checkUserCompletion = async () => {
     try {
       const completionData = await scavengerHuntApi.checkCompletion();
-      if(completionData === null) setIsFound(false);
-      else setIsFound(true);
+      if(completionData === null) {
+        setIsFound(false);
+        setCompletedHuntItem(null);
+        setCompletedHuntItemImageURL(null);
+      }
+      else {
+        const huntItemDetails = await scavengerHuntApi.getHuntItemDetails();
+        setCompletedHuntItem(huntItemDetails.productName || null);
+        setCompletedHuntItemImageURL(huntItemDetails.productImageURL || null);
+        setIsFound(true);
+      }
     } catch (err) {
       setError('Failed to check scavenger hunt completion');
       console.error('Error checking scavenger hunt completion:', err);
     }
   };
+
+  useEffect(() => {
+    // Check if user has already started the scavenger hunt session
+    const checkIfStarted = async () => {
+      try {
+        const response = await scavengerHuntApi.isScavengerHuntStarted();
+        setIsStarted(response.started);
+      } catch (err) {
+        console.error('Error checking if scavenger hunt started:', err);
+      }
+    };
+
+    checkIfStarted();
+  }, []);
 
   // When component is started, fetch hint and check completion
   useEffect(() => {
@@ -61,7 +84,7 @@ export function ScavengerHunt() {
         <h4 className="dpmn-section-title text-center" style={{ padding:'20px'}}>Daily Scavenger Hunt</h4>
         <div className="flex justify-center items-center h-full">
           <button
-            onClick={() => setIsStarted(true)}
+            onClick={async () => await scavengerHuntApi.startScavengerHuntSession().then(() => setIsStarted(true))}
             className="dpmn-button dpmn-button-primary dpmn-button-large"
           >
             Start today's challenge
@@ -117,10 +140,21 @@ export function ScavengerHunt() {
       <div className="flex flex-col gap-4">
         <p className="text-center">
           You found today's item: 
-          <span className="font-bold">Placeholder item</span>. 
         </p>
-        <p>
-          Come back in <span className="font-bold">24 hours, 0 minutes</span> for tomorrow's scavenger hunt!
+        <div className="flex flex-col items-center">
+          {completedHuntItemImageURL ? (
+            <img 
+              src={completedHuntItemImageURL} 
+              alt={completedHuntItem || "Scavenger hunt item"}
+              className="w-32 h-32 object-contain mb-2"
+            />
+          ) : null}
+          <p className="font-bold">
+            {completedHuntItem}
+          </p>
+        </div>
+        <p className="text-center">
+          Come back tomorrow for the next scavenger hunt!
         </p>
       </div>
     </div>

@@ -1,6 +1,6 @@
 import mongoose, { Schema } from 'mongoose';
 
-export interface ScavengerChallenge{
+export interface ScavengerHunt{
   _id: mongoose.Types.ObjectId;
   date: Date;
   productId: mongoose.Types.ObjectId;
@@ -9,7 +9,7 @@ export interface ScavengerChallenge{
   expiresAt: Date;
 }
 
-const ScavengerChallengeSchema: Schema = new Schema({
+const ScavengerHuntSchema: Schema = new Schema({
   date: {
     type: Date,
     required: true
@@ -34,4 +34,4 @@ const ScavengerChallengeSchema: Schema = new Schema({
   }
 });
 
-export default mongoose.model<ScavengerChallenge>('ScavengerChallenge', ScavengerChallengeSchema);
+export default mongoose.model<ScavengerHunt>('ScavengerHuntModel', ScavengerHuntSchema);

@@ -4,18 +4,19 @@ import {
   getScavengerHuntCompletionCountByUser,
   getActiveScavengerHuntCompletionForUser,
 } from '../services/scavengerHuntCompletionService';
-import ScavengerChallengeModel from '../models/scavengerChallenge';
+import ScavengerHuntModel from '../models/scavengerHunt';
 import scavengerHuntCompletionModel from '../models/scavengerHuntCompletion';
+import ScavengerHuntSession from '../models/scavengerHuntSession';
 import { asyncHandler } from '../utils/asyncHandler';
 import type { AuthenticatedRequest } from '../middleware/requireAuth';
 import { Types } from 'mongoose';
 import { ProductModel } from '../models/productModel';
 import { createScavengerHuntChallenge } from '../services/scavengerHuntService';
 
-// GET /scavenger-hunt - Fetch all current ScavengerChallenge documents. Development use only, not used in production.
+// GET /scavenger-hunt - Fetch all current ScavengerHunt documents. Development use only, not used in production.
 export const getAllChallenges = asyncHandler(async (request: Request, response: Response) => {
   try {
-    const challenges = await ScavengerChallengeModel.find({});
+    const challenges = await ScavengerHuntModel.find({});
     response.status(200).json(challenges);
   } catch (error) {
     response.status(500).json({ message: 'Error fetching scavenger hunt challenges', error });
@@ -26,7 +27,7 @@ export const getAllChallenges = asyncHandler(async (request: Request, response: 
 export const getHint = asyncHandler(async (request: Request, response: Response) => {
   try {
     // Find the most recent scavenger hunt challenge
-    const currentChallenge = await ScavengerChallengeModel.findOne({}).sort({ date: -1 });
+    const currentChallenge = await ScavengerHuntModel.findOne({}).sort({ date: -1 });
     
     if (!currentChallenge) {
       response.status(404).json({ message: 'No current scavenger hunt challenge found' });
@@ -81,20 +82,61 @@ export const createChallenge = asyncHandler(async (request: Request, response: R
   }
 });
 
+// GET /scavenger-hunt/started - Check if user has started the current scavenger hunt challenge (requires authentication)
+export const isScavengerHuntStarted = asyncHandler(async (request: Request, response: Response) => {
+  try {
+    const userId = (request as AuthenticatedRequest).userId;
+    const sessions = await ScavengerHuntSession.find({ userId: new Types.ObjectId(userId) });
+    response.status(200).json({ started: sessions.length > 0 });
+  } catch (error) {
+    response.status(500).json({ message: 'Error checking if scavenger hunt started', error });
+  }
+});
+
+// POST /scavenger-hunt/start - Start a new scavenger hunt session for the user (requires authentication)
+export const startScavengerHuntSession = asyncHandler(async (request: Request, response: Response) => {
+  try {
+    const userId = (request as AuthenticatedRequest).userId;
+    const sessions = await ScavengerHuntSession.find({ userId: new Types.ObjectId(userId) });
+    if (sessions.length > 0) {
+      response.status(400).json({ message: 'User has already started a scavenger hunt session' });
+      return;
+    }
+    const newSession = await ScavengerHuntSession.create({ userId: new Types.ObjectId(userId) } as any);
+    response.status(201).json(newSession);
+  } catch (error) {
+    response.status(500).json({ message: 'Error starting scavenger hunt session', error });
+  }
+});
+
 // GET /scavenger-hunt/current - Fetch the current scavenger hunt challenge
-export const getCurrentChallenge = asyncHandler(async (request: Request, response: Response) => {
+export const getCurrentChallengeDetails = asyncHandler(async (request: Request, response: Response) => {
   try {
     const completion = await getActiveScavengerHuntCompletionForUser((request as AuthenticatedRequest).userId);
     if(!completion){
       response.status(404).json({ message: 'User needs to have completed the current scavenger hunt to request the current challenge' });
       return;
     }
-    const currentChallenge = await ScavengerChallengeModel.findOne({}).sort({ date: -1 });
+    const currentChallenge = await ScavengerHuntModel.findOne({}).sort({ date: -1 });
     if (!currentChallenge) {
       response.status(404).json({ message: 'No current scavenger hunt challenge found' });
       return;
     }
-    response.status(200).json(currentChallenge);
+    // Get the product referenced by this challenge
+    const product = await ProductModel.findById(currentChallenge.productId);
+    
+    if (!product) {
+      response.status(404).json({ message: 'Product not found' });
+      return;
+    }
+    
+    // Create currentChallengeDetails with product name and image URL
+    const currentChallengeDetails = {
+      productName: product.name,
+      productImageURL: product.listingImageURL
+    };
+    
+    response.status(200).json(currentChallengeDetails);
   } catch (error) {
     response.status(500).json({ message: 'Error fetching current scavenger hunt challenge', error });
   }

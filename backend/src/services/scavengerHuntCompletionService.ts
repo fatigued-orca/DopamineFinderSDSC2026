@@ -1,14 +1,12 @@
 import scavengerHuntCompletionModel from '../models/scavengerHuntCompletion';
-import ScavengerChallengeModel from '../models/scavengerChallenge';
+import ScavengerHuntModel from '../models/scavengerHunt';
 import { addExperience } from './userCurrencyService';
 import mongoose from 'mongoose';
 import { Types } from 'mongoose';
 
 // Fetch all scavenger hunt completions
 export async function getAllScavengerHuntCompletions() {
-  return await scavengerHuntCompletionModel.find({})
-    .populate('userId', 'username email')
-    .populate('scavengerChallengeId', 'date productId rewardXP expiresAt');
+  return await scavengerHuntCompletionModel.find({});
 }
 
 // Fetch the number of total scavenger hunt completions for a particular user
@@ -20,7 +18,7 @@ export async function getScavengerHuntCompletionCountByUser(userId: string) {
 // Fetch scavenger hunt completion for a particular user for currently active scavenger hunt
 export async function getActiveScavengerHuntCompletionForUser(userId: string) {
   // Find the most recent scavenger hunt challenge
-  const currentChallenge = await ScavengerChallengeModel.findOne({}).sort({ date: -1 });
+  const currentChallenge = await ScavengerHuntModel.findOne({}).sort({ date: -1 });
   
   if (!currentChallenge) {
     return null;
@@ -29,17 +27,14 @@ export async function getActiveScavengerHuntCompletionForUser(userId: string) {
   // Find if the user has completed this challenge
   const completion = await scavengerHuntCompletionModel.findOne({
     userId: new Types.ObjectId(userId),
-    scavengerChallengeId: currentChallenge._id
+    ScavengerHuntId: currentChallenge._id
   });
   
   if (!completion) {
     return null;
   }
-  
   // Populate the completion with user and challenge details
   return await scavengerHuntCompletionModel.findById(completion._id)
-    .populate('userId', 'username email')
-    .populate('scavengerChallengeId', 'date productId rewardXP expiresAt');
 }
 
 // Record a scavenger hunt completion for a user. false if completion exists already
@@ -48,7 +43,7 @@ export async function recordScavengerHuntCompletion(userId: string, challengeId:
     // Check if user has already completed this challenge
     const existingCompletion = await scavengerHuntCompletionModel.findOne({
       userId: new Types.ObjectId(userId),
-      scavengerChallengeId: new Types.ObjectId(challengeId)
+      ScavengerHuntId: new Types.ObjectId(challengeId)
     });
 
     if (existingCompletion) {
@@ -59,7 +54,7 @@ export async function recordScavengerHuntCompletion(userId: string, challengeId:
     // Create new completion record
     await scavengerHuntCompletionModel.create({
       userId: new Types.ObjectId(userId),
-      scavengerChallengeId: new Types.ObjectId(challengeId)
+      ScavengerHuntId: new Types.ObjectId(challengeId)
     });
 
     await addExperience(userId, expReward); // Add 100 XP to the user for completing the scavenger hunt challenge

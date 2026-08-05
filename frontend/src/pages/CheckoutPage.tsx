@@ -13,6 +13,7 @@ import type { Address } from '../types/address';
 import type { OrderView } from '../types/order';
 import type { ShipmentView } from '../types/shipment';
 import styles from './CheckoutPage.module.css';
+import { scavengerHuntApi } from '@/api/scavengerHunt';
 
 const EMPTY_ADDRESS: Address = { line1: '', city: '', state: '', zip: '' };
 
@@ -158,14 +159,15 @@ export function CheckoutPage() {
 
     try {
       const result = await placeCheckout(address);
+
       if (result.userCompletedChallenge) {
         const productName = result.scavengerHuntProductName ?? 'Unknown product';
         setPendingScavengerHuntToast(`You found today's scavenger hunt item: ${productName}!`);
         console.log(
           `SUCCESS: Checkout response confirmed the daily scavenger hunt target: ${productName}`,
-        );
+        );    
       }
-
+      
       setPlacedOrder(result.order);
       setShipments(result.shipments);
       publishCartCount(0);

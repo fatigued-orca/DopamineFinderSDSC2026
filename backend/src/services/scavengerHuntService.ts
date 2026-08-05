@@ -1,5 +1,6 @@
 import { ProductModel } from '../models/productModel';
-import ScavengerChallengeModel from '../models/scavengerChallenge';
+import ScavengerHuntModel from '../models/scavengerHunt';
+import ScavengerHuntSession from '../models/scavengerHuntSession';
 import mongoose from 'mongoose';
 import { Types } from 'mongoose';
 
@@ -30,7 +31,9 @@ async function selectRandomProduct(){
 
 export async function createScavengerHuntChallenge() {
     // Clear all existing scavenger challenge documents
-    await ScavengerChallengeModel.deleteMany({});
+    await ScavengerHuntModel.deleteMany({});
+    // Clear all existing scavenger hunt session documents
+    await ScavengerHuntSession.deleteMany({});
     
     // Select a random product with hints
     const productId = await selectRandomProduct();
@@ -44,7 +47,7 @@ export async function createScavengerHuntChallenge() {
     expiresAt.setHours(expiresAt.getHours() + 24);
     
     // Create new scavenger challenge using Mongoose create function
-    const challenge = await ScavengerChallengeModel.create({
+    const challenge = await ScavengerHuntModel.create({
         date: new Date(),
         productId: productId,
         rewardXP: defaultRewardEXP,
@@ -52,4 +55,8 @@ export async function createScavengerHuntChallenge() {
     });
     
     return challenge;
+}
+
+export async function findScavengerHuntSessionsByUserId(userId: string) {
+  return await ScavengerHuntSession.find({ userId: new mongoose.Types.ObjectId(userId) });
 }

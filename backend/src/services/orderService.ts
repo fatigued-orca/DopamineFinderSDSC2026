@@ -8,8 +8,8 @@ import type { Address } from '../types/address';
 import type { OrderItemInput } from '../types/orderTypes';
 import { HttpError } from '../utils/httpError';
 import { recordScavengerHuntCompletion } from './scavengerHuntCompletionService';
-import ScavengerChallengeModel from '../models/scavengerChallenge';
-import scavengerHuntCompletionModel from '../models/scavengerHuntCompletion';
+import ScavengerHuntModel from '../models/scavengerHunt';
+import { findScavengerHuntSessionsByUserId } from './scavengerHuntService';
 
 function pad(num: number, size = 2) {
     return num.toString().padStart(size, '0');
@@ -68,6 +68,20 @@ export async function createOrder(userId: string, shippingAddress: Address, item
     });
 
     await UserModel.findByIdAndUpdate(userId, { $push: { orders: order._id } }).exec();
+
+    // Check if the user has started the scavenger hunt session before checking for completion
+    const hasScavengerHuntSession = await findScavengerHuntSessionsByUserId(userId);
+    if(!hasScavengerHuntSession || hasScavengerHuntSession.length === 0) {
+        console.log(`User ${userId} has not started the scavenger hunt session. Skipping scavenger hunt completion check.`);
+        return {
+            order: toOrderSummary(order),
+            shipments,
+            hasScavengerHuntTarget: false,
+            scavengerHuntProductName: null,
+            scavengerHuntProductImageURL: null,
+            userCompletedChallenge: false
+        };
+    }
 
     // Check if the order contains the daily scavenger hunt target
     const currentChallenge = await checkForScavengerHuntTarget(order, items);
@@ -160,7 +174,7 @@ export async function getAllOrders() {
 async function checkForScavengerHuntTarget(order: any, items: OrderItemInput[]) {
     try {
         // Get the current scavenger hunt challenge
-        const currentChallenge = await ScavengerChallengeModel.findOne({}).sort({ date: -1 });
+        const currentChallenge = await ScavengerHuntModel.findOne({}).sort({ date: -1 });
 
         if (!currentChallenge) {
             return null;
