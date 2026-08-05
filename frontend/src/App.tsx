@@ -8,12 +8,12 @@ import LoggedIn from "./pages/LoggedIn";
 import Login from "./pages/Login";
 import { ProductViewPage } from "./pages/ProductViewPage";
 import Register from "./pages/Register";
-import ProfilePage from "./pages/Profile/Profile";
 import { TrackShipmentPage } from "./pages/TrackShipmentPage";
 import { ProductListingPage } from "./pages/ProductListingPage";
 import { WishlistPage } from "./pages/WishlistPage";
 import { PublicWishlistPage } from "./pages/PublicWishlistPage";
 import { FriendsPage } from "./pages/FriendsPage";
+import ProfilePage from "./pages/Profile/Profile";
 // (Avalon's location tracker imports will be here too)
 
 function App() {
