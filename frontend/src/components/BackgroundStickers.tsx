@@ -21,8 +21,6 @@ const SKY_BASE_COLOR = "#8ecbfa";
 // neutral; any other hex gives the whole sky a subtle color tint.
 const SKY_PATCH_TINT = "#ffffff96";
 
-// Soft irregular tinted patches scattered over a base color, so the page
-// reads as a mostly-solid sky rather than a flat top-to-bottom fade.
 function skyBackground(baseColor: string): string {
   const patch = (opacity: number) => `color-mix(in srgb, ${SKY_PATCH_TINT} ${opacity * 100}%, transparent)`;
   return [
@@ -40,7 +38,6 @@ function skyBackground(baseColor: string): string {
 // invisible (original grayscale), 1 fully hides the shading under a flat fill.
 // CLOUD_TINT_DEFAULT is used when nothing is hovered; while a card is
 // hovered the clouds tint to that card's color instead (see `hoverColor`).
-// const CLOUD_TINT_DEFAULT = "#ffa1b7d7";
 const CLOUD_TINT_DEFAULT = "#ffffffd7";
 const CLOUD_TINT_STRENGTH = 0.7;
 
@@ -266,12 +263,10 @@ function StickerEl({
 }
 
 // Bundles the whole decorative backdrop so any page can get all three just by wrapping its content.
-// Pages that manage their own background (e.g. a light/dark theme system)
-// should leave `showSky` off; the sky layer is fully transparent by default
-// so it never covers anything the page already draws.
+// The sky and clouds are on by default; pages that manage their own background, can pass `showSky={false}` to opt out.
 export function BackgroundStickers({
   isDark,
-  showSky = false,
+  showSky = true,
   hoverColor,
   children,
 }: {

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import { Navbar } from '../components/Navbar';
 import { BackgroundStickers } from '../components/BackgroundStickers';
 import { BoxIcon, HeartIcon, StarIcon } from '../components/icons';
@@ -23,6 +23,7 @@ const DEFAULT_RATING = 'No ratings yet';
 
 export function ProductViewPage() {
 	const { productId } = useParams<{ productId: string }>();
+	const navigate = useNavigate();
 	const [product, setProduct] = useState<ProductView | null>(null);
 	const [isLoading, setIsLoading] = useState(true);
 	const [error, setError] = useState<string | null>(null);
@@ -226,6 +227,23 @@ export function ProductViewPage() {
 			});
 	}
 
+	// "Buy Now" reuses the same cart pipeline as "Add to Cart" — it puts the
+	// item on the server-side cart and jumps straight to checkout.
+	function handleBuyNow(): void {
+		if (!product) {
+			return;
+		}
+
+		addCartItem(product.id, quantity)
+			.then((response) => {
+				publishCartCount(response.cart.itemCount);
+				navigate('/checkout');
+			})
+			.catch((error) => {
+				showToast(error instanceof ApiError ? error.message : 'Something went wrong. Please try again.');
+			});
+	}
+
 	const wishlistEntry = product ? wishlistItems.find((item) => item.productId === product.id) : undefined;
 
 	function handleOpenWishlistMenu(): void {
@@ -347,7 +365,11 @@ export function ProductViewPage() {
 								</div>
 
 								<div className={styles.buttonRow}>
-									<button type="button" className={`${styles.buyButton} dpmn-button dpmn-button-pink dpmn-button-pill`}>
+									<button
+										type="button"
+										className={`${styles.buyButton} dpmn-button dpmn-button-pink dpmn-button-pill`}
+										onClick={handleBuyNow}
+									>
 										Buy Now
 									</button>
 									<button
