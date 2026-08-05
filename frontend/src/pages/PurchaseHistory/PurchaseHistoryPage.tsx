@@ -8,14 +8,12 @@ import "./PurchaseHistoryPage.css";
 const API_BASE_URL = "http://localhost:4000/api/purchase-history";
 
 const ORDERS_PER_PAGE = 5;
-const PAGE_BUTTON_COUNT = 3;
 
 export default function PurchaseHistoryPage() {
   const navigate = useNavigate();
   const [orders, setOrders] = useState<PurchaseHistoryOrder[]>([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
-  const [pageWindowStart, setPageWindowStart] = useState(1);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -84,67 +82,22 @@ export default function PurchaseHistoryPage() {
 
   useEffect(() => {
     setCurrentPage(1);
-    setPageWindowStart(1);
   }, [searchTerm]);
 
   useEffect(() => {
     if (currentPage > totalPages) {
       setCurrentPage(totalPages);
     }
+  }, [currentPage, totalPages]);
 
-    const maximumWindowStart = Math.max(
-      1,
-      totalPages - PAGE_BUTTON_COUNT,
+  function goToPreviousPage() {
+    setCurrentPage((previousPage) => Math.max(1, previousPage - 1));
+  }
+
+  function goToNextPage() {
+    setCurrentPage((previousPage) =>
+      Math.min(totalPages, previousPage + 1),
     );
-
-    if (pageWindowStart > maximumWindowStart) {
-      setPageWindowStart(maximumWindowStart);
-    }
-  }, [currentPage, pageWindowStart, totalPages]);
-
-  const displayedPageNumbers = Array.from(
-    {
-      length: Math.min(PAGE_BUTTON_COUNT, totalPages),
-    },
-    (_, index) => pageWindowStart + index,
-  ).filter(
-    (pageNumber) =>
-      pageNumber <= totalPages &&
-      (totalPages <= PAGE_BUTTON_COUNT + 1 || pageNumber < totalPages),
-  );
-
-  const finalPageIsSeparate =
-    totalPages > PAGE_BUTTON_COUNT &&
-    !displayedPageNumbers.includes(totalPages);
-
-  const canAdvanceWindow =
-    displayedPageNumbers.length > 0 &&
-    displayedPageNumbers[displayedPageNumbers.length - 1] < totalPages - 1;
-
-  function selectPage(pageNumber: number) {
-    setCurrentPage(pageNumber);
-  }
-
-  function advancePageWindow() {
-    if (!canAdvanceWindow) {
-      return;
-    }
-
-    const nextWindowStart = pageWindowStart + 1;
-
-    setPageWindowStart(nextWindowStart);
-    setCurrentPage(nextWindowStart);
-  }
-
-  function movePageWindowBack() {
-    if (pageWindowStart <= 1) {
-      return;
-    }
-
-    const previousWindowStart = pageWindowStart - 1;
-
-    setPageWindowStart(previousWindowStart);
-    setCurrentPage(previousWindowStart);
   }
 
   if (isLoading) {
@@ -357,55 +310,31 @@ export default function PurchaseHistoryPage() {
           className="history-pagination"
           aria-label="Purchase history pages"
         >
-          {pageWindowStart > 1 && (
-            <button
-              type="button"
-              className="pagination-button pagination-arrow"
-              aria-label="Show previous page numbers"
-              onClick={movePageWindowBack}
-            >
-              ←
-            </button>
-          )}
+          <button
+            type="button"
+            className="pagination-button pagination-navigation-button"
+            disabled={currentPage === 1}
+            onClick={goToPreviousPage}
+          >
+            Previous
+          </button>
 
-          {displayedPageNumbers.map((pageNumber) => (
-            <button
-              type="button"
-              key={pageNumber}
-              className={`pagination-button ${
-                currentPage === pageNumber ? "active" : ""
-              }`}
-              aria-current={currentPage === pageNumber ? "page" : undefined}
-              onClick={() => selectPage(pageNumber)}
-            >
-              {pageNumber}
-            </button>
-          ))}
+          <span
+            className="pagination-page-status"
+            aria-live="polite"
+            aria-atomic="true"
+          >
+            Page {currentPage} of {totalPages}
+          </span>
 
-          {canAdvanceWindow && (
-            <button
-              type="button"
-              className="pagination-button pagination-arrow"
-              aria-label="Show next page numbers"
-              onClick={advancePageWindow}
-            >
-              <span aria-hidden="true">…</span>
-              <span aria-hidden="true">→</span>
-            </button>
-          )}
-
-          {finalPageIsSeparate && (
-            <button
-              type="button"
-              className={`pagination-button ${
-                currentPage === totalPages ? "active" : ""
-              }`}
-              aria-current={currentPage === totalPages ? "page" : undefined}
-              onClick={() => selectPage(totalPages)}
-            >
-              {totalPages}
-            </button>
-          )}
+          <button
+            type="button"
+            className="pagination-button pagination-navigation-button"
+            disabled={currentPage === totalPages}
+            onClick={goToNextPage}
+          >
+            Next
+          </button>
         </nav>
       )}
     </PurchaseHistoryPageFrame>
