@@ -132,7 +132,7 @@ export function TrackShipmentPage() {
 
               {/* ── Map card ── */}
               <div
-                className={`${styles.mapOuter} dpmn-card-playful card-4 dpmn-card-pink`}
+                className={`${styles.mapOuter} dpmn-card-interactive dpmn-card-pink`}
                 onMouseEnter={() => setHoveredCardColor(DPMNcoloring.pink)}
                 onMouseLeave={() => setHoveredCardColor(null)}
               >
@@ -253,7 +253,7 @@ export function TrackShipmentPage() {
 
                 {/* Courier card */}
                 <div
-                  className={`${styles.courierCard} dpmn-card-playful card-2 dpmn-card-orange`}
+                  className={`${styles.courierCard} dpmn-card-playful dpmn-card-orange`}
                   onMouseEnter={() => setHoveredCardColor(DPMNcoloring.orange)}
                   onMouseLeave={() => setHoveredCardColor(null)}
                 >
