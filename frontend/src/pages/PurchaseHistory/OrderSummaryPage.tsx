@@ -4,6 +4,7 @@ import { Navbar } from "../../components/Navbar";
 import { BackgroundStickers } from "../../components/BackgroundStickers";
 import type { OrderSummaryResponse, PurchaseHistoryOrder } from "../../types/purchaseHistory";
 import receiptIcon from "../../assets/receipt_icon.svg";
+import { DPMNcoloring } from "../../lib/dpmncoloring";
 import "./PurchaseHistoryPage.css";
 
 const API_BASE_URL = "http://localhost:4000/api/purchase-history";
@@ -16,6 +17,7 @@ export default function OrderSummaryPage() {
   const [order, setOrder] = useState<PurchaseHistoryOrder | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [hoveredCardColor, setHoveredCardColor] = useState<string | null>(null);
 
   useEffect(() => {
     async function fetchOrderSummary() {
@@ -61,7 +63,7 @@ export default function OrderSummaryPage() {
 
   if (isLoading) {
     return (
-      <OrderSummaryPageFrame>
+      <OrderSummaryPageFrame hoverColor={hoveredCardColor}>
         <section className="purchase-page-message dpmn-card dpmn-card-multicolor">
           <span className="purchase-message-icon" aria-hidden="true">
             ✦
@@ -79,7 +81,7 @@ export default function OrderSummaryPage() {
 
   if (error || !order) {
     return (
-      <OrderSummaryPageFrame>
+      <OrderSummaryPageFrame hoverColor={hoveredCardColor}>
         <section className="purchase-page-message dpmn-card dpmn-card-pink">
           <span className="purchase-message-icon purchase-message-icon-error" aria-hidden="true">
             !
@@ -104,7 +106,7 @@ export default function OrderSummaryPage() {
   const finalTotal = itemsTotal + shippingTotal;
 
   return (
-    <OrderSummaryPageFrame>
+    <OrderSummaryPageFrame hoverColor={hoveredCardColor}>
       <button
         type="button"
         className="history-back-link"
@@ -132,7 +134,10 @@ export default function OrderSummaryPage() {
           </p>
         </div>
 
-        <div className="order-summary-metadata">
+        <div className="order-summary-metadata"
+          onMouseEnter={() => setHoveredCardColor(DPMNcoloring.violet)}
+          onMouseLeave={() => setHoveredCardColor(null)}
+        >
           <div className="dpmn-card dpmn-card-violet dpmn-card-interactive">
             <span>Order ID</span>
             <strong className="dpmn-mono">{order.orderId}</strong>
@@ -156,7 +161,10 @@ export default function OrderSummaryPage() {
           </span>
         </header>
 
-        <div className="order-items-card dpmn-card dpmn-card-blue dpmn-card-playful card-3 small-scale">
+        <div className="order-items-card dpmn-card dpmn-card-blue dpmn-card-playful card-3 scale-small"
+          onMouseEnter={() => setHoveredCardColor(DPMNcoloring.blue)}
+          onMouseLeave={() => setHoveredCardColor(null)}
+        >
           {order.items.map((item, index) => {
             const itemTotal = item.priceAtPurchase * item.quantity;
             const formattedStatus = formatShipmentStatus(item.status);
@@ -228,7 +236,10 @@ export default function OrderSummaryPage() {
         </div>
       </section>
 
-      <section className="order-total-card dpmn-card dpmn-card-violet dpmn-card-playful card-4 small-scale">
+      <section className="order-total-card dpmn-card dpmn-card-violet dpmn-card-playful card-4 scale-small"
+        onMouseEnter={() => setHoveredCardColor(DPMNcoloring.violet)}
+        onMouseLeave={() => setHoveredCardColor(null)}
+      >
         <div className="order-total-heading">
           <div className="order-total-icon" aria-hidden="true">
             <img src={receiptIcon} alt="" />
@@ -264,13 +275,15 @@ export default function OrderSummaryPage() {
   );
 }
 
-function OrderSummaryPageFrame({
-  children,
-}: {
+function OrderSummaryPageFrame({ children, hoverColor = null }: {
   children: React.ReactNode;
+  hoverColor?: string | null;
 }) {
   return (
-    <BackgroundStickers isDark={false}>
+    <BackgroundStickers
+      isDark={false}
+      hoverColor={hoverColor}
+    >
       <div className="purchase-history-shell">
         <Navbar activeItem="Profile" />
         <main className="order-summary-page">{children}</main>

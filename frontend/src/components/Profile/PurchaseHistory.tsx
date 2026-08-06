@@ -19,6 +19,7 @@ export type Purchase = {
 
 type PurchaseHistoryProps = {
   purchases: Purchase[];
+  onHoverChange?: (isHovered: boolean) => void;
 };
 
 function getStatusClass(status: Purchase["status"]): string {
@@ -53,12 +54,14 @@ function getStatusIcon(status: Purchase["status"]): string {
   }
 }
 
-export default function PurchaseHistory({ purchases }: PurchaseHistoryProps) {
+export default function PurchaseHistory({ purchases, onHoverChange }: PurchaseHistoryProps) {
   const navigate = useNavigate();
 
   return (
-    <section className="dpmn-card dpmn-card-gold dpmn-card-playful 
-      card-3 scale-small purchase-history-card">
+    <section className="dpmn-card dpmn-card-gold dpmn-card-playful card-3 scale-small purchase-history-card"
+      onMouseEnter={() => onHoverChange?.(true)}
+      onMouseLeave={() => onHoverChange?.(false)}
+    >
       <header className="purchase-history-header">
         <div>
           <h2 className="dpmn-section-title">Purchase History</h2>

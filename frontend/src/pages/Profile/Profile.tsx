@@ -4,9 +4,8 @@ import { BackgroundStickers } from "../../components/BackgroundStickers";
 import ProfileHeader from "../../components/Profile/ProfileHeader";
 import ProfileInfoCard from "../../components/Profile/ProfileInfoCard";
 import ProfileStatsCard from "../../components/Profile/ProfileStatsCard";
-import PurchaseHistory, {
-  type Purchase,
-} from "../../components/Profile/PurchaseHistory";
+import PurchaseHistory, { type Purchase } from "../../components/Profile/PurchaseHistory";
+import { DPMNcoloring } from "../../lib/dpmncoloring";
 import "./Profile.css";
 
 type ProfileApiData = {
@@ -45,11 +44,12 @@ type PurchaseApiData = {
 const API_BASE_URL = "http://localhost:4000/api/profile";
 
 export default function Profile() {
-  const [profile, setProfile] = useState<ProfileApiData | null>(null);
-  const [stats, setStats] = useState<StatsApiData | null>(null);
-  const [purchases, setPurchases] = useState<Purchase[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+    const [profile, setProfile] = useState<ProfileApiData | null>(null);
+    const [stats, setStats] = useState<StatsApiData | null>(null);
+    const [purchases, setPurchases] = useState<Purchase[]>([]);
+    const [isLoading, setIsLoading] = useState(true);
+    const [error, setError] = useState<string | null>(null);
+    const [hoveredCardColor, setHoveredCardColor] = useState<string | null>(null);
 
   useEffect(() => {
     async function fetchProfileData() {
@@ -165,35 +165,45 @@ export default function Profile() {
   };
 
   return (
-    <ProfilePageFrame>
+    <ProfilePageFrame hoverColor={hoveredCardColor}>
       <ProfileHeader initials={initials} />
 
       <section className="profile-top-grid">
-        <ProfileInfoCard user={user} />
+        <ProfileInfoCard 
+            user={user} 
+            onHoverChange={(isHovered) => setHoveredCardColor(isHovered ? DPMNcoloring.pink : null) }
+        />
 
         <ProfileStatsCard
-          totalSpent={stats.totalSpent}
-          itemName={stats.mostExpensiveItem?.productName ?? "No purchases yet"}
-          itemPrice={stats.mostExpensiveItem?.priceAtPurchase ?? null}
-          itemImageURL={stats.mostExpensiveItem?.productImageURL}
-          productId={stats.mostExpensiveItem?.productId}
+            totalSpent={stats.totalSpent}
+            itemName={stats.mostExpensiveItem?.productName ?? "No purchases yet"}
+            itemPrice={stats.mostExpensiveItem?.priceAtPurchase ?? null}
+            itemImageURL={stats.mostExpensiveItem?.productImageURL}
+            productId={stats.mostExpensiveItem?.productId}
+            onHoverChange={(isHovered) => setHoveredCardColor(isHovered ? DPMNcoloring.blue : null) }
         />
       </section>
 
-      <PurchaseHistory purchases={purchases} />
+      <PurchaseHistory 
+        purchases={purchases} 
+        onHoverChange={(isHovered) => setHoveredCardColor(isHovered ? DPMNcoloring.gold : null) }
+    />
     </ProfilePageFrame>
   );
 }
 
-function ProfilePageFrame({ children }: { children: React.ReactNode }) {
-  return (
-    <BackgroundStickers isDark={false}>
-      <div className="profile-shell">
-        <Navbar activeItem="Profile" />
-        <main className="profile-page">{children}</main>
-      </div>
-    </BackgroundStickers>
-  );
+function ProfilePageFrame({ children, hoverColor = null }: {
+    children: React.ReactNode;
+    hoverColor?: string | null;
+}) {
+    return (
+        <BackgroundStickers isDark={false} hoverColor={hoverColor}>
+            <div className="profile-shell">
+                <Navbar activeItem="Profile" />
+                <main className="profile-page">{children}</main>
+            </div>
+        </BackgroundStickers>
+    );
 }
 
 function getInitials(name: string): string {
