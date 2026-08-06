@@ -15,7 +15,10 @@ import { ProductListingPage } from "./pages/ProductListingPage";
 import { WishlistPage } from "./pages/WishlistPage";
 import { PublicWishlistPage } from "./pages/PublicWishlistPage";
 import { FriendsPage } from "./pages/FriendsPage";
+import ProfilePage from "./pages/Profile/Profile";
 // (Avalon's location tracker imports will be here too)
+import PurchaseHistoryPage from "./pages/PurchaseHistory/PurchaseHistoryPage";
+import OrderSummaryPage from "./pages/PurchaseHistory/OrderSummaryPage";
 
 const WELCOME_SESSION_KEY = "dpmnWelcomeCompleted";
 
@@ -46,12 +49,15 @@ function App() {
         <Route path="/logged-in" element={<LoggedIn />} />
         <Route path="/product/:productId" element={<ProductViewPage />} />
         <Route path="/products" element={<ProductListingPage />} />
+        <Route path="/profile" element={<ProfilePage />} />
 
         {/* Avalon's package tracker path mapping will be right below it */}
         <Route path="/track/:trackingNumber" element={<TrackShipmentPage />} />
         <Route path="/wishlist" element={<WishlistPage />} />
         <Route path="/users/:userId/wishlist" element={<PublicWishlistPage />} />
         <Route path="/friends" element={<FriendsPage />} />
+        <Route path="/profile/purchase-history" element={<PurchaseHistoryPage />} />
+        <Route path="/profile/purchase-history/:orderId" element={<OrderSummaryPage />} />
       </Routes>
     </Router>
   );
