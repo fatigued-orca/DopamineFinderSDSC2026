@@ -159,6 +159,12 @@
 .purchase-count-badge {
   flex-shrink: 0;
   margin-bottom: var(--space-1);
+  background: #eed9ff;
+  
+}
+
+.dpmn-badge-info {
+  background: #def7ff;
 }
 
 
