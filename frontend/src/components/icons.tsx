@@ -210,6 +210,19 @@ export function LinkIcon({ color, size = 16 }: { color: string; size?: number })
   );
 }
 
+// Placeholder icon for the gifting feature — swap for a final design later.
+export function GiftIcon({ color, size = 16 }: { color: string; size?: number }) {
+  return (
+    <svg {...iconBase(size)} stroke={color}>
+      <rect x="3" y="8" width="18" height="4" rx="1" />
+      <rect x="5" y="12" width="14" height="9" rx="1" />
+      <line x1="12" y1="8" x2="12" y2="21" />
+      <path d="M12 8C10.5 4.5 8.5 3.5 7 3.5A2.25 2.25 0 004.75 5.75 2.25 2.25 0 007 8h5z" />
+      <path d="M12 8c1.5-3.5 3.5-4.5 5-4.5a2.25 2.25 0 012.25 2.25A2.25 2.25 0 0117 8h-5z" />
+    </svg>
+  );
+}
+
 export function CartIcon({ color, size = 16 }: { color: string; size?: number }) {
   return (
     <svg {...iconBase(size)} stroke={color} style={{ flexShrink: 0 }}>

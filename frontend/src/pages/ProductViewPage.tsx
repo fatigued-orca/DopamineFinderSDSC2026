@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import { Navbar } from '../components/Navbar';
-import { BoxIcon, StarIcon } from '../components/icons';
+import { BoxIcon, GiftIcon, StarIcon } from '../components/icons';
 import { ApiError, getProductById } from '../api/products';
 import type { ProductView } from '../types/product';
 import styles from './ProductViewPage.module.css';
@@ -19,6 +19,7 @@ const DEFAULT_RATING = 'No ratings yet';
 
 export function ProductViewPage() {
 	const { productId } = useParams<{ productId: string }>();
+	const navigate = useNavigate();
 	const [product, setProduct] = useState<ProductView | null>(null);
 	const [isLoading, setIsLoading] = useState(true);
 	const [error, setError] = useState<string | null>(null);
@@ -183,7 +184,7 @@ export function ProductViewPage() {
 			.then(response => {
 				// Update the cart count in the navbar
 				publishCartCount(response.cart.itemCount);
-				
+
 				// Animate the star to cart (existing functionality)
 				animateStarToCart(
 					addToCartButtonRef.current,
@@ -196,6 +197,25 @@ export function ProductViewPage() {
 			.catch(error => {
 				console.error('Failed to add item to cart:', error);
 				// Handle error case - maybe show a notification
+			});
+	}
+
+	// Acts like Buy Now, but hands the item off to the gifting flow instead of
+	// checkout — the gifting page currently reads its items from the cart, so
+	// this puts the item there and sends the user straight on.
+	function handleAddAsGift(): void {
+		if (!product || !product.id) {
+			console.error('No product available to add as a gift');
+			return;
+		}
+
+		addCartItem(product.id, quantity)
+			.then(response => {
+				publishCartCount(response.cart.itemCount);
+				navigate('/gifting');
+			})
+			.catch(error => {
+				console.error('Failed to add item as a gift:', error);
 			});
 	}
 
@@ -246,6 +266,10 @@ export function ProductViewPage() {
 								</button>
 								<button ref = {addToCartButtonRef} type="button" className={styles.cartButton} onClick = {handleAddToCart}>
 									Add to Cart
+								</button>
+								<button type="button" className={styles.giftButton} onClick={handleAddAsGift}>
+									<GiftIcon color="#ffffff" size={16} />
+									Add as Gift
 								</button>
 							</div>
 						</div>
