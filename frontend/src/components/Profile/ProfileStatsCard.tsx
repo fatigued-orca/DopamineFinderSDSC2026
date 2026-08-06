@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useLayoutEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 type AutoFitTextProps = {
@@ -18,30 +18,26 @@ function AutoFitText({
   const textRef = useRef<HTMLElement>(null);
   const [fontSize, setFontSize] = useState(maximumFontSize);
 
-  useEffect(() => {
-    function resizeText() {
-      const container = containerRef.current;
-      const text = textRef.current;
+  const resizeText = useCallback(() => {
+    const container = containerRef.current;
+    const text = textRef.current;
 
-      if (!container || !text) {
-        return;
-      }
-
-      let nextFontSize = maximumFontSize;
-
-      text.style.fontSize = `${nextFontSize}px`;
-
-      while (
-        text.scrollWidth > container.clientWidth &&
-        nextFontSize > minimumFontSize
-      ) {
-        nextFontSize -= 1;
-        text.style.fontSize = `${nextFontSize}px`;
-      }
-
-      setFontSize(nextFontSize);
+    if (!container || !text || container.clientWidth === 0) {
+      return;
     }
 
+    let nextFontSize = maximumFontSize;
+    text.style.fontSize = `${nextFontSize}px`;
+
+    while (text.scrollWidth > container.clientWidth &&  nextFontSize > minimumFontSize) {
+      nextFontSize -= 1;
+      text.style.fontSize = `${nextFontSize}px`;
+    }
+
+    setFontSize(nextFontSize);
+  }, [maximumFontSize, minimumFontSize]);
+
+  useLayoutEffect(() => {
     resizeText();
 
     const container = containerRef.current;
@@ -52,11 +48,14 @@ function AutoFitText({
 
     const resizeObserver = new ResizeObserver(resizeText);
     resizeObserver.observe(container);
+    window.addEventListener("resize", resizeText);
+    void document.fonts?.ready.then(() => {resizeText();});
 
     return () => {
       resizeObserver.disconnect();
+      window.removeEventListener("resize", resizeText);
     };
-  }, [children, maximumFontSize, minimumFontSize]);
+  }, [children, resizeText]);
 
   return (
     <div ref={containerRef} className="auto-fit-text-container">

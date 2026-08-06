@@ -1,7 +1,3 @@
-/* =========================================================
-   PROFILE PAGE LAYOUT
-========================================================= */
-
 .profile-shell {
   position: relative;
   min-height: 100vh;
@@ -32,10 +28,6 @@
   margin-inline: auto;
   padding-block: clamp(2rem, 5vw, 4.5rem);
 }
-
-/* =========================================================
-   PROFILE HEADER
-========================================================= */
 
 .profile-title-row {
   display: flex;
@@ -112,10 +104,6 @@
   flex-shrink: 0;
 }
 
-/* =========================================================
-   TOP GRID
-========================================================= */
-
 .profile-top-grid {
   display: grid;
   grid-template-columns: minmax(17rem, 0.75fr) minmax(0, 1.65fr);
@@ -155,10 +143,6 @@
   color: var(--dpmn-pink);
   background: var(--dpmn-pink-soft);
 }
-
-/* =========================================================
-   PROFILE INFORMATION
-========================================================= */
 
 .profile-info-list {
   display: flex;
@@ -227,10 +211,6 @@
   overflow-wrap: anywhere;
 }
 
-/* =========================================================
-   PROFILE STATISTICS
-========================================================= */
-
 .profile-stats-card {
   display: grid;
   grid-template-columns: minmax(0, 0.85fr) minmax(18rem, 1.15fr);
@@ -254,9 +234,9 @@
   margin-top: 0.75rem;
 }
 
-.total-amount {
+/* .total-amount {
   margin-top: 0.35rem;
-}
+} */
 
 .profile-stat-label {
   display: flex;
@@ -305,7 +285,7 @@
 .total-amount {
   display: block;
   width: max-content;
-  max-width: none;
+  max-width: 0;
   color: var(--foreground);
   font-family: var(--font-display);
   font-weight: var(--font-weight-bold);
@@ -371,10 +351,6 @@
   font-size: 1.1rem;
   font-weight: var(--font-weight-semibold);
 }
-
-/* =========================================================
-   PURCHASE HISTORY
-========================================================= */
 
 .purchase-history-card {
   padding: var(--space-5);
@@ -515,10 +491,6 @@
 .purchase-empty-state h3 {
   margin-top: var(--space-3);
 }
-
-/* =========================================================
-   LOADING AND ERROR STATES
-========================================================= */
 
 .profile-message {
   display: flex;
