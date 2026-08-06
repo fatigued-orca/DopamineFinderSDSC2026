@@ -165,9 +165,9 @@ export function ReviewModule({ productId, isLoggedIn, onNewReview }: ReviewModul
           </div>
         )}
 
-        <button 
-          type="submit" 
-          className={`${styles.buyButton} ${styles.wide}`}
+        <button
+          type="submit"
+          className={`${styles.buyButton} ${styles.wide} dpmn-button dpmn-button-pink dpmn-button-pill`}
           disabled={isSubmitting}
         >
           {isSubmitting ? 'Submitting...' : 'Post Review'}
