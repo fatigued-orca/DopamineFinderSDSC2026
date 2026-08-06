@@ -217,7 +217,9 @@ export function WishlistPage() {
 
               {visibleItems.length === 0 ? (
                 <div className={styles.emptyState}>
-                  <div className={styles.emptyIcon} />
+                  <div className={styles.emptyIcon}>
+                    <HeartIcon color="currentColor" size={28} />
+                  </div>
                   <p className={styles.emptyTitle}>This board is empty</p>
                   <p className={`${styles.emptySubtitle} dpmn-supporting-text`}>Save items from the shop to fill it up!</p>
                 </div>

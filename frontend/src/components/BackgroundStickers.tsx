@@ -45,12 +45,12 @@ const CLOUDS: CloudConfig[] = [
   { x: "22%", y: "8%", width: 260, opacity: 0.55, duration: 15, delay: 0, drift: 18 },
   { x: "82%", y: "18%", width: 260, opacity: 0.55, duration: 15, delay: 0, drift: 18 },
   { x: "55%", y: "28%", width: 260, opacity: 0.55, duration: 15, delay: 0, drift: 18 },
-  { x: "25%", y: "38%", width: 260, opacity: 0.55, duration: 15, delay: 0, drift: 18 },
-  { x: "2%", y: "68%", width: 260, opacity: 0.55, duration: 15, delay: 0, drift: 18 },
+  { x: "5%", y: "30%", width: 260, opacity: 0.55, duration: 15, delay: 0, drift: 18 },
+  { x: "12%", y: "50%", width: 260, opacity: 0.55, duration: 15, delay: 0, drift: 18 },
   { x: "28%", y: "74%", width: 400, opacity: 0.7, duration: 19, delay: 2, drift: 26 },
   { x: "58%", y: "60%", width: 300, opacity: 0.5, duration: 16, delay: 1, drift: 20 },
   { x: "76%", y: "80%", width: 340, opacity: 0.65, duration: 21, delay: 3.5, drift: 24 },
-  { x: "12%", y: "85%", width: 220, opacity: 0.45, duration: 13, delay: 4.5, drift: 15 },
+  { x: "5%", y: "85%", width: 220, opacity: 0.45, duration: 13, delay: 4.5, drift: 15 },
 ];
 
 // ─── Sticker styling ───────────────────────────────────────────────────────
