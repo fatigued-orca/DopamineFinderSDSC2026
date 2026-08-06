@@ -2,14 +2,14 @@ import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { getCart } from "../api/cart";
 import styles from "./Navbar.module.css";
-import { CartIcon, CloseIcon, HeartIcon, HomeIcon, MenuIcon, UsersIcon } from "./icons";
+import { CartIcon, CloseIcon, HeartIcon, HomeIcon, JoystickIcon, MenuIcon, UsersIcon } from "./icons";
 import { useCurrentUser } from "../hooks/useCurrentUser";
 import dpmnLogo from "../assets/dpmn_logo.svg";
 import { subscribeToCartCount } from "../lib/cartEvents";
 
 const PRODUCT_LISTING_PATH = "/products";
 
-const NAV_ITEMS = ["Home", "Cart", "Profile", "Wishlist", "Friends"] as const;
+const NAV_ITEMS = ["Home", "Cart", "Profile", "Wishlist", "Friends", "Games"] as const;
 export type NavItemLabel = (typeof NAV_ITEMS)[number];
 
 // Only routes that actually exist get a real link — Cart/Profile stay
@@ -17,7 +17,8 @@ export type NavItemLabel = (typeof NAV_ITEMS)[number];
 const NAV_ITEM_PATHS: Partial<Record<NavItemLabel, string>> = {
   Home: "/",
   Wishlist: "/wishlist",
-  Profile: "/profile",
+  Games: "/games",
+  Profile: "/profile/purchase-history",
   Friends: "/friends",
 };
 
@@ -130,7 +131,7 @@ export function Navbar({ activeItem = "Profile" }: NavbarProps) {
           />
         </form>
 
-        {/* Nav links — collapse into the hamburger menu below 640px */}
+        {/* Nav links — collapse into the hamburger menu below 900px */}
         <div className={styles.navLinks}>
           {NAV_ITEMS.map((item) => (
             <NavItem
@@ -242,6 +243,7 @@ function NavItem({
       {label === "Profile" && <UsersIcon color="currentColor" size={14} />}
       {label === "Wishlist" && <HeartIcon color="currentColor" size={14} />}
       {label === "Friends" && <UsersIcon color="currentColor" size={14} />}
+      {label === "Games" && <JoystickIcon color="currentColor" size={14} />}
       {label}
       {label === "Cart" && cartCount > 0 && (
         <span className={styles.cartCount} aria-label={`${cartCount} items in cart`}>
