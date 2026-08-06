@@ -1,4 +1,4 @@
-import { useState, useEffect, type CSSProperties, type ImgHTMLAttributes } from "react";
+import { useState, useEffect, type ImgHTMLAttributes } from "react";
 import { useParams } from "react-router-dom";
 import { useShipment } from "../hooks/useShipment";
 import { catmullRomToBezierPath, scaleStop } from "../lib/routePath";
@@ -11,153 +11,24 @@ import { BackgroundStickers } from "../components/BackgroundStickers";
 import { BoxIcon, ClockIcon, LocationIcon, TruckIcon, TruckMiniIcon, StarIcon } from "../components/icons";
 import { DPMNcoloring } from "../lib/dpmncoloring";
 
-// ── Theme tokens ──────────────────────────────────────────────────────────────
-const T = {
-  // Light = bright DPMNcoloring: white base, vivid accents
-  light: {
-    pageBg: "#ffffff",
-    navBg: "#FFFFFF",
-    navBorder: "rgba(0,0,0,0.08)",
-    surface: "#FFFFFF",
-    mapBg: "#F0FBFF",
-    routeLine: DPMNcoloring.blue,
-    routeWidth: "2.5",
-    text: "#0A0A0A",
-    textSub: "#444444",
-    textMuted: "#888888",
-    border: "rgba(0,0,0,0.1)",
-    borderMed: "rgba(0,0,0,0.15)",
-    navActive: DPMNcoloring.pink,
-    navInactive: "#888888",
-    navActiveBg: "rgba(255,0,109,0.06)",
-    badge: { bg: DPMNcoloring.lime, text: "#0A0A0A" },
-    badgeBorder: "rgba(0,0,0,0.1)",
-    coin: DPMNcoloring.orange,
-    courierMarker: DPMNcoloring.pink,
-    courierRing: DPMNcoloring.blue,
-    stopDot: DPMNcoloring.orange,
-    stopLabel: "#666666",
-    toggleBg: "#F0F0F0",
-    toggleIcon: "#0A0A0A",
-    windowBg: "#FFFBF0",
-    windowBorder: DPMNcoloring.gold,
-    windowAccent: DPMNcoloring.orange,
-    daysColor: DPMNcoloring.pink,
-    cardShadow: `4px 4px 0px ${DPMNcoloring.gold}`,
-    mapShadow: `4px 4px 0px ${DPMNcoloring.blue}40`,
-    mapBorder: `${DPMNcoloring.blue}50`,
-    productBorder: DPMNcoloring.violet,
-    productImgBg: "#f0f0f8",
-    activeRowBg: "#FFFEF5",
-    activeLeft: DPMNcoloring.orange,
-    stepDoneBg: "#F5FFF0",
-    stepDoneCheck: DPMNcoloring.lime,
-    stepActiveBg: DPMNcoloring.pink,
-    stepActiveIcon: "#FFFFFF",
-    stepPendingBorder: "#DDDDDD",
-    avatarBg: DPMNcoloring.violet,
-    avatarText: "#ffffff",
-    avatarRing: "rgba(0,0,0,0.1)",
-  },
-  // Dark = neon-on-black DPMNcoloring
-  dark: {
-    pageBg: "#0A0A0A",
-    navBg: "#0A0A0A",
-    navBorder: "rgba(255,255,255,0.07)",
-    surface: "#111111",
-    mapBg: "#181818",
-    routeLine: DPMNcoloring.lime,
-    routeWidth: "2.5",
-    text: "#FFFFFF",
-    textSub: "#AAAAAA",
-    textMuted: "#666666",
-    border: "rgba(255,255,255,0.08)",
-    borderMed: "rgba(255,255,255,0.14)",
-    navActive: DPMNcoloring.pink,
-    navInactive: "#666666",
-    navActiveBg: "rgba(255,0,109,0.1)",
-    badge: { bg: DPMNcoloring.pink, text: "#FFFFFF" },
-    badgeBorder: "rgba(255,255,255,0.2)",
-    coin: DPMNcoloring.gold,
-    courierMarker: DPMNcoloring.pink,
-    courierRing: DPMNcoloring.blue,
-    stopDot: DPMNcoloring.orange,
-    stopLabel: "#666666",
-    toggleBg: "#1E1E1E",
-    toggleIcon: "#FFFFFF",
-    windowBg: "#161620",
-    windowBorder: DPMNcoloring.blue,
-    windowAccent: DPMNcoloring.blue,
-    daysColor: DPMNcoloring.lime,
-    cardShadow: `4px 4px 0px ${DPMNcoloring.pink}40`,
-    mapShadow: `4px 4px 0px ${DPMNcoloring.lime}30`,
-    mapBorder: `${DPMNcoloring.lime}40`,
-    productBorder: DPMNcoloring.violet,
-    productImgBg: "#1a1a1a",
-    activeRowBg: "#161610",
-    activeLeft: DPMNcoloring.orange,
-    stepDoneBg: "#111811",
-    stepDoneCheck: DPMNcoloring.lime,
-    stepActiveBg: DPMNcoloring.pink,
-    stepActiveIcon: "#FFFFFF",
-    stepPendingBorder: "#333333",
-    avatarBg: DPMNcoloring.violet,
-    avatarText: "#FFFFFF",
-    avatarRing: "rgba(255,255,255,0.15)",
-  },
+// ── Map colors ────────────────────────────────────────────────────────────────
+// There's no dark/light toggle wired up anywhere in the app, so unlike the old
+// per-page theme object, this only holds the handful of accents that are
+// genuinely unique to this page's map/timeline visualization — everything
+// else (surfaces, text, borders, badges, card shadows) reads app.css's
+// global tokens directly from the module CSS.
+const MAP_COLORS = {
+  mapBg: "#F0FBFF",
+  routeLine: DPMNcoloring.blue,
+  routeWidth: "1.5",
+  courierMarker: DPMNcoloring.pink,
+  courierRing: DPMNcoloring.blue,
+  stopDot: DPMNcoloring.orange,
+  stopLabel: "#6e6e73",
+  windowAccent: DPMNcoloring.orange,
 } as const;
 
-type Theme = typeof T.dark | typeof T.light;
-
-// Every color/shadow token in the theme is exposed as a CSS custom property
-// on the page root, so TrackShipmentPage.module.css can stay static and
-// theme-agnostic while still reading the right value for light vs dark.
-function themeVars(tk: Theme): CSSProperties {
-  return {
-    "--page-bg": tk.pageBg,
-    "--nav-bg": tk.navBg,
-    "--nav-border": tk.navBorder,
-    "--surface": tk.surface,
-    "--map-bg": tk.mapBg,
-    "--text": tk.text,
-    "--text-sub": tk.textSub,
-    "--text-muted": tk.textMuted,
-    "--border": tk.border,
-    "--border-med": tk.borderMed,
-    "--nav-active": tk.navActive,
-    "--nav-inactive": tk.navInactive,
-    "--nav-active-bg": tk.navActiveBg,
-    "--badge-bg": tk.badge.bg,
-    "--badge-text": tk.badge.text,
-    "--badge-border": tk.badgeBorder,
-    "--coin": tk.coin,
-    "--courier-marker": tk.courierMarker,
-    "--courier-ring": tk.courierRing,
-    "--stop-dot": tk.stopDot,
-    "--stop-label": tk.stopLabel,
-    "--toggle-bg": tk.toggleBg,
-    "--toggle-icon": tk.toggleIcon,
-    "--window-bg": tk.windowBg,
-    "--window-border": tk.windowBorder,
-    "--window-accent": tk.windowAccent,
-    "--days-color": tk.daysColor,
-    "--card-shadow": tk.cardShadow,
-    "--map-shadow": tk.mapShadow,
-    "--map-border": tk.mapBorder,
-    "--product-border": tk.productBorder,
-    "--product-img-bg": tk.productImgBg,
-    "--active-row-bg": tk.activeRowBg,
-    "--active-left": tk.activeLeft,
-    "--step-done-bg": tk.stepDoneBg,
-    "--step-done-check": tk.stepDoneCheck,
-    "--step-active-bg": tk.stepActiveBg,
-    "--step-active-icon": tk.stepActiveIcon,
-    "--step-pending-border": tk.stepPendingBorder,
-    "--avatar-bg": tk.avatarBg,
-    "--avatar-text": tk.avatarText,
-    "--avatar-ring": tk.avatarRing,
-  } as CSSProperties;
-}
+type MapColors = typeof MAP_COLORS;
 
 // ── Map viewBox ───────────────────────────────────────────────────────────────
 // The backend sends route-stop coordinates normalized to 0-1 (see
@@ -165,6 +36,13 @@ function themeVars(tk: Theme): CSSProperties {
 // kept from the original design.
 const VBW = 660;
 const VBH = 190;
+
+// scaleStop maps 0-1 stop coordinates straight onto [0, VBW] x [0, VBH], so a
+// stop at the edge of its normalized range renders right at the canvas edge
+// with no room for its label. These margins shrink the usable drawing area
+// so waypoints (and their labels) sit inset from the card's sides instead.
+const MAP_MARGIN_X = 70;
+const MAP_MARGIN_Y = 34;
 
 const STATUS_LABELS: Record<ShipmentStatus, string> = {
   order_placed: "Order placed",
@@ -178,10 +56,8 @@ export function TrackShipmentPage() {
   const { trackingNumber } = useParams<{ trackingNumber: string }>();
   const { shipment, isLoading, error } = useShipment(trackingNumber);
 
-  const [isDark] = useState(false);
   const [pulse, setPulse] = useState(0);
-
-  const tk: Theme = isDark ? T.dark : T.light;
+  const [hoveredCardColor, setHoveredCardColor] = useState<string | null>(null);
 
   // Purely decorative pulse-ring animation on the courier marker — unrelated
   // to real shipment data, so it keeps running regardless of loading state.
@@ -190,31 +66,35 @@ export function TrackShipmentPage() {
     return () => clearInterval(id);
   }, []);
 
-  const pulseR = 10 + pulse * 14;
+  const pulseR = 7 + pulse * 10;
   const pulseOp = (1 - pulse) * 0.5;
 
   // The backend sends route stops and the courier's position normalized to
   // 0-1; scaleStop maps them into this map's pixel viewBox, and
   // catmullRomToBezierPath draws a smooth line through however many stops
   // this particular shipment has (2-6 stops, not a fixed number).
-  const routePoints = shipment ? shipment.route.map((stop) => scaleStop(stop, VBW, VBH)) : [];
+  const insetStop = (stop: { x: number; y: number }) => {
+    const p = scaleStop(stop, VBW - MAP_MARGIN_X * 2, VBH - MAP_MARGIN_Y * 2);
+    return { x: p.x + MAP_MARGIN_X, y: p.y + MAP_MARGIN_Y };
+  };
+  const routePoints = shipment ? shipment.route.map(insetStop) : [];
   const routeD = catmullRomToBezierPath(routePoints);
-  const courierPos = shipment ? scaleStop(shipment.courierPosition, VBW, VBH) : { x: 0, y: 0 };
+  const courierPos = shipment ? insetStop(shipment.courierPosition) : { x: 0, y: 0 };
 
   return (
-    <div className={styles.page} style={themeVars(tk)}>
-      <BackgroundStickers isDark={isDark}>
+    <div className={styles.page}>
+      <BackgroundStickers isDark={false} showSky hoverColor={hoveredCardColor}>
         <Navbar activeItem="Profile" />
 
         {/* ── PAGE CONTENT ── */}
-        <main className={styles.main}>
+        <main className={`${styles.main} dpmn-section`}>
           {isLoading && <CenteredMessage text="Loading shipment…" />}
           {!isLoading && (error || !shipment) && <CenteredMessage text={error ?? "Shipment not found."} />}
           {!isLoading && shipment && (
             <>
               {/* ── Header ── */}
-              <div className={styles.header}>
-                <h1 className={styles.title}>Track your package</h1>
+              <div>
+                <h1 className={`${styles.title} dpmn-page-title`}>Track your package</h1>
                 <div className={styles.hdrRow}>
                   {/* Product image + title */}
                   <div className={styles.productInfo}>
@@ -227,13 +107,13 @@ export function TrackShipmentPage() {
                           className={styles.productImage}
                         />
                       ) : (
-                        <BoxIcon color={tk.textMuted} size={28} />
+                        <BoxIcon color="#6e6e73" size={28} />
                       )}
                     </div>
 
                     {/* Title + meta */}
                     <div className={styles.titleMeta}>
-                      <p className={styles.orderNumber}>Order #{shipment.trackingNumber}</p>
+                      <p className={styles.orderNumber}>Tracking #{shipment.trackingNumber}</p>
                       <p className={styles.productName}>{shipment.productName}</p>
                       <p className={styles.placedDate}>Placed {formatDayMonth(shipment.placedAt)}</p>
                     </div>
@@ -251,7 +131,11 @@ export function TrackShipmentPage() {
               </div>
 
               {/* ── Map card ── */}
-              <div className={`${styles.mapOuter} ${styles.cardHover}`}>
+              <div
+                className={`${styles.mapOuter} dpmn-card-interactive dpmn-card-pink`}
+                onMouseEnter={() => setHoveredCardColor(DPMNcoloring.pink)}
+                onMouseLeave={() => setHoveredCardColor(null)}
+              >
                 <svg
                   width="100%"
                   viewBox={`0 0 ${VBW} ${VBH}`}
@@ -260,7 +144,7 @@ export function TrackShipmentPage() {
                 >
                   <defs>
                     <linearGradient id="routeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-                      <stop offset="50%" stopColor={isDark ? DPMNcoloring.lime : DPMNcoloring.pink} />
+                      <stop offset="50%" stopColor={DPMNcoloring.pink} />
                       <stop offset="100%" stopColor={DPMNcoloring.orange} />
                     </linearGradient>
                     <filter id="glow">
@@ -273,14 +157,14 @@ export function TrackShipmentPage() {
                   </defs>
 
                   {/* Map bg */}
-                  <rect x="10" y="8" width={VBW - 20} height={VBH - 16} rx="10" fill={tk.mapBg} />
+                  <rect x="10" y="8" width={VBW - 20} height={VBH - 16} rx="10" fill={MAP_COLORS.mapBg} />
 
                   {/* Route glow layer */}
                   <path
                     d={routeD}
                     fill="none"
-                    stroke={tk.routeLine}
-                    strokeWidth="6"
+                    stroke={MAP_COLORS.routeLine}
+                    strokeWidth="3.5"
                     strokeLinecap="round"
                     opacity="0.15"
                   />
@@ -289,8 +173,8 @@ export function TrackShipmentPage() {
                     d={routeD}
                     fill="none"
                     stroke="url(#routeGrad)"
-                    strokeWidth={tk.routeWidth}
-                    strokeDasharray="6 5"
+                    strokeWidth={MAP_COLORS.routeWidth}
+                    strokeDasharray="5 4"
                     strokeLinecap="round"
                   />
 
@@ -302,7 +186,7 @@ export function TrackShipmentPage() {
                       y={routePoints[i].y}
                       label={stop.label}
                       labelPos={i % 2 === 0 ? "below" : "above"}
-                      tk={tk}
+                      tk={MAP_COLORS}
                       icon={stop.key === "warehouse" ? "warehouse" : stop.key === "your_door" ? "house" : undefined}
                     />
                   ))}
@@ -322,7 +206,7 @@ export function TrackShipmentPage() {
                       cy={0}
                       r={pulseR}
                       fill="none"
-                      stroke={tk.courierRing}
+                      stroke={MAP_COLORS.courierRing}
                       strokeWidth="1.2"
                       opacity={pulseOp}
                     />
@@ -330,20 +214,20 @@ export function TrackShipmentPage() {
                     <circle
                       cx={0}
                       cy={0}
-                      r={13}
+                      r={9}
                       fill="none"
-                      stroke={tk.courierMarker}
+                      stroke={MAP_COLORS.courierMarker}
                       strokeWidth="1.2"
                       opacity={0.3}
                     />
                     {/* Filled marker */}
-                    <circle cx={0} cy={0} r={9} fill={tk.courierMarker} filter="url(#glow)" />
-                    <circle cx={0} cy={0} r={3.5} fill={isDark ? "#0A0A0A" : "#FFFFFF"} />
+                    <circle cx={0} cy={0} r={6} fill={MAP_COLORS.courierMarker} filter="url(#glow)" />
+                    <circle cx={0} cy={0} r={2.3} fill="#FFFFFF" />
                     <text
                       x={0}
-                      y={-19}
+                      y={-14}
                       textAnchor="middle"
-                      fill={tk.courierMarker}
+                      fill={MAP_COLORS.courierMarker}
                       fontSize="10"
                       fontFamily="'Inter',sans-serif"
                       fontWeight="700"
@@ -354,17 +238,25 @@ export function TrackShipmentPage() {
                 </svg>
               </div>
 
+              {/* ── Timeline + bottom cards row ── */}
+              <div className={styles.tripleGrid}>
               {/* ── Timeline ── */}
-              <div className={`${styles.timelineCard} ${styles.cardHover}`}>
+              <div
+                className={`${styles.timelineCard} dpmn-card-playful card-4`}
+                onMouseEnter={() => setHoveredCardColor(DPMNcoloring.gold)}
+                onMouseLeave={() => setHoveredCardColor(null)}
+              >
                 {buildTimeline(shipment).map((step, i, arr) => (
                   <TimelineRow key={i} step={step} isLast={i === arr.length - 1} />
                 ))}
               </div>
 
-              {/* ── Bottom cards ── */}
-              <div className={styles.bottomGrid}>
                 {/* Courier card */}
-                <div className={`${styles.courierCard} ${styles.cardHover}`}>
+                <div
+                  className={`${styles.courierCard} dpmn-card-playful dpmn-card-orange`}
+                  onMouseEnter={() => setHoveredCardColor(DPMNcoloring.orange)}
+                  onMouseLeave={() => setHoveredCardColor(null)}
+                >
                   <p className={styles.cardLabel}>Courier</p>
                   <div className={styles.courierRow}>
                     <div className={styles.avatarRing}>
@@ -373,7 +265,7 @@ export function TrackShipmentPage() {
                     <div>
                       <p className={styles.courierName}>{shipment.courier.name}</p>
                       <div className={styles.courierMetaRow}>
-                        <TruckMiniIcon color={tk.textMuted} />
+                        <TruckMiniIcon color="#6e6e73" />
                         <p className={styles.courierVehicle}>{shipment.courier.vehicle}</p>
                       </div>
                       <div className={styles.ratingRow}>
@@ -386,7 +278,11 @@ export function TrackShipmentPage() {
                 </div>
 
                 {/* Delivery window card */}
-                <div className={`${styles.windowCard} ${styles.cardHover}`}>
+                <div
+                  className={`${styles.windowCard} dpmn-card-playful card-3 dpmn-card-lime`}
+                  onMouseEnter={() => setHoveredCardColor(DPMNcoloring.lime)}
+                  onMouseLeave={() => setHoveredCardColor(null)}
+                >
                   <p className={styles.cardLabelWindow}>Delivery Window</p>
 
                   {/* Days callout */}
@@ -407,7 +303,7 @@ export function TrackShipmentPage() {
 
                   {/* Time window: so this window is derived as ±2h around that real timestamp rather than a fixed clock range unrelated to the actual date. */}
                   <div className={styles.windowPill}>
-                    <ClockIcon color={tk.windowAccent} />
+                    <ClockIcon color={MAP_COLORS.windowAccent} />
                     <div>
                       <p className={styles.windowPillTime}>{formatDeliveryWindow(shipment.estimatedDeliveryAt)}</p>
                       <p className={styles.windowPillSub}>Estimated delivery window</p>
@@ -419,7 +315,7 @@ export function TrackShipmentPage() {
                 shipment carries no userId to look one up with). Just the
                 real address for now. */}
                   <div className={styles.addressRow}>
-                    <LocationIcon color={tk.textMuted} />
+                    <LocationIcon color="#6e6e73" />
                     <div>
                       <p className={styles.addressLine1}>{shipment.destinationAddress.line1}</p>
                       <p className={styles.addressLine2}>
@@ -475,7 +371,7 @@ function CenteredMessage({ text }: { text: string }) {
 
 function StatusBadge({ label }: { label: string }) {
   return (
-    <span className={styles.statusBadge}>
+    <span className="dpmn-badge dpmn-badge-success" style={{ marginTop: 7 }}>
       <span className={`${styles.badgeDot} ${styles.blink}`} />
       {label}
     </span>
@@ -494,16 +390,17 @@ function StopNode({
   y: number;
   label: string;
   labelPos: "above" | "below";
-  tk: Theme;
+  tk: MapColors;
   icon?: "warehouse" | "house";
 }) {
   const lOff = 14;
   const ly = labelPos === "above" ? y - lOff : y + lOff + 3;
 
   if (icon === "house") {
+    const s = 0.7;
     return (
       <g>
-        <g transform={`translate(${x - 11}, ${y - 13})`}>
+        <g transform={`translate(${x - 11 * s}, ${y - 13 * s}) scale(${s})`}>
           <path
             d="M11 2L1 9.5h2.5V18h5v-5h5v5h5V9.5H21L11 2z"
             fill="none"
@@ -529,8 +426,8 @@ function StopNode({
 
   return (
     <g>
-      <circle cx={x} cy={y} r={6} fill={tk.mapBg} stroke={tk.stopDot} strokeWidth="2" />
-      <circle cx={x} cy={y} r={2.5} fill={tk.stopDot} />
+      <circle cx={x} cy={y} r={4.5} fill={tk.mapBg} stroke={tk.stopDot} strokeWidth="1.5" />
+      <circle cx={x} cy={y} r={1.8} fill={tk.stopDot} />
       <text
         x={x}
         y={ly}

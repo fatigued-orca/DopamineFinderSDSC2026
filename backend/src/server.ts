@@ -4,7 +4,7 @@ import express from "express";
 import type { Server } from "node:http";
 import mongoose from "mongoose";
 import { DATABASE_URL, FRONTEND_URL, PORT } from "./config";
-import dns from 'node:dns/promises';
+import dns from "node:dns/promises";
 import { errorHandler } from "./middleware/errorHandler";
 import { notFoundHandler } from "./middleware/notFound";
 import { authRoutes } from "./routes/authRoutes";
@@ -12,7 +12,6 @@ import { cartRoutes } from "./routes/cartRoutes";
 import { devUserRoutes } from "./routes/devUserRoutes";
 import { friendRoutes } from "./routes/friendRoutes";
 import { productRoutes } from "./routes/productRoutes";
-import { purchaseHistoryRoutes } from "./routes/purchaseHistoryRoutes";
 import { shipmentRoutes } from "./routes/shipmentRoutes";
 import { trainingNoteRoutes } from "./routes/trainingNoteRoutes";
 import { reviewRoutes } from "./routes/reviewRoutes";
@@ -22,6 +21,8 @@ import { userCurrencyRoutes } from "./routes/userCurrencyRoutes";
 import { scavengerHuntRoutes } from "./routes/scavengerHuntRoutes";
 import { checkoutRoutes } from "./routes/checkoutRoutes";
 import { orderRoutes } from "./routes/orderRoutes";
+import { purchaseHistoryRoutes } from "./routes/purchaseHistoryRoutes";
+import { profileRoutes } from './routes/profileRoutes';
 
 async function startServer(): Promise<void> {
   dns.setServers(['1.1.1.1', '8.8.8.8']);
@@ -57,17 +58,18 @@ async function startServer(): Promise<void> {
   app.use("/api/checkout", checkoutRoutes);
   app.use("/api/orders", orderRoutes);
   app.use("/api/reviews", reviewRoutes);
-  app.use('/api/training-notes', trainingNoteRoutes);
+  app.use("/api/training-notes", trainingNoteRoutes);
   app.use("/api/shipments", shipmentRoutes);
   app.use("/api/wishlist/public", publicWishlistRoutes);
   app.use("/api/wishlist", wishlistRoutes);
-  app.use("/api/purchase-history", purchaseHistoryRoutes);
   app.use("/api/auth", authRoutes);
   app.use("/api/cart", cartRoutes);
   app.use("/api/friends", friendRoutes);
   app.use("/api/dev", devUserRoutes);
   app.use("/api/user", userCurrencyRoutes);
   app.use("/api/scavenger-hunt", scavengerHuntRoutes);
+  app.use("/api/purchase-history", purchaseHistoryRoutes);
+  app.use('/api/profile', profileRoutes);
   app.use(notFoundHandler);
   app.use(errorHandler);
 

@@ -103,17 +103,19 @@ export default function PurchaseHistoryPage() {
   if (isLoading) {
     return (
       <PurchaseHistoryPageFrame>
-        <section className="purchase-page-message dpmn-card dpmn-card-multicolor">
-          <span className="purchase-message-icon" aria-hidden="true">
-            ✦
-          </span>
+        <div className="purchase-page-message-wrapper">
+          <section className="purchase-page-message dpmn-card dpmn-card-multicolor">
+            <span className="purchase-message-icon" aria-hidden="true">
+              ✦
+            </span>
 
-          <h1 className="dpmn-page-title">Loading purchase history</h1>
+            <h1 className="dpmn-page-title">Loading purchase history</h1>
 
-          <p className="dpmn-supporting-text">
-            Gathering your previous orders...
-          </p>
-        </section>
+            <p className="dpmn-supporting-text">
+              Gathering your previous orders...
+            </p>
+          </section>
+        </div>
       </PurchaseHistoryPageFrame>
     );
   }
@@ -121,15 +123,17 @@ export default function PurchaseHistoryPage() {
   if (error) {
     return (
       <PurchaseHistoryPageFrame>
-        <section className="purchase-page-message dpmn-card dpmn-card-pink">
-          <span className="purchase-message-icon purchase-message-icon-error" aria-hidden="true">
-            !
-          </span>
+        <div className="purchase-page-message-wrapper">
+          <section className="purchase-page-message dpmn-card dpmn-card-pink">
+            <span className="purchase-message-icon purchase-message-icon-error" aria-hidden="true">
+              !
+            </span>
 
-          <h1 className="dpmn-page-title">Purchase history unavailable</h1>
+            <h1 className="dpmn-page-title">Purchase history unavailable</h1>
 
-          <p className="dpmn-supporting-text">{error}</p>
-        </section>
+            <p className="dpmn-supporting-text">{error}</p>
+          </section>
+        </div>
       </PurchaseHistoryPageFrame>
     );
   }
