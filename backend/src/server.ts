@@ -18,6 +18,7 @@ import { reviewRoutes } from "./routes/reviewRoutes";
 import { wishlistRoutes } from "./routes/wishlistRoutes";
 import { publicWishlistRoutes } from "./routes/publicWishlistRoutes";
 import { userCurrencyRoutes } from "./routes/userCurrencyRoutes";
+import { scavengerHuntRoutes } from "./routes/scavengerHuntRoutes";
 import { checkoutRoutes } from "./routes/checkoutRoutes";
 import { orderRoutes } from "./routes/orderRoutes";
 import { purchaseHistoryRoutes } from "./routes/purchaseHistoryRoutes";
@@ -66,6 +67,7 @@ async function startServer(): Promise<void> {
   app.use("/api/friends", friendRoutes);
   app.use("/api/dev", devUserRoutes);
   app.use("/api/user", userCurrencyRoutes);
+  app.use("/api/scavenger-hunt", scavengerHuntRoutes);
   app.use("/api/purchase-history", purchaseHistoryRoutes);
   app.use('/api/profile', profileRoutes);
   app.use(notFoundHandler);

@@ -105,20 +105,26 @@ export async function deleteProduct(productId: string) {
     return deletedProduct;
 }
 
-export async function updateProduct(productId: string, input: ProductInput) {
+export async function updateProduct(productId: string, input: ProductInput & { hint?: string }) {
     if (!Types.ObjectId.isValid(productId)) {
         throw new HttpError(400, 'Invalid product id.');
     }
 
+    const updateFields: any = {
+        name: input.name.trim(),
+        description: input.description.trim(),
+        price: input.price,
+        listingImageURL: input.listingImageURL?.trim(),
+        department: input.department,
+    };
+
+    if (input.hint !== undefined) {
+        updateFields.hint = input.hint.trim();
+    }
+
     const updatedProduct = await ProductModel.findByIdAndUpdate(
         productId,
-        {
-            name: input.name.trim(),
-            description: input.description.trim(),
-            price: input.price,
-            listingImageURL: input.listingImageURL?.trim(),
-            department: input.department,
-        },
+        updateFields,
         { returnDocument: "after", runValidators: true },
     ).exec();
 

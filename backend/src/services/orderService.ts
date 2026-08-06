@@ -7,6 +7,9 @@ import { createShipmentsForOrder, toShipmentView } from './shipmentService';
 import type { Address } from '../types/address';
 import type { OrderItemInput } from '../types/orderTypes';
 import { HttpError } from '../utils/httpError';
+import { recordScavengerHuntCompletion } from './scavengerHuntCompletionService';
+import ScavengerHuntModel from '../models/scavengerHunt';
+import { findScavengerHuntSessionsByUserId } from './scavengerHuntService';
 
 function pad(num: number, size = 2) {
     return num.toString().padStart(size, '0');
@@ -66,8 +69,53 @@ export async function createOrder(userId: string, shippingAddress: Address, item
 
     await UserModel.findByIdAndUpdate(userId, { $push: { orders: order._id } }).exec();
 
-    return { order: toOrderSummary(order), shipments };
+    // Check if the user has started the scavenger hunt session before checking for completion
+    const hasScavengerHuntSession = await findScavengerHuntSessionsByUserId(userId);
+    if(!hasScavengerHuntSession || hasScavengerHuntSession.length === 0) {
+        console.log(`User ${userId} has not started the scavenger hunt session. Skipping scavenger hunt completion check.`);
+        return {
+            order: toOrderSummary(order),
+            shipments,
+            hasScavengerHuntTarget: false,
+            scavengerHuntProductName: null,
+            scavengerHuntProductImageURL: null,
+            userCompletedChallenge: false
+        };
+    }
+
+    // Check if the order contains the daily scavenger hunt target
+    const currentChallenge = await checkForScavengerHuntTarget(order, items);
+    let scavengerHuntProductName = null;
+    let scavengerHuntProductImageURL = null;
+    let userCompletedChallenge = false;
+
+    // If the order contains the scavenger hunt target, fetch the product details and record the completion
+    if (currentChallenge) {
+        const product = await ProductModel.findById(currentChallenge.productId);
+
+        // If the product exists, extract its name and image URL.
+        if (product) {
+            scavengerHuntProductName = product.name;
+            scavengerHuntProductImageURL = product.listingImageURL;
+        }
+        
+        const expReward = currentChallenge.rewardXP;
+        // attempt to record the scavenger hunt completion for the user
+        console.log(`User ${userId} has checked out scavenger hunt item from challenge ${currentChallenge._id}.`);
+        userCompletedChallenge = await recordScavengerHuntCompletion(userId, currentChallenge._id.toString(), expReward);
+    }
+
+    //return the order summary, shipments, and scavenger hunt details
+    return {
+        order: toOrderSummary(order),
+        shipments,
+        hasScavengerHuntTarget: !!currentChallenge,
+        scavengerHuntProductName,
+        scavengerHuntProductImageURL,
+        userCompletedChallenge
+    };
 }
+
 
 export async function addShipmentsToOrder(
     orderId: string,
@@ -120,4 +168,30 @@ export async function getAllOrders() {
             shipments: await shipmentDocsToViews(order.shipments),
         })),
     );
+}
+
+// Check if the order contains the daily scavenger hunt target and print success message
+async function checkForScavengerHuntTarget(order: any, items: OrderItemInput[]) {
+    try {
+        // Get the current scavenger hunt challenge
+        const currentChallenge = await ScavengerHuntModel.findOne({}).sort({ date: -1 });
+
+        if (!currentChallenge) {
+            return null;
+        }
+
+        // Check if any items in the order match the scavenger hunt target
+        const hasScavengerHuntTarget = items.some(item =>
+            item.productId.toString() === currentChallenge.productId.toString()
+        );
+        if(!hasScavengerHuntTarget) {
+            return null;
+        }
+        return currentChallenge;
+    } catch (error) {
+        // Silently fail if there's an error checking for scavenger hunt target
+        // This prevents disrupting the order process
+        console.error('Error checking for scavenger hunt target:', error);
+        return null;
+    }
 }
