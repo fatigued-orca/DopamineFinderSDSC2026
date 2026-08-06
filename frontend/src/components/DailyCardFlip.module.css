@@ -1,0 +1,380 @@
+.game {
+  width: min(600px, 100%);
+  box-sizing: border-box;
+  border: 2px solid #8f00ff;
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.96);
+  box-shadow: 7px 8px 0 #dcb8ff;
+  padding: 28px 30px 26px;
+  color: #17131d;
+}
+
+.preview {
+  width: min(600px, 100%);
+  min-height: 218px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 32px;
+  box-sizing: border-box;
+  border: 2px solid #8f00ff;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.96);
+  box-shadow: 6px 7px 0 #dcb8ff;
+  padding: 28px 38px;
+  color: #17131d;
+  text-decoration: none;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 180ms ease, box-shadow 180ms ease;
+}
+
+.preview:hover,
+.preview:focus-visible {
+  transform: translateY(-4px);
+  box-shadow: 8px 11px 0 #dcb8ff;
+  outline: none;
+}
+
+.previewCards {
+  position: relative;
+  width: 112px;
+  height: 116px;
+  flex: 0 0 auto;
+}
+
+.previewCards > span {
+  position: absolute;
+  left: 28px;
+  top: 5px;
+  width: 66px;
+  height: 100px;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  border: 2px solid rgba(255, 255, 255, 0.72);
+  border-radius: 11px;
+  background: linear-gradient(145deg, #ff1680, #8f00ff);
+  box-shadow: 3px 4px 0 #ffb5d4;
+  color: #fff;
+  font-size: 27px;
+  font-weight: 900;
+}
+
+.previewCards > span:first-child {
+  transform: translateX(-22px) rotate(-12deg);
+}
+
+.previewCards > span:nth-child(2) {
+  z-index: 2;
+}
+
+.previewCards > span:last-child {
+  transform: translateX(22px) rotate(12deg);
+}
+
+.previewContent {
+  display: flex;
+  align-items: flex-start;
+  flex-direction: column;
+}
+
+.previewContent strong {
+  font-size: 29px;
+  font-weight: 900;
+  letter-spacing: -0.04em;
+}
+
+.previewContent small {
+  max-width: 280px;
+  margin-top: 6px;
+  color: #77717d;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.playButton {
+  margin-top: 18px;
+  border-radius: 10px;
+  background: #8f00ff;
+  color: #fff;
+  padding: 10px 17px;
+  font-size: 12px;
+  font-weight: 850;
+}
+
+.headingRow {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 22px;
+  margin-bottom: 25px;
+}
+
+.kicker {
+  margin: 0 0 5px;
+  color: #ff006d;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.headingRow h2 {
+  margin: 0;
+  color: #0a0a0a;
+  font-size: clamp(1.7rem, 4vw, 2.35rem);
+  font-weight: 900;
+  letter-spacing: -0.04em;
+  line-height: 1.05;
+}
+
+.instructions {
+  margin: 8px 0 0;
+  color: #74717a;
+  font-size: 13px;
+}
+
+.resetTime {
+  margin: 7px 0 0;
+  color: #8f00ff;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.closeButton {
+  margin: -9px 0 20px;
+  border: 0;
+  background: transparent;
+  color: #8f00ff;
+  padding: 0;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.closeButton:hover {
+  text-decoration: underline;
+}
+
+.decorativeStats {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.decorativeStats span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: 1px solid #ead8fb;
+  border-radius: 999px;
+  background: #faf5ff;
+  color: #7419ca;
+  padding: 6px 10px;
+  font-size: 11px;
+  font-weight: 850;
+  white-space: nowrap;
+}
+
+.decorativeStats svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  perspective: 1000px;
+}
+
+.card {
+  min-width: 0;
+  height: 235px;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+  perspective: 900px;
+}
+
+.card:disabled {
+  cursor: default;
+}
+
+.cardInner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: block;
+  transform-style: preserve-3d;
+  transition: transform 650ms cubic-bezier(0.2, 0.75, 0.25, 1);
+}
+
+.card:hover:not(:disabled) .cardInner,
+.card:focus-visible .cardInner {
+  transform: translateY(-7px) rotate(-1deg);
+}
+
+.card.flipped .cardInner {
+  transform: rotateY(180deg);
+}
+
+.cardBack,
+.cardFront {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  border-radius: 17px;
+  backface-visibility: hidden;
+  overflow: hidden;
+}
+
+.cardBack {
+  border: 2px solid #ff4a98;
+  background:
+    radial-gradient(circle at 18% 18%, rgba(255, 255, 255, 0.36) 0 3px, transparent 4px),
+    linear-gradient(145deg, #ff1680, #8f00ff);
+  background-size: 28px 28px, auto;
+  box-shadow: 5px 6px 0 #ffb5d4;
+  color: #fff;
+}
+
+.question {
+  width: 58px;
+  height: 58px;
+  display: grid;
+  place-items: center;
+  margin-bottom: 18px;
+  border: 2px solid rgba(255, 255, 255, 0.8);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.16);
+  font-size: 34px;
+  font-weight: 900;
+}
+
+.cardBack strong,
+.cardFront strong {
+  font-size: 16px;
+  font-weight: 900;
+}
+
+.cardBack small,
+.cardFront small {
+  margin-top: 6px;
+  font-size: 10px;
+  font-weight: 750;
+}
+
+.cardBack small {
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.cardFront {
+  border: 2px solid #d5d7dc;
+  background: #f4f5f7;
+  color: #777b84;
+  transform: rotateY(180deg);
+}
+
+.cardFront.jackpot {
+  border-color: #ffcd00;
+  background: linear-gradient(145deg, #fff8c5, #ffd728);
+  color: #6d4e00;
+  box-shadow: 0 0 30px rgba(255, 207, 0, 0.52);
+}
+
+.rewardIcon {
+  margin-bottom: 12px;
+  font-size: 46px;
+  line-height: 1;
+}
+
+.card.selected .cardFront {
+  outline: 4px solid rgba(1, 190, 254, 0.35);
+  outline-offset: -6px;
+}
+
+.result {
+  min-height: 20px;
+  margin-top: 22px;
+  color: #706a77;
+  font-size: 12px;
+  font-weight: 750;
+  text-align: center;
+}
+
+@media (max-width: 650px) {
+  .game {
+    padding: 23px 18px;
+  }
+
+  .headingRow {
+    flex-direction: column;
+  }
+
+  .decorativeStats {
+    justify-content: flex-start;
+  }
+
+  .cards {
+    gap: 10px;
+  }
+
+  .card {
+    height: 190px;
+  }
+
+  .cardBack strong,
+  .cardFront strong {
+    font-size: 12px;
+  }
+
+  .cardBack small,
+  .cardFront small {
+    padding-inline: 5px;
+  }
+
+  .preview {
+    min-height: 210px;
+    gap: 20px;
+    padding: 24px 18px;
+  }
+
+  .previewContent strong {
+    font-size: 23px;
+  }
+}
+
+@media (max-width: 430px) {
+  .preview {
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .previewContent {
+    align-items: center;
+  }
+
+  .cards {
+    grid-template-columns: 1fr;
+  }
+
+  .card {
+    width: min(210px, 100%);
+    height: 220px;
+    margin: 0 auto;
+  }
+}

@@ -5,10 +5,12 @@ import { ScavengerHunt } from "../components/ScavengerHunt";
 import { BackgroundStickers } from "../components/BackgroundStickers";
 import { useCurrentUser } from "../hooks/useCurrentUser";
 import { DPMNcoloring } from "../lib/dpmncoloring";
+import { DailyCardFlip, DailyCardFlipPreview } from "../components/DailyCardFlip";
 
 export function GamesPage (){
   const { user, isLoading } = useCurrentUser();
   const [hoveredCardColor, setHoveredCardColor] = useState<string | null>(null);
+  const [isDailyCardFlipOpen, setIsDailyCardFlipOpen] = useState(false);
   
   if (isLoading) {
     return (
@@ -47,6 +49,11 @@ export function GamesPage (){
               onMouseEnter={() => setHoveredCardColor(DPMNcoloring.pink)}
               onMouseLeave={() => setHoveredCardColor(null)}
             />
+            {isDailyCardFlipOpen ? (
+              <DailyCardFlip onClose={() => setIsDailyCardFlipOpen(false)} />
+            ) : (
+              <DailyCardFlipPreview onPlay={() => setIsDailyCardFlipOpen(true)} />
+            )}
           </div>
         </main>
       </BackgroundStickers>
