@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { scavengerHuntApi } from '../api/scavengerHunt';
 
-export function ScavengerHunt() {
+export function ScavengerHunt({ onMouseEnter, onMouseLeave }: { onMouseEnter?: () => void; onMouseLeave?: () => void }) {
   const [isStarted, setIsStarted] = useState(false);
   const [isFound, setIsFound] = useState(false);
   const [hint, setHint] = useState<string | null>(null);
@@ -80,7 +80,12 @@ export function ScavengerHunt() {
 
   if (!isStarted) {
     return (
-      <div className="dpmn-card dpmn-card-padded dpmn-card-pink" style={{ width: '600px' }}>
+      <div 
+        className="dpmn-card dpmn-card-padded dpmn-card-pink dpmn-card-playful" 
+        style={{ width: '600px' }}
+        onMouseEnter={onMouseEnter}
+        onMouseLeave={onMouseLeave}
+      >
         <h4 className="dpmn-section-title text-center" style={{ padding:'20px'}}>Daily Scavenger Hunt</h4>
         <div className="flex justify-center items-center h-full">
           <button
@@ -97,7 +102,12 @@ export function ScavengerHunt() {
   // When component is started but not found, show loading or error state
   if (!isFound) {
     return (
-      <div className="dpmn-card dpmn-card-padded dpmn-card-pink" style={{ width: '600px' }}>
+      <div 
+        className="dpmn-card dpmn-card-padded dpmn-card-pink dpmn-card-playful" 
+        style={{ width: '600px' }}
+        onMouseEnter={onMouseEnter}
+        onMouseLeave={onMouseLeave}
+      >
         <div className="flex flex-col gap-4">
           {loading ? (
             <p className="text-center">Loading scavenger hunt hint...</p>
@@ -135,7 +145,12 @@ export function ScavengerHunt() {
   }
 
   return (
-    <div className="dpmn-card dpmn-card-padded dpmn-card-pink" style={{ width: '600px' }}>
+    <div 
+      className="dpmn-card dpmn-card-padded dpmn-card-pink dpmn-card-playful" 
+      style={{ width: '600px' }}
+      onMouseEnter={onMouseEnter}
+      onMouseLeave={onMouseLeave}
+    >
       <h4 className="dpmn-section-title text-center" style={{ padding:'20px'}}>Daily Scavenger Hunt</h4>
       <div className="flex flex-col gap-4">
         <p className="text-center">
