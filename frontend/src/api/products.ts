@@ -3,11 +3,7 @@ import { ApiError } from "./shipments";
 
 export { ApiError } from "./shipments";
 
-const BASE_URL = import.meta.env.VITE_API_URL;
-
-if (!BASE_URL) {
-  throw new Error("VITE_API_URL is not set. Add it to your .env file (e.g. VITE_API_URL=http://localhost:3000).");
-}
+const BASE_URL = import.meta.env.VITE_API_URL ?? "http://localhost:4000";
 
 // The actual wire shape from GET /api/products — a serialized Mongoose
 // ProductDocument (_id, listingImageURL), not the frontend's strict schema.
@@ -80,4 +76,3 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 
   return response.json() as Promise<T>;
 }
-
