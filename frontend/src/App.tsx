@@ -15,6 +15,8 @@ import { PublicWishlistPage } from "./pages/PublicWishlistPage";
 import { FriendsPage } from "./pages/FriendsPage";
 import ProfilePage from "./pages/Profile/Profile";
 // (Avalon's location tracker imports will be here too)
+import PurchaseHistoryPage from "./pages/PurchaseHistory/PurchaseHistoryPage";
+import OrderSummaryPage from "./pages/PurchaseHistory/OrderSummaryPage";
 
 function App() {
   return (
@@ -37,6 +39,8 @@ function App() {
         <Route path="/wishlist" element={<WishlistPage />} />
         <Route path="/users/:userId/wishlist" element={<PublicWishlistPage />} />
         <Route path="/friends" element={<FriendsPage />} />
+        <Route path="/profile/purchase-history" element={<PurchaseHistoryPage />} />
+        <Route path="/profile/purchase-history/:orderId" element={<OrderSummaryPage />} />
       </Routes>
     </Router>
   );
