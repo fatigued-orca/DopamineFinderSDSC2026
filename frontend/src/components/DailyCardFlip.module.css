@@ -32,7 +32,10 @@
 
 .preview:hover,
 .preview:focus-visible {
-  transform: translateY(-4px);
+  transform:
+    translate(var(--card-hover-x), var(--card-hover-y))
+    rotate(var(--card-hover-rotate))
+    scale(var(--card-hover-scale));
   box-shadow: 8px 11px 0 #dcb8ff;
   outline: none;
 }
@@ -107,9 +110,14 @@
 .headingRow {
   display: flex;
   align-items: flex-start;
-  justify-content: space-between;
+  justify-content: center;
   gap: 22px;
   margin-bottom: 25px;
+  text-align: center;
+}
+
+.headingRow > div {
+  width: 100%;
 }
 
 .kicker {
@@ -141,52 +149,6 @@
   color: #8f00ff;
   font-size: 11px;
   font-weight: 800;
-}
-
-.closeButton {
-  margin: -9px 0 20px;
-  border: 0;
-  background: transparent;
-  color: #8f00ff;
-  padding: 0;
-  font-size: 11px;
-  font-weight: 800;
-  cursor: pointer;
-}
-
-.closeButton:hover {
-  text-decoration: underline;
-}
-
-.decorativeStats {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: 8px;
-}
-
-.decorativeStats span {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  border: 1px solid #ead8fb;
-  border-radius: 999px;
-  background: #faf5ff;
-  color: #7419ca;
-  padding: 6px 10px;
-  font-size: 11px;
-  font-weight: 850;
-  white-space: nowrap;
-}
-
-.decorativeStats svg {
-  width: 14px;
-  height: 14px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.8;
-  stroke-linecap: round;
-  stroke-linejoin: round;
 }
 
 .cards {
@@ -323,10 +285,6 @@
 
   .headingRow {
     flex-direction: column;
-  }
-
-  .decorativeStats {
-    justify-content: flex-start;
   }
 
   .cards {

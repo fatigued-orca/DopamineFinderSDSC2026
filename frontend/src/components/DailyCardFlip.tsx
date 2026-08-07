@@ -3,7 +3,7 @@ import { request } from "../api/client";
 import styles from "./DailyCardFlip.module.css";
 
 const CARD_LABELS = ["Lucky Spark", "Mystery Bolt", "Golden Star"];
-const STORAGE_KEY = "dpmn-daily-card-flip";
+const STORAGE_KEY_PREFIX = "dpmn-daily-card-flip";
 const DAY_IN_MS = 24 * 60 * 60 * 1000;
 
 interface SavedDailyGame {
@@ -12,9 +12,25 @@ interface SavedDailyGame {
   selectedIndex: number | null;
 }
 
-export function DailyCardFlipPreview({ onPlay }: { onPlay: () => void }) {
+interface DailyCardFlipHoverProps {
+  onMouseEnter?: () => void;
+  onMouseLeave?: () => void;
+}
+
+export function DailyCardFlipPreview({
+  onPlay,
+  onMouseEnter,
+  onMouseLeave,
+}: { onPlay: () => void } & DailyCardFlipHoverProps) {
   return (
-    <button className={styles.preview} type="button" onClick={onPlay} aria-label="Play Daily Card Flip">
+    <button
+      className={`${styles.preview} dpmn-card-playful card-2`}
+      type="button"
+      onClick={onPlay}
+      onMouseEnter={onMouseEnter}
+      onMouseLeave={onMouseLeave}
+      aria-label="Play Daily Card Flip"
+    >
       <span className={styles.previewCards} aria-hidden="true">
         <span>?</span>
         <span>?</span>
@@ -29,7 +45,12 @@ export function DailyCardFlipPreview({ onPlay }: { onPlay: () => void }) {
   );
 }
 
-export function DailyCardFlip({ onClose }: { onClose?: () => void }) {
+export function DailyCardFlip({
+  userId,
+  onMouseEnter,
+  onMouseLeave,
+}: { userId: string } & DailyCardFlipHoverProps) {
+  const storageKey = `${STORAGE_KEY_PREFIX}:${userId}`;
   const [jackpotIndex, setJackpotIndex] = useState(() => Math.floor(Math.random() * CARD_LABELS.length));
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
   const [expiresAt, setExpiresAt] = useState<number | null>(null);
@@ -55,9 +76,9 @@ export function DailyCardFlip({ onClose }: { onClose?: () => void }) {
 
       let saved: SavedDailyGame | null = null;
       try {
-        saved = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "null") as SavedDailyGame | null;
+        saved = JSON.parse(localStorage.getItem(storageKey) ?? "null") as SavedDailyGame | null;
       } catch {
-        localStorage.removeItem(STORAGE_KEY);
+        localStorage.removeItem(storageKey);
       }
 
       const currentTime = Date.now();
@@ -74,7 +95,7 @@ export function DailyCardFlip({ onClose }: { onClose?: () => void }) {
         setJackpotIndex(nextJackpot);
         setSelectedIndex(null);
         localStorage.setItem(
-          STORAGE_KEY,
+          storageKey,
           JSON.stringify({ expiresAt: nextReset, jackpotIndex: nextJackpot, selectedIndex: null }),
         );
       }
@@ -88,7 +109,7 @@ export function DailyCardFlip({ onClose }: { onClose?: () => void }) {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [storageKey]);
 
   useEffect(() => {
     const timer = window.setInterval(() => {
@@ -104,21 +125,21 @@ export function DailyCardFlip({ onClose }: { onClose?: () => void }) {
         setJackpotIndex(nextJackpot);
         setSelectedIndex(null);
         localStorage.setItem(
-          STORAGE_KEY,
+          storageKey,
           JSON.stringify({ expiresAt: nextReset, jackpotIndex: nextJackpot, selectedIndex: null }),
         );
       }
     }, 1000);
 
     return () => window.clearInterval(timer);
-  }, [expiresAt]);
+  }, [expiresAt, storageKey]);
 
   function pickCard(index: number) {
     if (!isReady || hasPicked || !expiresAt) return;
 
     setSelectedIndex(index);
     localStorage.setItem(
-      STORAGE_KEY,
+      storageKey,
       JSON.stringify({ expiresAt, jackpotIndex, selectedIndex: index }),
     );
   }
@@ -128,24 +149,20 @@ export function DailyCardFlip({ onClose }: { onClose?: () => void }) {
   const minutesLeft = Math.floor((timeLeft % (60 * 60 * 1000)) / (60 * 1000));
 
   return (
-    <section className={styles.game} aria-labelledby="daily-card-flip-title">
+    <section
+      className={`${styles.game} dpmn-card-playful card-2`}
+      onMouseEnter={onMouseEnter}
+      onMouseLeave={onMouseLeave}
+      aria-labelledby="daily-card-flip-title"
+    >
       <div className={styles.headingRow}>
         <div>
           <p className={styles.kicker}>One pick every day</p>
           <h2 id="daily-card-flip-title">Daily Card Flip</h2>
           <p className={styles.instructions}>Choose one card. One of them is hiding today&apos;s jackpot!</p>
-          <p className={styles.resetTime}>Resets with Scavenger Hunt in {hoursLeft} hours, {minutesLeft} minutes</p>
-        </div>
-
-        <div className={styles.decorativeStats} aria-label="Decorative reward preview">
-          <span><CoinIcon /> 1,250</span>
-          <span><SparkIcon /> 340 XP</span>
+          <p className={styles.resetTime}>{hoursLeft} hours, {minutesLeft} minutes</p>
         </div>
       </div>
-
-      {onClose && (
-        <button type="button" className={styles.closeButton} onClick={onClose}>Back to game list</button>
-      )}
 
       <div className={styles.cards}>
         {CARD_LABELS.map((label, index) => {
@@ -182,26 +199,9 @@ export function DailyCardFlip({ onClose }: { onClose?: () => void }) {
       <div className={styles.result} aria-live="polite">
         {!isReady && "Syncing with today’s Scavenger Hunt timer…"}
         {isReady && !hasPicked && "Your daily pick is ready."}
-        {hasPicked && wonJackpot && "You found the jackpot! Rewards are decorative for now."}
+        {hasPicked && wonJackpot && "You found the jackpot!"}
         {hasPicked && !wonJackpot && "No jackpot this time. Come back tomorrow for another pick!"}
       </div>
     </section>
-  );
-}
-
-function CoinIcon() {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true">
-      <circle cx="12" cy="12" r="9" />
-      <path d="M14.5 8.5c-.6-.6-1.4-1-2.5-1-1.4 0-2.5.7-2.5 1.8 0 2.8 5 1.2 5 4.1 0 1.2-1.1 2.1-2.7 2.1-1.1 0-2.1-.4-2.8-1.1M12 5.5v13" />
-    </svg>
-  );
-}
-
-function SparkIcon() {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true">
-      <path d="m12 2 2.2 6.4L21 10l-5 4.2.7 6.8-4.7-3.6L7.3 21l.7-6.8L3 10l6.8-1.6L12 2Z" />
-    </svg>
   );
 }
