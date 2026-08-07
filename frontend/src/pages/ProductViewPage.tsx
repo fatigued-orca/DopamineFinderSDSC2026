@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { Navbar } from '../components/Navbar';
-import { BoxIcon, StarIcon } from '../components/icons';
+import { BackgroundStickers } from '../components/BackgroundStickers';
+import { BoxIcon, GiftIcon, HeartIcon, StarIcon } from '../components/icons';
 import { ApiError, getProductById } from '../api/products';
 import type { ProductView } from '../types/product';
 import styles from './ProductViewPage.module.css';
@@ -383,11 +384,28 @@ export function ProductViewPage() {
 								</div>
 
 							<div className={styles.buttonRow}>
-								<button type="button" className={styles.buyButton}>
+								<button
+									type="button"
+									className={`${styles.buyButton} dpmn-button dpmn-button-pink dpmn-button-pill`}
+									onClick={handleBuyNow}
+								>
 									Buy Now
 								</button>
-								<button ref = {addToCartButtonRef} type="button" className={styles.cartButton} onClick = {handleAddToCart}>
+								<button
+									ref={addToCartButtonRef}
+									type="button"
+									className={`${styles.cartButton} dpmn-button dpmn-button-dark dpmn-button-pill`}
+									onClick={handleAddToCart}
+								>
 									Add to Cart
+								</button>
+								<button
+									type="button"
+									className={`${styles.giftButton} dpmn-button dpmn-button-pill`}
+									onClick={handleAddAsGift}
+								>
+									<GiftIcon color="#ffffff" size={16} />
+									Add as Gift
 								</button>
 							</div>
 						</div>
