@@ -6,12 +6,15 @@ type User = {
 
 type ProfileInfoCardProps = {
   user: User;
+  onHoverChange?: (isHovered: boolean) => void;
 };
 
-export default function ProfileInfoCard({ user }: ProfileInfoCardProps) {
+export default function ProfileInfoCard({ user, onHoverChange }: ProfileInfoCardProps) {
   return (
-    <article className="dpmn-card dpmn-card-padded dpmn-card-pink dpmn-card-playful 
-      card-3 profile-info-card">
+    <article className="dpmn-card dpmn-card-padded dpmn-card-pink dpmn-card-playful card-3 profile-info-card"
+        onMouseEnter={() => onHoverChange?.(true)}
+        onMouseLeave={() => onHoverChange?.(false)}
+    >
       <div className="profile-card-heading">
         <div>
           <span className="dpmn-eyebrow dpmn-eyebrow-pink">Account</span>
