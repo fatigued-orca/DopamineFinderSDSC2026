@@ -76,7 +76,7 @@ export default function OrderSummaryPage() {
     return (
       <OrderSummaryPageFrame>
         <div className="purchase-access-message">
-          Checking your account…
+          Checking your purchase history...
         </div>
       </OrderSummaryPageFrame>
     );
@@ -94,19 +94,26 @@ export default function OrderSummaryPage() {
   }
 
   if (isLoading) {
+    // return (
+    //   <OrderSummaryPageFrame hoverColor={hoveredCardColor}>
+    //     <section className="purchase-page-message dpmn-card dpmn-card-multicolor">
+    //       <span className="purchase-message-icon" aria-hidden="true">
+    //         ✦
+    //       </span>
+
+    //       <h1 className="dpmn-page-title">Loading order summary</h1>
+
+    //       <p className="dpmn-supporting-text">
+    //         Gathering the items in this order...
+    //       </p>
+    //     </section>
+    //   </OrderSummaryPageFrame>
+    // );
     return (
-      <OrderSummaryPageFrame hoverColor={hoveredCardColor}>
-        <section className="purchase-page-message dpmn-card dpmn-card-multicolor">
-          <span className="purchase-message-icon" aria-hidden="true">
-            ✦
-          </span>
-
-          <h1 className="dpmn-page-title">Loading order summary</h1>
-
-          <p className="dpmn-supporting-text">
-            Gathering the items in this order...
-          </p>
-        </section>
+      <OrderSummaryPageFrame>
+          <div className="purchase-access-message">
+              Gathering your order...
+          </div>
       </OrderSummaryPageFrame>
     );
   }
