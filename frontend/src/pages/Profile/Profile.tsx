@@ -6,6 +6,8 @@ import ProfileInfoCard from "../../components/Profile/ProfileInfoCard";
 import ProfileStatsCard from "../../components/Profile/ProfileStatsCard";
 import PurchaseHistory, { type Purchase } from "../../components/Profile/PurchaseHistory";
 import { DPMNcoloring } from "../../lib/dpmncoloring";
+import { useCurrentUser } from "../../hooks/useCurrentUser";
+import { LoginRequiredCard } from "../../components/LoginRequiredCard";
 import "./Profile.css";
 
 type ProfileApiData = {
@@ -44,6 +46,7 @@ type PurchaseApiData = {
 const API_BASE_URL = "http://localhost:4000/api/profile";
 
 export default function Profile() {
+    const { user: currentUser, isLoading: isUserLoading } = useCurrentUser();
     const [profile, setProfile] = useState<ProfileApiData | null>(null);
     const [stats, setStats] = useState<StatsApiData | null>(null);
     const [purchases, setPurchases] = useState<Purchase[]>([]);
@@ -51,7 +54,19 @@ export default function Profile() {
     const [error, setError] = useState<string | null>(null);
     const [hoveredCardColor, setHoveredCardColor] = useState<string | null>(null);
 
-  useEffect(() => {
+useEffect(() => {
+    if (isUserLoading) {
+        return;
+    }
+    if (!currentUser) {
+        setProfile(null);
+        setStats(null);
+        setPurchases([]);
+        setIsLoading(false);
+        setError(null);
+        return;
+    }
+
     async function fetchProfileData() {
       try {
         setIsLoading(true);
@@ -114,42 +129,86 @@ export default function Profile() {
     }
 
     void fetchProfileData();
-  }, []);
+  }, [isUserLoading, currentUser]);
 
-  if (isLoading) {
+    if (isUserLoading) {
+        return (
+            <ProfilePageFrame>
+                <div className="profile-access-message">
+                    Checking your Profile...
+                </div>
+            </ProfilePageFrame>
+        );
+    }
+
+  if (!currentUser) {
     return (
-      <ProfilePageFrame>
-        <div className="profile-message dpmn-card dpmn-card-multicolor">
-          <h1>Loading profile</h1>
-          <p className="dpmn-supporting-text">Gathering your latest stats...</p>
-        </div>
-      </ProfilePageFrame>
+        <ProfilePageFrame>
+            <LoginRequiredCard
+                title="Log in to view Profile"
+                description="Your profile details, shopping statistics, and purchase history are connected to your account."
+            />
+        </ProfilePageFrame>
     );
   }
 
+  if (isLoading) {
+    // return (
+    //   <ProfilePageFrame>
+    //     <div className="profile-message dpmn-card dpmn-card-multicolor">
+    //       <h1>Loading profile</h1>
+    //       <p className="dpmn-supporting-text">Gathering your latest stats...</p>
+    //     </div>
+    //   </ProfilePageFrame>
+    // );
+        return (
+            <ProfilePageFrame>
+                <div className="profile-access-message">
+                    Gathering your latest stats...
+                </div>
+            </ProfilePageFrame>
+        );
+  }
+
   if (error) {
+    // return (
+    //   <ProfilePageFrame>
+    //     <div className="profile-message dpmn-card dpmn-card-pink">
+    //       <h1>Profile unavailable</h1>
+    //       <p className="dpmn-supporting-text">{error}</p>
+    //     </div>
+    //   </ProfilePageFrame>
+    // );
     return (
-      <ProfilePageFrame>
-        <div className="profile-message dpmn-card dpmn-card-pink">
-          <h1>Profile unavailable</h1>
-          <p className="dpmn-supporting-text">{error}</p>
-        </div>
-      </ProfilePageFrame>
+        <ProfilePageFrame>
+            <div className="profile-access-message">
+                Profile unavaliable :(
+            </div>
+        </ProfilePageFrame>
     );
   }
 
   if (!profile || !stats) {
+    // return (
+    //   <ProfilePageFrame>
+    //     <div className="profile-message dpmn-card dpmn-card-gold">
+    //       <span className="profile-message-icon" aria-hidden="true">
+    //         ?
+    //       </span>
+    //       <h1>No profile data</h1>
+    //       <p className="dpmn-supporting-text">Profile data is currently unavailable.</p>
+    //     </div>
+    //   </ProfilePageFrame>
+    // );
     return (
-      <ProfilePageFrame>
-        <div className="profile-message dpmn-card dpmn-card-gold">
-          <span className="profile-message-icon" aria-hidden="true">
-            ?
-          </span>
-          <h1>No profile data</h1>
-          <p className="dpmn-supporting-text">Profile data is currently unavailable.</p>
-        </div>
-      </ProfilePageFrame>
-    );
+        <ProfilePageFrame>
+            <div className="profile-access-message">
+                <span aria-hidden="true">?</span>
+                <h4>No profile data</h4>
+                <p className="dpmn-supporting-text">Profile data is currently unavailable.</p>
+            </div>
+        </ProfilePageFrame>
+    );  
   }
 
   const initials = getInitials(profile.name);

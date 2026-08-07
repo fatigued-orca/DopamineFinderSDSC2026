@@ -5,21 +5,32 @@ import { BackgroundStickers } from "../../components/BackgroundStickers";
 import type { OrderSummaryResponse, PurchaseHistoryOrder } from "../../types/purchaseHistory";
 import receiptIcon from "../../assets/receipt_icon.svg";
 import { DPMNcoloring } from "../../lib/dpmncoloring";
+import { useCurrentUser } from "../../hooks/useCurrentUser";
+import { LoginRequiredCard } from "../../components/LoginRequiredCard";
 import "./PurchaseHistoryPage.css";
 
 const API_BASE_URL = "http://localhost:4000/api/purchase-history";
 
 export default function OrderSummaryPage() {
+  const { user: currentUser, isLoading: isUserLoading } = useCurrentUser();
   const { orderId } = useParams<{ orderId: string }>();
-
   const navigate = useNavigate();
-
   const [order, setOrder] = useState<PurchaseHistoryOrder | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [hoveredCardColor, setHoveredCardColor] = useState<string | null>(null);
 
   useEffect(() => {
+    if (isUserLoading) {
+      return;
+    }
+
+    if (!currentUser) {
+      setOrder(null);
+      setIsLoading(false);
+      setError(null);
+      return;
+    }
     async function fetchOrderSummary() {
       if (!orderId) {
         setError("The order ID is missing.");
@@ -59,7 +70,28 @@ export default function OrderSummaryPage() {
     }
 
     void fetchOrderSummary();
-  }, [orderId]);
+  }, [orderId, isUserLoading, currentUser]);
+
+  if (isUserLoading) {
+    return (
+      <OrderSummaryPageFrame>
+        <div className="purchase-access-message">
+          Checking your account…
+        </div>
+      </OrderSummaryPageFrame>
+    );
+  }
+
+  if (!currentUser) {
+    return (
+      <OrderSummaryPageFrame>
+        <LoginRequiredCard
+          title="Log in to view Order Summary"
+          description="Your order information, shipment statuses, and payment summary are connected to your account."
+        />
+      </OrderSummaryPageFrame>
+    );
+  }
 
   if (isLoading) {
     return (

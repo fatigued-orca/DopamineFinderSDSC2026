@@ -1,0 +1,53 @@
+.accessMessage {
+  position: relative;
+  z-index: 1;
+  width: min(520px, 100%);
+  margin: 90px auto 0;
+  padding: 40px 30px;
+  color: #777e8c;
+  background: rgb(255 255 255 / 94%);
+  border: 1.5px solid #d8a3ff;
+  border-radius: 18px;
+  box-shadow: 5px 6px 0 #e7c8fb;
+  text-align: center;
+}
+
+.accessMessage h1 {
+  margin: 0 0 10px;
+  color: #171b24;
+  font-size: 25px;
+  font-weight: 850;
+}
+
+.accessMessage p {
+  max-width: 390px;
+  margin: 0 auto 22px;
+  font-size: 13px;
+}
+
+.loginLink {
+  display: inline-flex;
+  padding: 10px 24px;
+  color: #ffffff;
+  background: #8f00ff;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.loginLink:hover {
+  filter: brightness(0.94);
+}
+
+.loginLink:focus-visible {
+  outline: 3px solid rgb(143 0 255 / 30%);
+  outline-offset: 3px;
+}
+
+@media (max-width: 640px) {
+  .accessMessage {
+    margin-top: 60px;
+    padding: 32px 22px;
+  }
+}

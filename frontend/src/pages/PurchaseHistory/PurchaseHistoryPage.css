@@ -33,6 +33,20 @@
   gap: var(--space-6);
 }
 
+.purchase-access-message {
+  position: relative;
+  z-index: 1;
+  width: min(520px, 100%);
+  margin: 90px auto 0;
+  padding: 40px 30px;
+  color: #777e8c;
+  background: rgb(255 255 255 / 94%);
+  border: 1.5px solid #d8a3ff;
+  border-radius: 18px;
+  box-shadow: 5px 6px 0 #e7c8fb;
+  font-size: 16px;
+  text-align: center;
+}
 
 .purchase-page-message {
   display: flex;
