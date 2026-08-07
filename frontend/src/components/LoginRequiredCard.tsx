@@ -6,15 +6,16 @@ type LoginRequiredCardProps = {
   description: string;
 };
 
-export function LoginRequiredCard({ title, description }: LoginRequiredCardProps) {
+export function LoginRequiredCard({
+  title,
+  description,
+}: LoginRequiredCardProps) {
   return (
-    <div className={styles.accessMessage}>
-      <h1>{title}</h1>
-      <p>{description}</p>
+    <section className={`${styles.accessMessage} dpmn-card dpmn-card-multicolor dpmn-card-padded dpmn-card-playful`}>
+      <h1 className={`${styles.title} dpmn-section-title`}>{title}</h1>
+      <p className={`${styles.description} dpmn-supporting-text`}>{description}</p>
 
-      <Link to="/login" className={` ${styles.loginLink} dpmn-button dpmn-button-violet`}>
-        Log in
-      </Link>
-    </div>
+      <Link to="/login" className="dpmn-button dpmn-button-primary">Log in</Link>
+    </section>
   );
 }

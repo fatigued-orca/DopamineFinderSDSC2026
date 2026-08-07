@@ -182,10 +182,12 @@ useEffect(() => {
     return (
         <ProfilePageFrame>
             <div className="profile-access-message">
-                Profile unavaliable :(
+                <span aria-hidden="true">?</span>
+                <h4>No profile data</h4>
+                <p className="dpmn-supporting-text">Profile data is currently unavailable.</p>
             </div>
         </ProfilePageFrame>
-    );
+    );  
   }
 
   if (!profile || !stats) {
