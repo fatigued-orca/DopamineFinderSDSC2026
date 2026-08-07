@@ -7,7 +7,7 @@
 
 .main {
   position: relative;
-  width: min(960px, calc(100% - 44px));
+  width: min(1200px, calc(100% - 44px));
   margin: 0 auto;
   padding: 24px 0 68px;
 }
@@ -18,44 +18,6 @@
   font-size: 25px;
   font-weight: 850;
   letter-spacing: -0.03em;
-}
-
-.accessMessage {
-  position: relative;
-  z-index: 1;
-  width: min(520px, 100%);
-  margin: 90px auto 0;
-  padding: 40px 30px;
-  border: 1.5px solid #d8a3ff;
-  border-radius: 18px;
-  background: rgba(255, 255, 255, 0.94);
-  box-shadow: 5px 6px 0 #e7c8fb;
-  color: #777e8c;
-  text-align: center;
-}
-
-.accessMessage h1 {
-  margin: 0 0 10px;
-  color: #171b24;
-  font-size: 25px;
-  font-weight: 850;
-}
-
-.accessMessage p {
-  margin: 0 auto 22px;
-  max-width: 390px;
-  font-size: 13px;
-}
-
-.loginLink {
-  display: inline-flex;
-  border-radius: 10px;
-  background: #8f00ff;
-  color: #fff;
-  padding: 10px 24px;
-  font-size: 13px;
-  font-weight: 800;
-  text-decoration: none;
 }
 
 .codeGrid,

@@ -305,13 +305,13 @@
 
   /****components related to page layout****/
   .dpmn-page {
-    width: min(calc(100% - 2rem), 1440px);
+    width: min(calc(100% - 2rem), 1200px);
     margin-inline: auto;
     padding-block: var(--space-6);
   }
 
   .dpmn-page-narrow {
-    width: min(calc(100% - 2rem), 960px);
+    width: min(calc(100% - 2rem), 1200px);
     margin-inline: auto;
     padding-block: var(--space-6);
   }
