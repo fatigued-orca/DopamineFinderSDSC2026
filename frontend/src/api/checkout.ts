@@ -6,6 +6,10 @@ import { request } from "./client";
 export interface CheckoutResult {
   order: OrderView;
   shipments: ShipmentView[];
+  hasScavengerHuntTarget?: boolean;
+  scavengerHuntProductName?: string;
+  scavengerHuntProductImageURL?: string;
+  userCompletedChallenge?: boolean;
 }
 
 export function placeCheckout(shippingAddress: Address): Promise<CheckoutResult> {

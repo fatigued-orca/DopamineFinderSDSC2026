@@ -13,6 +13,7 @@ export interface ProductResponse {
     price: number;
     listingImageURL?: string;
     department: DepartmentTypes;
+    hint?: string;
     createdAt: Date;
     updatedAt: Date;
 }

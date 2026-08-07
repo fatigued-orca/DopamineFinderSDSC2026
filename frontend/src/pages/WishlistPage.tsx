@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ImgHTMLAttributes } from "react";
+import { useNavigate } from "react-router-dom";
 import { ApiError } from "../api/wishlist";
 import { addCartItem } from "../api/cart";
 import { useWishlist } from "../hooks/useWishlist";
@@ -6,10 +7,12 @@ import type { WishlistBoard, WishlistItemView } from "../types/wishlist";
 import styles from "./WishlistPage.module.css";
 import { Navbar } from "../components/Navbar";
 import { BackgroundStickers } from "../components/BackgroundStickers";
-import { CartIcon, CloseIcon, HeartIcon, LinkIcon } from "../components/icons";
+import { CloseIcon, HeartIcon, LinkIcon } from "../components/icons";
 import { useToast, ToastStack } from "../components/Toast";
 import { DPMNcoloring } from "../lib/dpmncoloring";
 import { publishCartCount } from "../lib/cartEvents";
+import { animateStarToCart } from "../lib/animateStarToCart";
+import shootingStarGif from "../assets/shooting-star.gif";
 
 // Every wishlist mutation can fail (expired session, a delete-delete race,
 // a validation error) — this turns that into a message the user actually
@@ -77,11 +80,13 @@ export function WishlistPage() {
   } = useWishlist();
 
   const { toasts, showToast } = useToast();
+  const navigate = useNavigate();
   const [activeBoardId, setActiveBoardId] = useState<string | null>(null);
   const [sortBy, setSortBy] = useState<SortBy>("added");
   const [isNewBoardModalOpen, setIsNewBoardModalOpen] = useState(false);
   const [removeCandidate, setRemoveCandidate] = useState<WishlistItemView | null>(null);
   const [deleteBoardCandidate, setDeleteBoardCandidate] = useState<WishlistBoard | null>(null);
+  const [hoveredCardColor, setHoveredCardColor] = useState<string | null>(null);
 
   // Boards load asynchronously — once they arrive, default to the user's
   // default board (or the first board) rather than leaving nothing selected.
@@ -127,6 +132,19 @@ export function WishlistPage() {
     }
   }
 
+  // "Buy Now" reuses the same cart pipeline as "Add to Cart" — it puts the
+  // item on the server-side cart and jumps straight to checkout, rather than
+  // a separate cart-bypassing order flow that doesn't exist anywhere yet.
+  async function handleBuyNow(productId: string, quantity: number) {
+    try {
+      const { cart } = await addCartItem(productId, quantity);
+      publishCartCount(cart.itemCount);
+      navigate("/checkout");
+    } catch (error) {
+      showToast(errorMessage(error));
+    }
+  }
+
   async function handleConfirmDeleteBoard() {
     if (!deleteBoardCandidate) return;
     try {
@@ -143,21 +161,25 @@ export function WishlistPage() {
   return (
     <div className={styles.page}>
       <ToastStack toasts={toasts} />
-      <BackgroundStickers isDark={false}>
+      <BackgroundStickers isDark={false} showSky hoverColor={hoveredCardColor}>
         <Navbar activeItem="Wishlist" />
 
-        <main className={styles.main}>
+        <main className={`${styles.main} dpmn-section`}>
           <div className={styles.header}>
             <div>
-              <h1 className={styles.title}>My Wishlist</h1>
-              <p className={styles.subtitle}>
+              <h1 className={`${styles.title} dpmn-page-title`}>My Wishlist</h1>
+              <p className={`${styles.subtitle} dpmn-supporting-text`}>
                 {items.length} {items.length === 1 ? "item" : "items"} across {boards.length}{" "}
                 {boards.length === 1 ? "board" : "boards"}
               </p>
             </div>
             {userId && (
-              <button type="button" className={styles.shareLinkBtn} onClick={handleShareLink}>
-                <LinkIcon color="#0a0a0a" size={14} />
+              <button
+                type="button"
+                className={`${styles.shareLinkBtn} dpmn-button dpmn-button-secondary dpmn-button-pill dpmn-button-small`}
+                onClick={handleShareLink}
+              >
+                <LinkIcon color="#17171a" size={14} />
                 Share My Wishlist
               </button>
             )}
@@ -195,18 +217,25 @@ export function WishlistPage() {
 
               {visibleItems.length === 0 ? (
                 <div className={styles.emptyState}>
-                  <div className={styles.emptyIcon} />
+                  <div className={styles.emptyIcon}>
+                    <HeartIcon color="currentColor" size={28} />
+                  </div>
                   <p className={styles.emptyTitle}>This board is empty</p>
-                  <p className={styles.emptySubtitle}>Save items from the shop to fill it up!</p>
+                  <p className={`${styles.emptySubtitle} dpmn-supporting-text`}>Save items from the shop to fill it up!</p>
                 </div>
               ) : (
                 <div className={styles.itemsGrid}>
-                  {visibleItems.map((item, index) => (
+                  {visibleItems.map((item, index) => {
+                    const cardColor = CARD_BORDER_COLORS[index % CARD_BORDER_COLORS.length];
+                    const rotateClass = `card-${(index % 4) + 1}`;
+                    return (
                     <WishlistCard
                       key={item.id}
                       item={item}
                       boards={boards}
-                      borderColor={CARD_BORDER_COLORS[index % CARD_BORDER_COLORS.length]}
+                      borderColor={cardColor}
+                      rotateClass={rotateClass}
+                      onHoverChange={(isHovering) => setHoveredCardColor(isHovering ? cardColor : null)}
                       onMoveToBoard={async (boardId) => {
                         const board = boards.find((b) => b.id === boardId);
                         if (item.boardId === boardId) {
@@ -221,9 +250,14 @@ export function WishlistPage() {
                         }
                       }}
                       onRequestRemove={() => setRemoveCandidate(item)}
-                      onAddToCart={(quantity) => handleAddToCart(item.productId, quantity)}
+                      onAddToCart={(quantity, buttonElement) => {
+                        animateStarToCart(buttonElement, { imageUrl: shootingStarGif, duration: 2000 });
+                        handleAddToCart(item.productId, quantity);
+                      }}
+                      onBuyNow={(quantity) => handleBuyNow(item.productId, quantity)}
                     />
-                  ))}
+                    );
+                  })}
                 </div>
               )}
             </>
@@ -332,7 +366,7 @@ function BoardToolbar({
       </label>
 
       <select
-        className={styles.sortSelect}
+        className={`${styles.sortSelect} dpmn-input`}
         value={sortBy}
         onChange={(e) => onSortChange(e.target.value as SortBy)}
         aria-label="Sort items"
@@ -355,20 +389,27 @@ function WishlistCard({
   item,
   boards,
   borderColor,
+  rotateClass,
+  onHoverChange,
   onMoveToBoard,
   onRequestRemove,
   onAddToCart,
+  onBuyNow,
 }: {
   item: WishlistItemView;
   boards: WishlistBoard[];
   borderColor: string;
+  rotateClass: string;
+  onHoverChange: (isHovering: boolean) => void;
   onMoveToBoard: (boardId: string) => void;
   onRequestRemove: () => void;
-  onAddToCart: (quantity: number) => void;
+  onAddToCart: (quantity: number, buttonElement: HTMLButtonElement | null) => void;
+  onBuyNow: (quantity: number) => void;
 }) {
   const [isMoveMenuOpen, setIsMoveMenuOpen] = useState(false);
   const [cartQuantity, setCartQuantity] = useState(1);
   const menuRef = useRef<HTMLDivElement>(null);
+  const cartButtonRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     if (!isMoveMenuOpen) return;
@@ -385,9 +426,14 @@ function WishlistCard({
   const urgencyBadge = getUrgencyBadge(item.id);
 
   return (
-    <div className={styles.card} style={{ borderColor, boxShadow: `0 4px 18px -4px ${borderColor}55` }}>
+    <div
+      className={`${styles.card} dpmn-card-playful ${rotateClass}`}
+      style={{ borderColor, boxShadow: `4px 4px 0 ${borderColor}` }}
+      onMouseEnter={() => onHoverChange(true)}
+      onMouseLeave={() => onHoverChange(false)}
+    >
       <button type="button" className={styles.removeBtn} onClick={onRequestRemove} aria-label="Remove from wishlist">
-        <CloseIcon color="#717182" size={14} />
+        <CloseIcon color="#6e6e73" size={14} />
       </button>
 
       <div className={styles.cardImageWrap}>
@@ -398,7 +444,7 @@ function WishlistCard({
         )}
 
         <div className={styles.badgeRow}>
-          {urgencyBadge && <span className={styles.badgeUrgency}>{urgencyBadge}</span>}
+          {urgencyBadge && <span className="dpmn-badge dpmn-badge-warning">{urgencyBadge}</span>}
         </div>
       </div>
 
@@ -412,7 +458,7 @@ function WishlistCard({
           <div className={styles.quantityRow}>
             <button
               type="button"
-              className={styles.quantityButton}
+              className={`${styles.quantityButton} dpmn-button dpmn-button-secondary dpmn-button-pill`}
               onClick={() => setCartQuantity((q) => Math.max(1, q - 1))}
               aria-label="Decrease quantity"
             >
@@ -421,7 +467,7 @@ function WishlistCard({
             <div className={styles.quantityValue}>{cartQuantity}</div>
             <button
               type="button"
-              className={styles.quantityButton}
+              className={`${styles.quantityButton} dpmn-button dpmn-button-secondary dpmn-button-pill`}
               onClick={() => setCartQuantity((q) => q + 1)}
               aria-label="Increase quantity"
             >
@@ -431,7 +477,7 @@ function WishlistCard({
             <div className={styles.moveMenuWrap} ref={menuRef}>
               <button
                 type="button"
-                className={styles.moveBtn}
+                className={`${styles.moveBtn} dpmn-button dpmn-button-secondary dpmn-button-pill`}
                 onClick={() => setIsMoveMenuOpen((open) => !open)}
                 aria-label="Move to board"
               >
@@ -460,11 +506,19 @@ function WishlistCard({
           </div>
 
           <div className={styles.buttonRow}>
-            <button type="button" className={styles.buyButton}>
+            <button
+              type="button"
+              className={`${styles.buyButton} dpmn-button dpmn-button-pink dpmn-button-pill`}
+              onClick={() => onBuyNow(cartQuantity)}
+            >
               Buy Now
             </button>
-            <button type="button" className={styles.cartButton} onClick={() => onAddToCart(cartQuantity)}>
-              <CartIcon color="white" size={13} />
+            <button
+              type="button"
+              ref={cartButtonRef}
+              className={`${styles.cartButton} dpmn-button dpmn-button-dark dpmn-button-pill`}
+              onClick={() => onAddToCart(cartQuantity, cartButtonRef.current)}
+            >
               Add to Cart
             </button>
           </div>
@@ -511,28 +565,35 @@ function NewBoardModal({
 
   return (
     <div className={styles.modalOverlay} onClick={onClose}>
-      <div className={styles.modalContent} onClick={(e) => e.stopPropagation()}>
+      <div className={`${styles.modalContent} dpmn-card dpmn-card-padded`} onClick={(e) => e.stopPropagation()}>
         <div className={styles.modalHeader}>
           <h2 className={styles.modalTitle}>New Board</h2>
           <button type="button" className={styles.modalCloseBtn} onClick={onClose} aria-label="Close">
-            <CloseIcon color="#717182" size={16} />
+            <CloseIcon color="#6e6e73" size={16} />
           </button>
         </div>
 
-        <label className={styles.modalLabel} htmlFor="board-name-input">
-          Board Name
-        </label>
-        <input
-          id="board-name-input"
-          className={styles.modalInput}
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          onKeyDown={(e) => e.key === "Enter" && handleSubmit()}
-          placeholder="e.g. Birthday Ideas"
-          autoFocus
-        />
+        <div className={`dpmn-field ${styles.modalField}`}>
+          <label className="dpmn-label" htmlFor="board-name-input">
+            Board Name
+          </label>
+          <input
+            id="board-name-input"
+            className="dpmn-input"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            onKeyDown={(e) => e.key === "Enter" && handleSubmit()}
+            placeholder="e.g. Birthday Ideas"
+            autoFocus
+          />
+        </div>
 
-        <button type="button" className={styles.modalSubmitBtn} onClick={handleSubmit} disabled={!name.trim()}>
+        <button
+          type="button"
+          className={`${styles.modalSubmitBtn} dpmn-button dpmn-button-dark dpmn-button-pill`}
+          onClick={handleSubmit}
+          disabled={!name.trim()}
+        >
           Create Board
         </button>
       </div>
@@ -553,23 +614,31 @@ function ConfirmRemoveModal({
 
   return (
     <div className={styles.modalOverlay} onClick={onClose}>
-      <div className={styles.modalContent} onClick={(e) => e.stopPropagation()}>
+      <div className={`${styles.modalContent} dpmn-card dpmn-card-padded`} onClick={(e) => e.stopPropagation()}>
         <div className={styles.modalHeader}>
           <h2 className={styles.modalTitle}>Remove item?</h2>
           <button type="button" className={styles.modalCloseBtn} onClick={onClose} aria-label="Close">
-            <CloseIcon color="#717182" size={16} />
+            <CloseIcon color="#6e6e73" size={16} />
           </button>
         </div>
 
-        <p className={styles.modalBody}>
+        <p className={`${styles.modalBody} dpmn-supporting-text`}>
           Remove <strong>{item.productName ?? "this item"}</strong> from your wishlist? This can't be undone.
         </p>
 
         <div className={styles.modalActions}>
-          <button type="button" className={styles.modalCancelBtn} onClick={onClose}>
+          <button
+            type="button"
+            className={`${styles.modalCancelBtn} dpmn-button dpmn-button-secondary dpmn-button-pill`}
+            onClick={onClose}
+          >
             Cancel
           </button>
-          <button type="button" className={styles.modalDangerBtn} onClick={onConfirm}>
+          <button
+            type="button"
+            className={`${styles.modalDangerBtn} dpmn-button dpmn-button-pill`}
+            onClick={onConfirm}
+          >
             Remove
           </button>
         </div>
@@ -591,23 +660,31 @@ function ConfirmDeleteBoardModal({
 
   return (
     <div className={styles.modalOverlay} onClick={onClose}>
-      <div className={styles.modalContent} onClick={(e) => e.stopPropagation()}>
+      <div className={`${styles.modalContent} dpmn-card dpmn-card-padded`} onClick={(e) => e.stopPropagation()}>
         <div className={styles.modalHeader}>
           <h2 className={styles.modalTitle}>Delete board?</h2>
           <button type="button" className={styles.modalCloseBtn} onClick={onClose} aria-label="Close">
-            <CloseIcon color="#717182" size={16} />
+            <CloseIcon color="#6e6e73" size={16} />
           </button>
         </div>
 
-        <p className={styles.modalBody}>
+        <p className={`${styles.modalBody} dpmn-supporting-text`}>
           Delete <strong>{board.name}</strong>? Its items will move to your default board. This can't be undone.
         </p>
 
         <div className={styles.modalActions}>
-          <button type="button" className={styles.modalCancelBtn} onClick={onClose}>
+          <button
+            type="button"
+            className={`${styles.modalCancelBtn} dpmn-button dpmn-button-secondary dpmn-button-pill`}
+            onClick={onClose}
+          >
             Cancel
           </button>
-          <button type="button" className={styles.modalDangerBtn} onClick={onConfirm}>
+          <button
+            type="button"
+            className={`${styles.modalDangerBtn} dpmn-button dpmn-button-pill`}
+            onClick={onConfirm}
+          >
             Delete
           </button>
         </div>

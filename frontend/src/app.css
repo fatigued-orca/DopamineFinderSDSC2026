@@ -580,7 +580,7 @@
   .dpmn-button-primary,
   .dpmn-button-pink {
     color: #ffffff;
-    background: #b2004d;
+    background: var(--dpmn-pink);
   }
 
   .dpmn-button-secondary {
@@ -902,5 +902,12 @@
   .dpmn-button-large {
     min-height: 3rem;
     padding-inline: 1.125rem;
+  }
+
+  /* On small screens the rotate/scale/shift of dpmn-card-playful can push cards outside their grid
+     cell, so fall back to the dpmn-card-interactive hover there. */
+  .dpmn-card-playful:hover {
+    transform: translate(-3px, -3px);
+    filter: none;
   }
 }

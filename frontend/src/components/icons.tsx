@@ -56,7 +56,7 @@ export function UsersIcon({ color, size = 16 }: { color: string; size?: number }
       <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2" />
       <circle cx="9" cy="7" r="4" />
       <path d="M23 21v-2a4 4 0 00-3-3.87" />
-      <path d="M16 3.13a4 4 0 010 7.75" />
+      <path d="16 3.13a4 4 0 010 7.75" />
     </svg>
   );
 }
@@ -229,6 +229,33 @@ export function CartIcon({ color, size = 16 }: { color: string; size?: number })
       <circle cx="9" cy="21" r="1" />
       <circle cx="20" cy="21" r="1" />
       <path d="M1 1h4l2.68 13.39a2 2 0 002 1.61h9.72a2 2 0 001.98-1.75L23 6H6" />
+    </svg>
+  );
+}
+
+export function JoystickIcon({ color, size = 16 }: { color: string; size?: number }) {
+  const strokeWidth = size / 4;
+  const scale = size / 48; // Base on the original SVG which was 48px wide
+
+  return (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      fill="none"
+      viewBox="0 0 48 48"
+      height={size}
+      width={size}
+      stroke={color}
+      strokeWidth={strokeWidth}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path id="Vector 40" d="M44.865 33.492c-0.415 -9.61 -1.708 -15.937 -2.725 -19.566 -0.694 -2.474 -2.84 -4.11 -5.398 -4.357C33.848 9.291 29.5 8.998 24 8.998c-5.5 0 -9.847 0.293 -12.74 0.571 -2.559 0.247 -4.705 1.883 -5.399 4.357 -1.017 3.629 -2.31 9.956 -2.725 19.566 -0.171 3.943 2.218 7.506 6.164 7.506 0.524 0 1.014 -0.017 1.473 -0.045 3.17 -0.201 5.383 -2.716 6.373 -5.734l0.04 -0.117c0.33 -1.006 1.052 -1.84 2.077 -2.1 1.05 -0.269 2.63 -0.537 4.737 -0.537 2.108 0 3.688 0.268 4.738 0.536 1.025 0.262 1.748 1.095 2.078 2.101l0.038 0.117c0.99 3.018 3.205 5.533 6.374 5.733 0.458 0.03 0.95 0.046 1.472 0.046 3.947 0 6.336 -3.563 6.165 -7.506Z" />
+      <path id="Vector 693" d="M15 17v8" />
+      <path id="Vector 694" d="m19 21 -8 0" />
+      <path id="Vector 695" d="m33 24 0 1" />
+      <path id="Vector 698" d="m30 21 -1 0" />
+      <path id="Vector 697" d="M33 17v1" />
+      <path id="Vector 699" d="m37 21 -1 0" />
     </svg>
   );
 }

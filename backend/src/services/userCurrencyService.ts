@@ -44,13 +44,12 @@ export async function addExperience(userId: string, amount: number): Promise<num
   const updatedUser = await UserModel.findByIdAndUpdate(
     userId,
     { experience: newExperience },
-    { new: true }
+    { returnDocument: 'after' }
   ).exec();
   
   if (!updatedUser) {
     throw new HttpError(404, 'User not found.');
   }
-  
   return updatedUser.experience || 0;
 }
 

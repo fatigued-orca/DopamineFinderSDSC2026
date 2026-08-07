@@ -7,6 +7,7 @@ export interface Product {
     price: number;
     listingImageURL?: string;
     department: DepartmentTypes;
+    hint?: string;
     createdAt: Date;
     updatedAt: Date;
 }
@@ -42,6 +43,11 @@ const productSchema = new Schema<Product>(
 			required: true,
 			enum: DEPARTMENT_TYPES,
 		},
+        hint: {
+            type: String,
+            trim: true,
+            maxlength: 500,
+        },
     },
     {
         timestamps: true,
