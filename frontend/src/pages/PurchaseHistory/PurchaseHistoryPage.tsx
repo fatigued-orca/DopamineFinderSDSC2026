@@ -120,7 +120,7 @@ export default function PurchaseHistoryPage() {
     return (
         <PurchaseHistoryPageFrame>
             <div className="purchase-access-message">
-                Checking your account…
+                Checking your purchase history...
             </div>
         </PurchaseHistoryPageFrame>
     );
