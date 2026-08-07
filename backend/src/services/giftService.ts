@@ -1,0 +1,190 @@
+import { Types } from 'mongoose';
+import { GiftModel, type GiftDocument, type GiftItem } from '../models/gift';
+import { ProductModel } from '../models/productModel';
+import { UserModel } from '../models/user';
+import { listFriends } from './friendService';
+import type { CreateGiftInput, GiftActionResponse, GiftResponse } from '../types/gift';
+import { HttpError } from '../utils/httpError';
+
+function round2(value: number): number {
+	return Math.round((value + Number.EPSILON) * 100) / 100;
+}
+
+function toGiftResponse(gift: GiftDocument): GiftResponse {
+	const items = gift.items.map((item) => ({
+		productId: item.productId.toString(),
+		name: item.name,
+		price: item.price,
+		listingImageURL: item.listingImageURL,
+		quantity: item.quantity,
+		lineTotal: round2(item.price * item.quantity),
+	}));
+
+	return {
+		id: gift.id,
+		senderId: gift.senderId.toString(),
+		recipientId: gift.recipientId.toString(),
+		senderName: gift.senderName,
+		recipientName: gift.recipientName,
+		items,
+		subtotal: round2(items.reduce((total, item) => total + item.lineTotal, 0)),
+		message: gift.message,
+		deliveryMode: gift.deliveryMode,
+		scheduledFor: gift.scheduledFor,
+		timeZone: gift.timeZone,
+		status: gift.status,
+		sentAt: gift.sentAt,
+		createdAt: gift.createdAt,
+		updatedAt: gift.updatedAt,
+	};
+}
+
+// Resolves whichever recipient shape the client sent down to a concrete user,
+// then confirms sender and recipient are actually friends — gifting reuses
+// the friendship graph rather than introducing its own allow-list. The
+// friend's display name comes along for free from that same lookup, so it
+// can be snapshotted onto the gift without a second query.
+async function resolveRecipient(
+	senderId: string,
+	recipient: CreateGiftInput['recipient'],
+): Promise<{ id: Types.ObjectId; name?: string }> {
+	let recipientId: string;
+
+	if (recipient.mode === 'code') {
+		const normalizedCode = recipient.friendCode?.trim() ?? '';
+		const target = await UserModel.findOne({ friendCode: normalizedCode }).exec();
+		if (!target) {
+			throw new HttpError(404, 'Invalid friend code.');
+		}
+		recipientId = target.id;
+	} else {
+		if (!recipient.friendId) {
+			throw new HttpError(400, 'recipient.friendId is required.');
+		}
+		recipientId = recipient.friendId;
+	}
+
+	if (recipientId === senderId) {
+		throw new HttpError(400, "You can't send a gift to yourself.");
+	}
+
+	const friends = await listFriends(senderId);
+	const matchedFriend = friends.find((friend) => friend.id === recipientId);
+	if (!matchedFriend) {
+		throw new HttpError(400, 'You can only send gifts to friends.');
+	}
+
+	return { id: new Types.ObjectId(recipientId), name: matchedFriend.name ?? undefined };
+}
+
+// Snapshots name/price/image at send time, same reasoning as the cart: if the
+// product changes later, a gift already sent shouldn't silently reflow.
+async function buildGiftItems(inputItems: CreateGiftInput['items']): Promise<GiftItem[]> {
+	for (const item of inputItems) {
+		if (!Types.ObjectId.isValid(item.productId)) {
+			throw new HttpError(400, 'Invalid product id.');
+		}
+	}
+
+	const products = await ProductModel.find({
+		_id: { $in: inputItems.map((item) => item.productId) },
+	}).exec();
+	const productsById = new Map(products.map((product) => [product.id, product]));
+
+	return inputItems.map((item) => {
+		const product = productsById.get(item.productId);
+		if (!product) {
+			throw new HttpError(404, `Product ${item.productId} not found.`);
+		}
+
+		return {
+			productId: new Types.ObjectId(item.productId),
+			name: product.name,
+			price: product.price,
+			listingImageURL: product.listingImageURL,
+			quantity: item.quantity ?? 1,
+		};
+	});
+}
+
+export async function createGift(senderId: string, input: CreateGiftInput): Promise<GiftActionResponse> {
+	const recipient = await resolveRecipient(senderId, input.recipient);
+	const items = await buildGiftItems(input.items);
+	const sender = await UserModel.findById(senderId).exec();
+	const isScheduled = input.delivery.mode === 'schedule';
+	const now = new Date();
+
+	const gift = await GiftModel.create({
+		senderId: new Types.ObjectId(senderId),
+		recipientId: recipient.id,
+		senderName: sender?.name,
+		recipientName: recipient.name,
+		items,
+		message: input.message?.trim() || undefined,
+		deliveryMode: input.delivery.mode,
+		scheduledFor: isScheduled && input.delivery.scheduledFor ? new Date(input.delivery.scheduledFor) : undefined,
+		timeZone: input.delivery.timeZone,
+		// "Send now" has no delivery worker to wait on, so it's sent the
+		// instant it's created. "Schedule" stays pending until a future
+		// delivery job (not built yet) flips it to sent.
+		status: isScheduled ? 'scheduled' : 'sent',
+		sentAt: isScheduled ? undefined : now,
+	});
+
+	return {
+		message: isScheduled ? 'Gift scheduled.' : 'Gift sent.',
+		gift: toGiftResponse(gift),
+	};
+}
+
+export async function listSentGifts(senderId: string): Promise<GiftResponse[]> {
+	const gifts = await GiftModel.find({ senderId: new Types.ObjectId(senderId) })
+		.sort({ createdAt: -1 })
+		.exec();
+	return gifts.map(toGiftResponse);
+}
+
+export async function listReceivedGifts(recipientId: string): Promise<GiftResponse[]> {
+	const gifts = await GiftModel.find({ recipientId: new Types.ObjectId(recipientId), status: 'sent' })
+		.sort({ createdAt: -1 })
+		.exec();
+	return gifts.map(toGiftResponse);
+}
+
+async function findGiftForUser(userId: string, giftId: string): Promise<GiftDocument> {
+	if (!Types.ObjectId.isValid(giftId)) {
+		throw new HttpError(400, 'Invalid gift id.');
+	}
+
+	const gift = await GiftModel.findById(giftId).exec();
+	if (!gift || (gift.senderId.toString() !== userId && gift.recipientId.toString() !== userId)) {
+		throw new HttpError(404, 'Gift not found.');
+	}
+
+	return gift;
+}
+
+export async function getGiftById(userId: string, giftId: string): Promise<GiftResponse> {
+	const gift = await findGiftForUser(userId, giftId);
+	return toGiftResponse(gift);
+}
+
+export async function cancelGift(userId: string, giftId: string): Promise<GiftActionResponse> {
+	const gift = await findGiftForUser(userId, giftId);
+
+	if (gift.senderId.toString() !== userId) {
+		throw new HttpError(403, 'Only the sender can cancel a gift.');
+	}
+
+	if (gift.status !== 'scheduled') {
+		throw new HttpError(400, `Gift already ${gift.status}.`);
+	}
+
+	gift.status = 'cancelled';
+	await gift.save();
+
+	return {
+		message: 'Gift cancelled.',
+		gift: toGiftResponse(gift),
+	};
+}

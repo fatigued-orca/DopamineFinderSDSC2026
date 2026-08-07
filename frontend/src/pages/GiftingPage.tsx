@@ -1,11 +1,20 @@
-import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
-import { getCart } from "../api/cart";
+import { useEffect, useMemo, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { getCart, removeCartItem } from "../api/cart";
 import { ApiError } from "../api/client";
 import { listFriends } from "../api/friends";
+import { createGift } from "../api/gift";
 import { BackgroundStickers } from "../components/BackgroundStickers";
 import { Navbar } from "../components/Navbar";
 import { ClockIcon, UsersIcon } from "../components/icons";
+import {
+  combineDateAndTime,
+  formatTimeZoneAbbreviation,
+  getDeviceTimeZone,
+  toDateInputValue,
+  toTimeInputValue,
+} from "../lib/format";
+import { publishCartCount } from "../lib/cartEvents";
 import type { CartView } from "../types/cart";
 import type { FriendView } from "../types/friend";
 import styles from "./GiftingPage.module.css";
@@ -13,18 +22,39 @@ import styles from "./GiftingPage.module.css";
 const MESSAGE_MAX_LENGTH = 300;
 
 type RecipientMode = "friend" | "code";
+type DeliveryMode = "now" | "schedule";
 
 export function GiftingPage() {
+  const navigate = useNavigate();
   const [cart, setCart] = useState<CartView | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState("");
   const [requiresLogin, setRequiresLogin] = useState(false);
   const [giftMessage, setGiftMessage] = useState("");
+  const [removingProductId, setRemovingProductId] = useState<string | null>(null);
 
   const [friends, setFriends] = useState<FriendView[]>([]);
   const [recipientMode, setRecipientMode] = useState<RecipientMode>("friend");
   const [selectedFriendId, setSelectedFriendId] = useState("");
   const [friendCodeInput, setFriendCodeInput] = useState("");
+
+  const [deliveryMode, setDeliveryMode] = useState<DeliveryMode>("now");
+  const [deliveryDate, setDeliveryDate] = useState("");
+  const [deliveryTime, setDeliveryTime] = useState("");
+
+  const [isSubmittingGift, setIsSubmittingGift] = useState(false);
+  const [submitError, setSubmitError] = useState("");
+
+  const deviceTimeZone = useMemo(() => getDeviceTimeZone(), []);
+  const todayValue = useMemo(() => toDateInputValue(new Date()), []);
+  const scheduledFor = useMemo(
+    () => combineDateAndTime(deliveryDate, deliveryTime),
+    [deliveryDate, deliveryTime],
+  );
+  const deliveryError =
+    deliveryMode === "schedule" && scheduledFor && scheduledFor.getTime() <= Date.now()
+      ? "Pick a date and time in the future."
+      : "";
 
   useEffect(() => {
     let cancelled = false;
@@ -56,8 +86,6 @@ export function GiftingPage() {
     };
   }, []);
 
-  // Recipient picker itself is real — the friends list backs the dropdown —
-  // but nothing downstream consumes the selection yet, that's the teammate's part.
   useEffect(() => {
     let cancelled = false;
 
@@ -75,6 +103,58 @@ export function GiftingPage() {
   }, []);
 
   const items = cart?.items ?? [];
+
+  async function handleRemoveItem(productId: string): Promise<void> {
+    setRemovingProductId(productId);
+
+    try {
+      const result = await removeCartItem(productId);
+      setCart(result.cart);
+      publishCartCount(result.cart.itemCount);
+    } catch (requestError) {
+      setError(requestError instanceof ApiError ? requestError.message : "Could not remove this item.");
+    } finally {
+      setRemovingProductId(null);
+    }
+  }
+
+  const hasRecipient =
+    recipientMode === "friend" ? selectedFriendId !== "" : friendCodeInput.trim().length === 8;
+  const hasValidDelivery = deliveryMode === "now" || (scheduledFor !== null && !deliveryError);
+  const canSubmitGift = items.length > 0 && hasRecipient && hasValidDelivery;
+
+  async function handleContinueToPayment(): Promise<void> {
+    if (!canSubmitGift || isSubmittingGift) return;
+
+    setIsSubmittingGift(true);
+    setSubmitError("");
+
+    try {
+      await createGift({
+        items: items.map((item) => ({ productId: item.productId, quantity: item.quantity })),
+        recipient:
+          recipientMode === "friend"
+            ? { mode: "friend", friendId: selectedFriendId }
+            : { mode: "code", friendCode: friendCodeInput.trim() },
+        message: giftMessage.trim() || undefined,
+        delivery:
+          deliveryMode === "now"
+            ? { mode: "now" }
+            : { mode: "schedule", scheduledFor: scheduledFor!.toISOString(), timeZone: deviceTimeZone },
+      });
+
+      // The gift record (recipient, message, delivery schedule) is persisted
+      // independently of the order — checkout below is the same, untouched
+      // flow every other purchase goes through.
+      navigate("/checkout");
+    } catch (requestError) {
+      setSubmitError(
+        requestError instanceof ApiError ? requestError.message : "Could not send this gift. Please try again.",
+      );
+    } finally {
+      setIsSubmittingGift(false);
+    }
+  }
 
   return (
     <div className={styles.page}>
@@ -129,13 +209,21 @@ export function GiftingPage() {
                         </span>
                       </div>
 
-                      {/* Placeholder controls — teammate is wiring the real gift-item picker. */}
                       <div className={styles.itemGiftActions}>
-                        <button type="button" className={styles.ghostButton} disabled title="Coming soon">
+                        <button
+                          type="button"
+                          className={`${styles.ghostButton} ${styles.addGiftButton}`}
+                          onClick={() => navigate("/products")}
+                        >
                           + Add gift
                         </button>
-                        <button type="button" className={styles.ghostButton} disabled title="Coming soon">
-                          − Remove gift
+                        <button
+                          type="button"
+                          className={`${styles.ghostButton} ${styles.removeGiftButton}`}
+                          onClick={() => void handleRemoveItem(item.productId)}
+                          disabled={removingProductId === item.productId}
+                        >
+                          {removingProductId === item.productId ? "Removing…" : "− Remove gift"}
                         </button>
                       </div>
                     </li>
@@ -193,10 +281,6 @@ export function GiftingPage() {
                       pattern="[0-9]{8}"
                     />
                   )}
-
-                  <p className={styles.recipientHint}>
-                    Recipient selection isn't wired up to sending yet — this just picks who it's for.
-                  </p>
                 </div>
               </section>
 
@@ -222,19 +306,72 @@ export function GiftingPage() {
                   <h2 className={styles.eyebrow}>
                     <ClockIcon color="#13b9ee" /> Delivery
                   </h2>
-                  <span className={styles.badgeSoon}>Coming soon</span>
                 </header>
-                <div className={styles.placeholderBody}>
-                  <p>Pick a date to have this gift arrive.</p>
-                  <button type="button" className={styles.secondaryButton} disabled title="Coming soon">
-                    Schedule delivery
-                  </button>
+                <div className={styles.deliveryBody}>
+                  <div className={styles.recipientTabs}>
+                    <button
+                      type="button"
+                      className={`${styles.recipientTab} ${deliveryMode === "now" ? styles.recipientTabActive : ""}`}
+                      onClick={() => setDeliveryMode("now")}
+                    >
+                      Send now
+                    </button>
+                    <button
+                      type="button"
+                      className={`${styles.recipientTab} ${deliveryMode === "schedule" ? styles.recipientTabActive : ""}`}
+                      onClick={() => {
+                        setDeliveryMode("schedule");
+                        setDeliveryDate((current) => current || todayValue);
+                        setDeliveryTime((current) => current || toTimeInputValue(new Date(Date.now() + 60 * 60 * 1000)));
+                      }}
+                    >
+                      Schedule
+                    </button>
+                  </div>
+
+                  {deliveryMode === "now" ? (
+                    <p className={styles.recipientHint}>This gift will be sent as soon as the order is placed.</p>
+                  ) : (
+                    <>
+                      <div className={styles.deliveryFields}>
+                        <input
+                          type="date"
+                          className={styles.deliveryDateInput}
+                          value={deliveryDate}
+                          min={todayValue}
+                          onChange={(event) => setDeliveryDate(event.target.value)}
+                          aria-label="Delivery date"
+                        />
+                        <input
+                          type="time"
+                          className={styles.deliveryTimeInput}
+                          value={deliveryTime}
+                          onChange={(event) => setDeliveryTime(event.target.value)}
+                          aria-label="Delivery time"
+                        />
+                      </div>
+                      {deliveryError ? (
+                        <p className={styles.deliveryError}>{deliveryError}</p>
+                      ) : (
+                        <p className={styles.recipientHint}>
+                          Arrives in your local time zone ({deviceTimeZone}
+                          {scheduledFor ? `, ${formatTimeZoneAbbreviation(scheduledFor)}` : ""}).
+                        </p>
+                      )}
+                    </>
+                  )}
                 </div>
               </section>
 
               <div className={styles.continueBar}>
-                <button type="button" className={styles.continueButton} disabled title="Coming soon">
-                  Continue to payment
+                {submitError && <div className={styles.feedback}>{submitError}</div>}
+                <button
+                  type="button"
+                  className={styles.continueButton}
+                  disabled={!canSubmitGift || isSubmittingGift}
+                  onClick={() => void handleContinueToPayment()}
+                >
+                  {isSubmittingGift ? "Sending…" : "Continue to payment"}
                 </button>
               </div>
             </>

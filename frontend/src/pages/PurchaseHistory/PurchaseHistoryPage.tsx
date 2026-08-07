@@ -2,6 +2,8 @@ import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Navbar } from "../../components/Navbar";
 import { BackgroundStickers } from "../../components/BackgroundStickers";
+import { listReceivedGifts } from "../../api/gift";
+import type { GiftView } from "../../types/gift";
 import type { PurchaseHistoryOrder, PurchaseHistoryResponse } from "../../types/purchaseHistory";
 import "./PurchaseHistoryPage.css";
 
@@ -16,6 +18,15 @@ export default function PurchaseHistoryPage() {
   const [currentPage, setCurrentPage] = useState(1);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [giftsReceived, setGiftsReceived] = useState<GiftView[]>([]);
+
+  // Kept independent of the orders fetch above — gifts aren't orders, and a
+  // hiccup fetching them shouldn't take down the rest of the page.
+  useEffect(() => {
+    listReceivedGifts()
+      .then((result) => setGiftsReceived(result.gifts))
+      .catch(() => setGiftsReceived([]));
+  }, []);
 
   useEffect(() => {
     async function fetchOrders() {
@@ -308,6 +319,61 @@ export default function PurchaseHistoryPage() {
           </div>
         </div>
       </section>
+
+      {giftsReceived.length > 0 && (
+        <section className="gifts-received-card dpmn-card dpmn-card-pink dpmn-card-playful card-2 scale-small">
+          <header className="orders-card-heading">
+            <div>
+              <span className="dpmn-eyebrow dpmn-eyebrow-pink">Surprises</span>
+              <h2 className="dpmn-section-title">Gifts received</h2>
+            </div>
+
+            <span className="dpmn-badge dpmn-badge-pink">
+              {giftsReceived.length} {giftsReceived.length === 1 ? "gift" : "gifts"}
+            </span>
+          </header>
+
+          <div className="gifts-received-list">
+            {giftsReceived.map((gift) => (
+              <article className="gift-received-row" key={gift.id}>
+                <div className="order-image-list">
+                  {gift.items.slice(0, 4).map((item, index) => (
+                    <div className={`order-image order-image-${(index % 4) + 1}`} key={item.productId}>
+                      {item.listingImageURL ? (
+                        <img src={item.listingImageURL} alt={item.name} />
+                      ) : (
+                        <span aria-hidden="true">?</span>
+                      )}
+                    </div>
+                  ))}
+
+                  {gift.items.length > 4 && (
+                    <span
+                      className="additional-items dpmn-badge dpmn-badge-neutral"
+                      aria-label={`${gift.items.length - 4} additional items`}
+                    >
+                      +{gift.items.length - 4}
+                    </span>
+                  )}
+                </div>
+
+                <div className="gift-received-info">
+                  <span className="dpmn-badge dpmn-badge-pink gift-received-label" aria-hidden="true">
+                    🎁 Gift
+                  </span>
+                  <span className="gift-received-from">From {gift.senderName ?? "a friend"}</span>
+                  {gift.message && <p className="gift-received-message">&ldquo;{gift.message}&rdquo;</p>}
+                </div>
+
+                <div className="order-row-field">
+                  <span className="order-mobile-label">Received</span>
+                  <time dateTime={gift.sentAt ?? gift.createdAt}>{formatDate(gift.sentAt ?? gift.createdAt)}</time>
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
+      )}
 
       {filteredOrders.length > 0 && totalPages > 1 && (
         <nav
