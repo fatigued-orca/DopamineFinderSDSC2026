@@ -3,8 +3,9 @@ import { getCohortLeaderboard, getFriendsLeaderboard } from '../services/leaderb
 import { asyncHandler } from '../utils/asyncHandler';
 import type { AuthenticatedRequest } from '../middleware/requireAuth';
 
-// Fetches the logged-in user's active 20-person league cohort, sorted by
-// weekly XP, with rank and promotion/demotion zone for each member.
+// Fetches the logged-in user's active league cohort (baseline 12 people,
+// dynamically resized to absorb overflow), sorted by weekly XP, with rank
+// and promotion/demotion zone for each member.
 export const getMyCohortLeaderboard = asyncHandler(async (request: Request, response: Response) => {
   const userId = (request as AuthenticatedRequest).userId;
   const leaderboard = await getCohortLeaderboard(userId);

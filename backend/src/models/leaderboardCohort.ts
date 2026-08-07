@@ -17,7 +17,7 @@ export type LeaderboardCohortDocument = HydratedDocument<LeaderboardCohort>;
 
 const leaderboardCohortSchema = new Schema<LeaderboardCohort>(
   {
-    tier: { type: String, required: true, enum: ["Bronze", "Silver", "Gold", "Diamond"] },
+    tier: { type: String, required: true, enum: ["Bronze", "Silver", "Gold", "Platinum", "Emerald"] },
     weekIdentifier: { type: String, required: true },
     userIds: { type: [{ type: Schema.Types.ObjectId, ref: "User" }], default: [] },
     processed: { type: Boolean, default: false },
@@ -25,8 +25,9 @@ const leaderboardCohortSchema = new Schema<LeaderboardCohort>(
   { timestamps: true },
 );
 
-// A tier can have many concurrent 20-person cohorts open in the same week,
-// so this speeds up "find an open cohort" lookups without being unique.
+// A tier can have many concurrent ~12-person cohorts open in the same week
+// (larger when overflow is distributed), so this speeds up "find this
+// tier/week's cohorts" lookups without being unique.
 leaderboardCohortSchema.index({ tier: 1, weekIdentifier: 1 });
 
 export const LeaderboardCohortModel = model<LeaderboardCohort>("LeaderboardCohort", leaderboardCohortSchema);

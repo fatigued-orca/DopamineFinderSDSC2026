@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { getCohortLeaderboard, getFriendsLeaderboard } from "../api/leaderboard";
 import { useSundayResetCountdown } from "../hooks/useSundayResetCountdown";
+import { LeagueProgression } from "./LeagueProgression";
 import type { LeaderboardZone, LeagueTier } from "../types/leaderboard";
 import styles from "./LeaderboardView.module.css";
 
@@ -10,7 +11,8 @@ const TIER_BADGE_CLASS: Record<LeagueTier, string> = {
   Bronze: "dpmn-badge-warning",
   Silver: "dpmn-badge-neutral",
   Gold: "dpmn-badge-highlight",
-  Diamond: "dpmn-badge-info",
+  Platinum: "dpmn-badge-info",
+  Emerald: "dpmn-badge-success",
 };
 
 interface LeaderboardRow {
@@ -107,6 +109,8 @@ export function LeaderboardView({ scope }: LeaderboardViewProps) {
 
   return (
     <div className={styles.wrapper}>
+      {scope === "public" && tier && <LeagueProgression currentTier={tier} />}
+
       <div className={styles.tierRow}>
         {scope === "public" && tier ? (
           <>

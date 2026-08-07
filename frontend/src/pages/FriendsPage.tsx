@@ -20,7 +20,7 @@ export function FriendsPage() {
   const [message, setMessage] = useState("");
   const [isLoading, setIsLoading] = useState(true);
   const [isAdding, setIsAdding] = useState(false);
-  const [leaderboardScope, setLeaderboardScope] = useState<"friends" | "public">("friends");
+  const [leaderboardScope, setLeaderboardScope] = useState<"friends" | "public">("public");
 
   useEffect(() => {
     if (isUserLoading) return;

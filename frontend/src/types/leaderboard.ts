@@ -1,4 +1,4 @@
-export type LeagueTier = "Bronze" | "Silver" | "Gold" | "Diamond";
+export type LeagueTier = "Bronze" | "Silver" | "Gold" | "Platinum" | "Emerald";
 
 export type LeaderboardZone = "promotion" | "safe" | "demotion";
 

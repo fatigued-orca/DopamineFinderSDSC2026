@@ -12,10 +12,17 @@ import type {
 import { getWeekIdentifier } from "../utils/week";
 import { HttpError } from "../utils/httpError";
 
-const COHORT_SIZE = 20;
-const TIER_ORDER: LeagueTier[] = ["Bronze", "Silver", "Gold", "Diamond"];
-const PROMOTION_ZONE_SHARE = 0.2;
-const DEMOTION_ZONE_SHARE = 0.2;
+// Baseline cohort size. Real cohorts can end up larger than this — see
+// computeCohortTargetSizes — so this is a floor/target, not a hard cap.
+const BASE_COHORT_SIZE = 12;
+
+// Strict 5-tier progression. Lowest -> highest. Promotions/demotions are
+// clamped to this range (Bronze can't demote further, Emerald can't
+// promote further) by nextTierUp/nextTierDown below.
+const TIER_ORDER: LeagueTier[] = ["Bronze", "Silver", "Gold", "Platinum", "Emerald"];
+
+const PROMOTION_ZONE_SHARE = 0.25;
+const DEMOTION_ZONE_SHARE = 0.25;
 
 async function assertUserExists(userId: string): Promise<UserDocument> {
   if (!Types.ObjectId.isValid(userId)) {
@@ -39,37 +46,79 @@ function nextTierDown(tier: LeagueTier): LeagueTier {
   return TIER_ORDER[Math.max(index - 1, 0)];
 }
 
-// Top ~20% -> promotion zone, bottom ~20% -> demotion zone, everyone else is
-// safe. Percentage-based (rather than the fixed 4/12/4 ranks) so a cohort
-// that hasn't filled to the full 20 members yet still zones sensibly.
+// Strict 25% / 50% / 25% split, rounded to the nearest integer at each
+// cutoff. Percentage-based (rather than fixed ranks) so cohorts of any
+// size — 5, 12, 13, 16, whatever the dynamic distribution produces —
+// still zone sensibly.
+//   - Top 25%    -> promotion
+//   - Middle 50% -> safe (tier maintained)
+//   - Bottom 25% -> demotion
 function zoneForRank(rank: number, cohortSize: number): LeaderboardZone {
-  const promotionCutoff = Math.max(1, Math.round(cohortSize * PROMOTION_ZONE_SHARE));
-  const demotionCutoff = Math.max(1, Math.round(cohortSize * DEMOTION_ZONE_SHARE));
+  const promotionCutoff = Math.round(cohortSize * PROMOTION_ZONE_SHARE);
+  const demotionCutoff = Math.round(cohortSize * DEMOTION_ZONE_SHARE);
 
   if (rank <= promotionCutoff) return "promotion";
   if (rank > cohortSize - demotionCutoff) return "demotion";
   return "safe";
 }
 
-// Finds a cohort in the given tier/week with fewer than 20 members and adds
-// the user to it, or opens a brand-new cohort if every existing one is full.
+// Computes how many cohorts a tier needs for `totalUsers`, and how large
+// each one should be, per the dynamic distribution rule:
+//   - Fewer than BASE_COHORT_SIZE users -> exactly 1 cohort (that size).
+//   - Otherwise -> floor(totalUsers / BASE_COHORT_SIZE) base cohorts of
+//     BASE_COHORT_SIZE, with any remainder spread one-at-a-time (round
+//     robin) across those cohorts so nobody ends up in a tiny "ghost"
+//     leaderboard.
+//   e.g. 39 users -> 3 base cohorts, remainder 3 -> [13, 13, 13].
+export function computeCohortTargetSizes(totalUsers: number): number[] {
+  if (totalUsers <= 0) return [];
+  if (totalUsers < BASE_COHORT_SIZE) return [totalUsers];
+
+  const baseCohortCount = Math.floor(totalUsers / BASE_COHORT_SIZE);
+  const remainder = totalUsers % BASE_COHORT_SIZE;
+  const sizes = Array<number>(baseCohortCount).fill(BASE_COHORT_SIZE);
+
+  for (let i = 0; i < remainder; i++) {
+    sizes[i % baseCohortCount] += 1;
+  }
+
+  return sizes;
+}
+
+// Places the user into this tier/week's cohorts using the dynamic target
+// sizes for however many users now exist in that tier/week (including this
+// one). Cohorts are filled in creation order up to their (recomputed)
+// target size before a new one is opened, so overflow gets spread across
+// existing cohorts instead of spawning small "ghost" cohorts.
 async function assignUserToCohort(
   userId: Types.ObjectId,
   tier: LeagueTier,
   weekIdentifier: string,
 ): Promise<LeaderboardCohortDocument> {
-  const openCohort = await LeaderboardCohortModel.findOneAndUpdate(
-    {
-      tier,
-      weekIdentifier,
-      $expr: { $lt: [{ $size: "$userIds" }, COHORT_SIZE] },
-    },
-    { $push: { userIds: userId } },
-    { new: true },
-  ).exec();
+  const existingCohorts = await LeaderboardCohortModel.find({ tier, weekIdentifier })
+    .sort({ createdAt: 1 })
+    .exec();
 
-  if (openCohort) {
-    return openCohort;
+  const totalUsers = existingCohorts.reduce((sum, cohort) => sum + cohort.userIds.length, 0) + 1;
+  const targetSizes = computeCohortTargetSizes(totalUsers);
+
+  for (let i = 0; i < existingCohorts.length; i++) {
+    const target = targetSizes[i] ?? BASE_COHORT_SIZE;
+    if (existingCohorts[i].userIds.length >= target) {
+      continue;
+    }
+
+    const updated = await LeaderboardCohortModel.findOneAndUpdate(
+      { _id: existingCohorts[i]._id, $expr: { $lt: [{ $size: "$userIds" }, target] } },
+      { $push: { userIds: userId } },
+      { new: true },
+    ).exec();
+
+    if (updated) {
+      return updated;
+    }
+    // Lost a race to another concurrent assignment for this cohort — fall
+    // through and try the next one instead of retrying blindly.
   }
 
   return LeaderboardCohortModel.create({ tier, weekIdentifier, userIds: [userId], processed: false });

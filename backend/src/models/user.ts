@@ -73,7 +73,7 @@ const userSchema = new Schema<User>(
     },
     currentTier: {
       type: String,
-      enum: ['Bronze', 'Silver', 'Gold', 'Diamond'],
+      enum: ['Bronze', 'Silver', 'Gold', 'Platinum', 'Emerald'],
       default: 'Bronze',
     },
     currentCohortId: {
