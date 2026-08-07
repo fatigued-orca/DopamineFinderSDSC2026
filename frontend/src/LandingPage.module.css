@@ -49,6 +49,12 @@
   font-weight: 800;
   line-height: 1.1;
   letter-spacing: -0.04em;
+  /* Bright gradient text so it stays legible on the dark hero card */
+  background: linear-gradient(90deg, #ffffff 0%, #ffffff 55%, #01befe 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: #ffffff; /* fallback for browsers without background-clip: text */
+  -webkit-text-fill-color: transparent;
 }
 
 .heroDivider {
@@ -69,6 +75,8 @@
   font-weight: 700;
   border: none;
   cursor: pointer;
+  text-decoration: none;
+  display: inline-block;
   transition: transform 0.2s, background-color 0.2s;
 }
 
@@ -79,12 +87,38 @@
 
 .heroImagePlaceholder {
   flex: 1 1 0%;
-  background: linear-gradient(45deg, #f3f4f6, #e5e7eb);
+  background: linear-gradient(135deg, #fff0f7 0%, #eafcff 100%);
   border-radius: 16px;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
+  text-align: center;
+  gap: 8px;
+  padding: 32px;
   border: 1.5px solid rgba(0, 0, 0, 0.08);
+}
+
+.leaderboardIcon {
+  color: #ff006d;
+  margin-bottom: 8px;
+}
+
+.leaderboardHeading {
+  margin: 0;
+  color: #0a0a0a;
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.leaderboardSubtext {
+  margin: 0 0 12px;
+  max-width: 320px;
+  color: #4b5563;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.5;
 }
 
 /* --- Product Sections --- */
