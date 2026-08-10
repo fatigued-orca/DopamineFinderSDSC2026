@@ -10,8 +10,8 @@ import { buildPaginatedResult, type PaginationParams } from "../utils/pagination
 
 const MIN_SHIP_DELAY_MS = 1000 * 60 * 60 * 2; // 2 hours after checkout
 const MAX_SHIP_DELAY_MS = 1000 * 60 * 60 * 10; // 10 hours after checkout
-const MIN_TRANSIT_DAYS = 2;
-const MAX_TRANSIT_DAYS = 10;
+const MIN_TRANSIT_DAYS = 1;
+const MAX_TRANSIT_DAYS = 3;
 
 function randomBetween(min: number, max: number): number {
   return min + Math.random() * (max - min);
