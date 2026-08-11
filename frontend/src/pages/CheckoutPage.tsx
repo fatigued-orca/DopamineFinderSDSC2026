@@ -13,7 +13,7 @@ import type { Address } from '../types/address';
 import type { OrderView } from '../types/order';
 import type { ShipmentView } from '../types/shipment';
 import styles from './CheckoutPage.module.css';
-import { scavengerHuntApi } from '@/api/scavengerHunt';
+import { publishDopumBalance } from '../lib/dopumEvents';
 
 const EMPTY_ADDRESS: Address = { line1: '', city: '', state: '', zip: '' };
 
@@ -170,6 +170,7 @@ export function CheckoutPage() {
       
       setPlacedOrder(result.order);
       setShipments(result.shipments);
+      publishDopumBalance(result.currencyBalance);
       publishCartCount(0);
     } catch (requestError) {
       console.error('Failed to place order.');
@@ -283,7 +284,7 @@ export function CheckoutPage() {
 
                         <div className={styles.itemInfo}>
                           <h3 className={styles.itemName}>{item.name}</h3>
-                          <p className={styles.itemPrice}>${item.price.toFixed(2)} each</p>
+                          <p className={styles.itemPrice}>{item.price.toFixed(2)} Dopum each</p>
                         </div>
 
                         <div className={styles.itemActions}>
@@ -307,7 +308,7 @@ export function CheckoutPage() {
                             </button>
                           </div>
                           <div className={styles.lineSubtotalWrap}>
-                            <span className={styles.lineSubtotal}>${item.lineTotal.toFixed(2)}</span>
+                            <span className={styles.lineSubtotal}>{item.lineTotal.toFixed(2)} Dopum</span>
                             <button
                               type="button"
                               className={styles.removeButton}
@@ -330,7 +331,15 @@ export function CheckoutPage() {
 
                   <div className={styles.summaryRow}>
                     <span>Subtotal</span>
-                    <span>${cart.subtotal.toFixed(2)}</span>
+                    <span>{cart.subtotal.toFixed(2)} Dopum</span>
+                  </div>
+                  <div className={styles.summaryRow}>
+                    <span>Your balance</span>
+                    <span>{(user?.currencyBalance ?? 0).toFixed(2)} Dopum</span>
+                  </div>
+                  <div className={styles.summaryRow}>
+                    <span>Balance after checkout</span>
+                    <span>{Math.max(0, (user?.currencyBalance ?? 0) - cart.subtotal).toFixed(2)} Dopum</span>
                   </div>
 
                   <form className={styles.addressForm} onSubmit={handlePlaceOrder}>
@@ -393,9 +402,24 @@ export function CheckoutPage() {
                     )}
 
                     <div className={styles.addressFieldFull}>
-                      <button className={styles.primaryButton} type="submit" disabled={isPlacingOrder || isLoadingUser}>
-                        {isPlacingOrder ? 'Placing order...' : user ? 'Place order' : 'Log in to place order'}
+                      <button
+                        className={styles.primaryButton}
+                        type="submit"
+                        disabled={isPlacingOrder || isLoadingUser || (!!user && user.currencyBalance < cart.subtotal)}
+                      >
+                        {isPlacingOrder
+                          ? 'Placing order...'
+                          : user && user.currencyBalance < cart.subtotal
+                            ? 'Not enough Dopum'
+                            : user
+                              ? 'Place order'
+                              : 'Log in to place order'}
                       </button>
+                      {user && user.currencyBalance < cart.subtotal && (
+                        <p className={styles.loginHint}>
+                          You need {(cart.subtotal - user.currencyBalance).toFixed(2)} more Dopum to place this order.
+                        </p>
+                      )}
                       {!isLoadingUser && !user && (
                         <p className={styles.loginHint}>
                           You'll need an account to complete checkout — your cart will be waiting for you after you{' '}

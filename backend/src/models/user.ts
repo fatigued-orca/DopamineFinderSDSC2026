@@ -8,6 +8,8 @@ export interface User extends Omit<RegisterUserInput, 'password'> {
   orders: Types.ObjectId[];
   friendCode?: string;
   currencyBalance: number;
+  hasReceivedDopumGrant: boolean;
+  dailyCardFlipRewardRound?: string;
   experience: number;
   createdAt: Date;
   updatedAt: Date;
@@ -54,6 +56,14 @@ const userSchema = new Schema<User>(
     currencyBalance: {
       type: Number,
       default: 0,
+      min: 0,
+    },
+    hasReceivedDopumGrant: {
+      type: Boolean,
+      default: false,
+    },
+    dailyCardFlipRewardRound: {
+      type: String,
     },
     experience: {
       type: Number,

@@ -15,6 +15,7 @@ export interface RegisterUserInput {
     name?: string;
     orders: string[];
     currencyBalance: number;
+    hasReceivedDopumGrant: boolean;
     experience: number;
     createdAt: Date;
     updatedAt: Date;

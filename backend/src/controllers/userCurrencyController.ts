@@ -1,9 +1,10 @@
 import type { Request, Response } from 'express';
 import {
+  claimDailyCardFlipReward as serviceClaimDailyCardFlipReward,
   addCurrency as serviceAddCurrency,
   addExperience as serviceAddExperience,
   getUserCurrency as serviceGetUserCurrency,
-  getUserExperience as serviceGetUserExperience
+  getUserExperience as serviceGetUserExperience,
 } from '../services/userCurrencyService';
 import { asyncHandler } from '../utils/asyncHandler';
 import type { AuthenticatedRequest } from '../middleware/requireAuth';
@@ -42,6 +43,17 @@ export const getUserCurrencyBalance = asyncHandler(async (request: Request, resp
   const userId = (request as AuthenticatedRequest).userId;
   const currencyBalance = await serviceGetUserCurrency(userId);
   response.json({ currencyBalance });
+});
+
+export const claimDailyCardFlipReward = asyncHandler(async (request: Request, response: Response) => {
+  const userId = (request as AuthenticatedRequest).userId;
+  const { roundExpiresAt } = request.body as { roundExpiresAt?: unknown };
+
+  if (typeof roundExpiresAt !== 'string') {
+    throw new HttpError(400, 'roundExpiresAt is required.');
+  }
+
+  response.json(await serviceClaimDailyCardFlipReward(userId, roundExpiresAt));
 });
 
 // Get user's experience - now accepts userId from URL parameter

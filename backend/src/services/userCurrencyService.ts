@@ -1,5 +1,8 @@
 import { UserModel } from '../models/user';
 import { HttpError } from '../utils/httpError';
+import ScavengerHuntModel from '../models/scavengerHunt';
+
+const DEFAULT_DAILY_CARD_FLIP_REWARD = 500;
 
 export async function addCurrency(userId: string, amount: number): Promise<number> {
   const user = await UserModel.findById(userId).exec();
@@ -23,6 +26,60 @@ export async function addCurrency(userId: string, amount: number): Promise<numbe
   }
   
   return updatedUser.currencyBalance || 0;
+}
+
+export async function spendCurrency(userId: string, amount: number): Promise<number> {
+  if (!Number.isFinite(amount) || amount < 0) {
+    throw new HttpError(400, 'Invalid Dopum amount.');
+  }
+
+  const roundedAmount = Math.round(amount * 100) / 100;
+  const updatedUser = await UserModel.findOneAndUpdate(
+    { _id: userId, currencyBalance: { $gte: roundedAmount } },
+    { $inc: { currencyBalance: -roundedAmount } },
+    { new: true },
+  ).exec();
+
+  if (updatedUser) return updatedUser.currencyBalance;
+
+  const userExists = await UserModel.exists({ _id: userId });
+  if (!userExists) throw new HttpError(404, 'User not found.');
+  throw new HttpError(409, 'Not enough Dopum to complete checkout.');
+}
+
+export async function claimDailyCardFlipReward(userId: string, roundExpiresAt: string) {
+  const requestedRound = new Date(roundExpiresAt);
+  if (Number.isNaN(requestedRound.getTime())) {
+    throw new HttpError(400, 'Invalid Daily Card Flip round.');
+  }
+
+  const challenge = await ScavengerHuntModel.findOne({}).sort({ date: -1 }).exec();
+  if (!challenge || challenge.expiresAt.getTime() !== requestedRound.getTime()) {
+    throw new HttpError(409, 'This Daily Card Flip round is no longer active.');
+  }
+
+  const configuredReward = Number(process.env.DAILY_CARD_FLIP_DOPUM_REWARD);
+  const rewardAmount = Number.isFinite(configuredReward) && configuredReward >= 0
+    ? Math.round(configuredReward * 100) / 100
+    : DEFAULT_DAILY_CARD_FLIP_REWARD;
+  const roundKey = challenge.expiresAt.toISOString();
+
+  const updatedUser = await UserModel.findOneAndUpdate(
+    { _id: userId, dailyCardFlipRewardRound: { $ne: roundKey } },
+    {
+      $inc: { currencyBalance: rewardAmount },
+      $set: { dailyCardFlipRewardRound: roundKey },
+    },
+    { new: true },
+  ).exec();
+
+  if (updatedUser) {
+    return { awarded: true, rewardAmount, currencyBalance: updatedUser.currencyBalance };
+  }
+
+  const existingUser = await UserModel.findById(userId).exec();
+  if (!existingUser) throw new HttpError(404, 'User not found.');
+  return { awarded: false, rewardAmount: 0, currencyBalance: existingUser.currencyBalance };
 }
 
 export async function addExperience(userId: string, amount: number): Promise<number> {

@@ -7,6 +7,14 @@ import { createFriendCode } from './friendService';
 import { HttpError } from '../utils/httpError';
 
 const RESET_TOKEN_MINUTES = 30;
+const DEFAULT_DOPUM_INITIAL_GRANT = 1000;
+
+function getInitialDopumGrant(): number {
+  const configuredGrant = Number(process.env.DOPUM_INITIAL_GRANT);
+  return Number.isFinite(configuredGrant) && configuredGrant >= 0
+    ? Math.round(configuredGrant * 100) / 100
+    : DEFAULT_DOPUM_INITIAL_GRANT;
+}
 
 function toUserResponse(user: {
   id: string;
@@ -14,6 +22,7 @@ function toUserResponse(user: {
   name?: string;
   orders: { toString(): string }[];
   currencyBalance: number;
+  hasReceivedDopumGrant: boolean;
   experience: number;
   createdAt: Date;
   updatedAt: Date;
@@ -24,10 +33,28 @@ function toUserResponse(user: {
     name: user.name,
     orders: user.orders.map((orderId) => orderId.toString()),
     currencyBalance: user.currencyBalance,
+    hasReceivedDopumGrant: user.hasReceivedDopumGrant,
     experience: user.experience,
     createdAt: user.createdAt,
     updatedAt: user.updatedAt,
   };
+}
+
+async function grantInitialDopum(userId: string) {
+  const user = await UserModel.findOneAndUpdate(
+    { _id: userId, hasReceivedDopumGrant: { $ne: true } },
+    {
+      $inc: { currencyBalance: getInitialDopumGrant() },
+      $set: { hasReceivedDopumGrant: true },
+    },
+    { new: true },
+  ).exec();
+
+  if (user) return user;
+
+  const existingUser = await UserModel.findById(userId).exec();
+  if (!existingUser) throw new HttpError(401, 'Authenticated user no longer exists.');
+  return existingUser;
 }
 
 export async function registerUser(input: RegisterUserInput): Promise<UserResponse> {
@@ -48,7 +75,7 @@ export async function registerUser(input: RegisterUserInput): Promise<UserRespon
   // Every user gets a friend code up front
   await createFriendCode(createdUser.id);
 
-  return toUserResponse(createdUser);
+  return toUserResponse(await grantInitialDopum(createdUser.id));
 }
 
 export async function loginUser(input: LoginUserInput): Promise<UserResponse> {
@@ -66,7 +93,7 @@ export async function loginUser(input: LoginUserInput): Promise<UserResponse> {
     throw new HttpError(401, 'Invalid email or password.');
   }
 
-  return toUserResponse(user);
+  return toUserResponse(await grantInitialDopum(user.id));
 }
 
 export async function getUserById(userId: string): Promise<UserResponse> {

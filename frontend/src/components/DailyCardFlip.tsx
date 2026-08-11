@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { request } from "../api/client";
 import styles from "./DailyCardFlip.module.css";
+import { publishDopumBalance } from "../lib/dopumEvents";
 
 const CARD_LABELS = ["Lucky Spark", "Mystery Bolt", "Golden Star"];
 const STORAGE_KEY_PREFIX = "dpmn-daily-card-flip";
@@ -10,6 +11,7 @@ interface SavedDailyGame {
   expiresAt: number;
   jackpotIndex: number;
   selectedIndex: number | null;
+  rewardClaimed?: boolean;
 }
 
 interface DailyCardFlipHoverProps {
@@ -56,6 +58,9 @@ export function DailyCardFlip({
   const [expiresAt, setExpiresAt] = useState<number | null>(null);
   const [now, setNow] = useState(Date.now());
   const [isReady, setIsReady] = useState(false);
+  const [rewardClaimed, setRewardClaimed] = useState(false);
+  const [isClaimingReward, setIsClaimingReward] = useState(false);
+  const [rewardError, setRewardError] = useState("");
   const hasPicked = selectedIndex !== null;
   const wonJackpot = selectedIndex === jackpotIndex;
 
@@ -90,13 +95,15 @@ export function DailyCardFlip({
       if (saved && saved.expiresAt === nextReset) {
         setJackpotIndex(saved.jackpotIndex);
         setSelectedIndex(saved.selectedIndex);
+        setRewardClaimed(saved.rewardClaimed ?? false);
       } else {
         const nextJackpot = Math.floor(Math.random() * CARD_LABELS.length);
         setJackpotIndex(nextJackpot);
         setSelectedIndex(null);
+        setRewardClaimed(false);
         localStorage.setItem(
           storageKey,
-          JSON.stringify({ expiresAt: nextReset, jackpotIndex: nextJackpot, selectedIndex: null }),
+          JSON.stringify({ expiresAt: nextReset, jackpotIndex: nextJackpot, selectedIndex: null, rewardClaimed: false }),
         );
       }
 
@@ -124,9 +131,11 @@ export function DailyCardFlip({
         setExpiresAt(nextReset);
         setJackpotIndex(nextJackpot);
         setSelectedIndex(null);
+        setRewardClaimed(false);
+        setRewardError("");
         localStorage.setItem(
           storageKey,
-          JSON.stringify({ expiresAt: nextReset, jackpotIndex: nextJackpot, selectedIndex: null }),
+          JSON.stringify({ expiresAt: nextReset, jackpotIndex: nextJackpot, selectedIndex: null, rewardClaimed: false }),
         );
       }
     }, 1000);
@@ -134,13 +143,48 @@ export function DailyCardFlip({
     return () => window.clearInterval(timer);
   }, [expiresAt, storageKey]);
 
+  useEffect(() => {
+    if (!isReady || selectedIndex === null || selectedIndex !== jackpotIndex || !expiresAt || rewardClaimed) return;
+
+    let cancelled = false;
+    setIsClaimingReward(true);
+    setRewardError("");
+
+    void request<{ awarded: boolean; rewardAmount: number; currencyBalance: number }>(
+      "/api/user/currency/daily-card-flip-reward",
+      {
+        method: "POST",
+        body: JSON.stringify({ roundExpiresAt: new Date(expiresAt).toISOString() }),
+      },
+    )
+      .then((result) => {
+        if (cancelled) return;
+        setRewardClaimed(true);
+        publishDopumBalance(result.currencyBalance);
+        localStorage.setItem(
+          storageKey,
+          JSON.stringify({ expiresAt, jackpotIndex, selectedIndex, rewardClaimed: true }),
+        );
+      })
+      .catch(() => {
+        if (!cancelled) setRewardError("Your Dopum reward could not be added. Refresh to try again.");
+      })
+      .finally(() => {
+        if (!cancelled) setIsClaimingReward(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [expiresAt, isReady, jackpotIndex, rewardClaimed, selectedIndex, storageKey]);
+
   function pickCard(index: number) {
     if (!isReady || hasPicked || !expiresAt) return;
 
     setSelectedIndex(index);
     localStorage.setItem(
       storageKey,
-      JSON.stringify({ expiresAt, jackpotIndex, selectedIndex: index }),
+      JSON.stringify({ expiresAt, jackpotIndex, selectedIndex: index, rewardClaimed: false }),
     );
   }
 
@@ -188,7 +232,7 @@ export function DailyCardFlip({
                 <span className={`${styles.cardFront} ${isJackpot ? styles.jackpot : styles.emptyCard}`}>
                   <span className={styles.rewardIcon}>{isJackpot ? "★" : "✦"}</span>
                   <strong>{isJackpot ? "JACKPOT!" : "So close!"}</strong>
-                  <small>{isJackpot ? "+500 currency · +100 XP" : "Try again tomorrow"}</small>
+                  <small>{isJackpot ? "+500 Dopums" : "Try again tomorrow"}</small>
                 </span>
               </span>
             </button>
@@ -199,7 +243,9 @@ export function DailyCardFlip({
       <div className={styles.result} aria-live="polite">
         {!isReady && "Syncing with today’s Scavenger Hunt timer…"}
         {isReady && !hasPicked && "Your daily pick is ready."}
-        {hasPicked && wonJackpot && "You found the jackpot!"}
+        {hasPicked && wonJackpot && isClaimingReward && "You found the jackpot! Adding 500 Dopums…"}
+        {hasPicked && wonJackpot && rewardClaimed && "You found the jackpot! 500 Dopums were added to your balance."}
+        {hasPicked && wonJackpot && rewardError && rewardError}
         {hasPicked && !wonJackpot && "No jackpot this time. Come back tomorrow for another pick!"}
       </div>
     </section>

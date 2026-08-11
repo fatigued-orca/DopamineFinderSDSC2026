@@ -6,6 +6,7 @@ import { CartIcon, CloseIcon, HeartIcon, HomeIcon, JoystickIcon, MenuIcon, Users
 import { useCurrentUser } from "../hooks/useCurrentUser";
 import dpmnLogo from "../assets/dpmn_logo.svg";
 import { subscribeToCartCount } from "../lib/cartEvents";
+import { subscribeToDopumBalance } from "../lib/dopumEvents";
 
 const PRODUCT_LISTING_PATH = "/products";
 
@@ -33,6 +34,7 @@ export function Navbar({ activeItem = "Profile" }: NavbarProps) {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [cartCount, setCartCount] = useState(0);
   const [isAccountMenuOpen, setIsAccountMenuOpen] = useState(false);
+  const [dopumBalance, setDopumBalance] = useState<number | null>(null);
   const accountMenuRef = useRef<HTMLDivElement>(null);
 
   const location = useLocation();
@@ -84,6 +86,11 @@ export function Navbar({ activeItem = "Profile" }: NavbarProps) {
   }, [isAccountMenuOpen]);
 
   const avatarInitial = user ? (user.name || user.email).charAt(0).toUpperCase() : null;
+
+  useEffect(() => {
+    setDopumBalance(user?.currencyBalance ?? null);
+    return subscribeToDopumBalance(setDopumBalance);
+  }, [user]);
 
   async function handleLogout() {
     await logout();
@@ -160,6 +167,12 @@ export function Navbar({ activeItem = "Profile" }: NavbarProps) {
         </button>
 
         <div className={styles.navRight}>
+          {user && dopumBalance !== null && (
+            <div className={styles.dopumBalance} aria-label={`${dopumBalance.toFixed(2)} Dopum available`}>
+              <span aria-hidden="true">D</span>
+              {dopumBalance.toFixed(2)} Dopum
+            </div>
+          )}
           <div className={styles.accountMenuWrap} ref={accountMenuRef}>
             <button
               type="button"
