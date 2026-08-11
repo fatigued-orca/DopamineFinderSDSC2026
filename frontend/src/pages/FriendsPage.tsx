@@ -3,7 +3,11 @@ import { formatDistanceToNow } from "date-fns";
 import { Link } from "react-router-dom";
 import { addFriend, getFriendCode, listFriends } from "../api/friends";
 import { BackgroundStickers } from "../components/BackgroundStickers";
+<<<<<<< HEAD
 import { LeaderboardView } from "../components/LeaderboardView";
+=======
+import { LoginRequired } from "../components/LoginRequired";
+>>>>>>> origin/main
 import { Navbar } from "../components/Navbar";
 import { useCurrentUser } from "../hooks/useCurrentUser";
 import type { FriendView } from "../types/friend";
@@ -117,11 +121,11 @@ export function FriendsPage() {
           {isUserLoading ? (
             <div className={styles.accessMessage}>Checking your account…</div>
           ) : !user ? (
-            <div className={styles.accessMessage}>
-              <h1>Log in to view Friends</h1>
-              <p>Your friend code, friends list, and recent activity are connected to your account.</p>
-              <Link to="/login" className={styles.loginLink}>Log in</Link>
-            </div>
+            <LoginRequired
+              title="Log in to view Friends"
+              description="Your friend code, friends list, and recent activity are connected to your account."
+              redirectTo="/friends"
+            />
           ) : (
             <>
               <h1 className={styles.title}>Friends</h1>

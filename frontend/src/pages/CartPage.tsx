@@ -1,21 +1,24 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { clearCart, getCart, removeCartItem, updateCartItem } from "../api/cart";
-import { ApiError } from "../api/client";
+import { BackgroundStickers } from "../components/BackgroundStickers";
 import { Navbar } from "../components/Navbar";
+import { LoginRequired } from "../components/LoginRequired";
+import { ToastStack, useToast } from "../components/Toast";
+import { useCurrentUser } from "../hooks/useCurrentUser";
 import { publishCartCount } from "../lib/cartEvents";
 import type { CartView } from "../types/cart";
 import styles from "./CartPage.module.css";
 
 export default function CartPage() {
+  const { user, isLoading: isUserLoading } = useCurrentUser();
   const [cart, setCart] = useState<CartView | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isUpdating, setIsUpdating] = useState(false);
-  const [message, setMessage] = useState("");
   const [error, setError] = useState("");
-  const [requiresLogin, setRequiresLogin] = useState(false);
+  const { toasts, showToast } = useToast();
 
-  async function loadCart() {
+  const loadCart = useCallback(async () => {
     setIsLoading(true);
 
     try {
@@ -23,36 +26,42 @@ export default function CartPage() {
       setCart(cartView);
       publishCartCount(cartView.itemCount);
       setError("");
-      setRequiresLogin(false);
     } catch (requestError) {
       console.error("Failed to load cart.");
       console.error(requestError);
-      const unauthorized = requestError instanceof ApiError && requestError.status === 401;
-      setRequiresLogin(unauthorized);
-      setError(unauthorized ? "Please log in to view your cart." : "Could not load cart.");
+      setError("Could not load cart.");
     } finally {
       setIsLoading(false);
     }
-  }
+  }, []);
 
   useEffect(() => {
-    loadCart();
-  }, []);
+    if (isUserLoading) return;
+
+    if (!user) {
+      setCart(null);
+      setError("");
+      setIsLoading(false);
+      publishCartCount(0);
+      return;
+    }
+
+    void loadCart();
+  }, [isUserLoading, user, loadCart]);
 
   const handleQuantityChange = async (productId: string, quantity: number) => {
     setIsUpdating(true);
-    setMessage("");
     setError("");
 
     try {
       const result = await updateCartItem(productId, quantity);
       setCart(result.cart);
       publishCartCount(result.cart.itemCount);
-      setMessage(result.message);
+      showToast(result.message);
     } catch (requestError) {
       console.error("Failed to update cart item.");
       console.error(requestError);
-      setError("Could not update cart item.");
+      showToast("Could not update cart item.");
     } finally {
       setIsUpdating(false);
     }
@@ -60,18 +69,17 @@ export default function CartPage() {
 
   const handleRemove = async (productId: string) => {
     setIsUpdating(true);
-    setMessage("");
     setError("");
 
     try {
       const result = await removeCartItem(productId);
       setCart(result.cart);
       publishCartCount(result.cart.itemCount);
-      setMessage(result.message);
+      showToast(result.message);
     } catch (requestError) {
       console.error("Failed to remove cart item.");
       console.error(requestError);
-      setError("Could not remove cart item.");
+      showToast("Could not remove cart item.");
     } finally {
       setIsUpdating(false);
     }
@@ -79,18 +87,17 @@ export default function CartPage() {
 
   const handleClear = async () => {
     setIsUpdating(true);
-    setMessage("");
     setError("");
 
     try {
       const result = await clearCart();
       setCart(result.cart);
       publishCartCount(result.cart.itemCount);
-      setMessage(result.message);
+      showToast(result.message);
     } catch (requestError) {
       console.error("Failed to clear cart.");
       console.error(requestError);
-      setError("Could not clear cart.");
+      showToast("Could not clear cart.");
     } finally {
       setIsUpdating(false);
     }
@@ -98,10 +105,12 @@ export default function CartPage() {
 
   return (
     <div className={styles.pageWrapper}>
-      <div className={styles.contentWrapper}>
-        <Navbar activeItem="Cart" />
+      <ToastStack toasts={toasts} />
+      <BackgroundStickers isDark={false}>
+        <div className={styles.contentWrapper}>
+          <Navbar activeItem="Cart" />
 
-        <main className={styles.main}>
+          <main className={styles.main}>
           <header className={styles.header}>
             <div>
               <h1 className={styles.title}>Cart</h1>
@@ -115,23 +124,21 @@ export default function CartPage() {
             )}
           </header>
 
-          {(message || error) && (
-            <div className={`${styles.feedback} ${error ? styles.feedbackError : ""}`}>{error || message}</div>
-          )}
-
-          {isLoading ? (
+          {isUserLoading || (user && isLoading) ? (
             <section className={styles.emptyState}>Loading cart...</section>
+          ) : !user ? (
+            <LoginRequired
+              title="Log in to view your cart"
+              description="Log in before adding products so your cart stays private and connected to your account."
+              redirectTo="/cart"
+            />
           ) : !cart || cart.items.length === 0 ? (
             <section className={styles.emptyState}>
               {error ? (
                 <>
                   <h2>Cart unavailable</h2>
-                  <p>{requiresLogin ? "Your cart is connected to your account." : "Make sure the backend is running, then try again."}</p>
-                  {requiresLogin ? (
-                    <Link className={styles.primaryLink} to="/login">Log in</Link>
-                  ) : (
-                    <button className={styles.primaryLink} type="button" onClick={loadCart}>Try again</button>
-                  )}
+                  <p>Make sure the backend is running, then try again.</p>
+                  <button className={styles.primaryLink} type="button" onClick={loadCart}>Try again</button>
                 </>
               ) : (
                 <>
@@ -209,8 +216,9 @@ export default function CartPage() {
               </aside>
             </section>
           )}
-        </main>
-      </div>
+          </main>
+        </div>
+      </BackgroundStickers>
     </div>
   );
 }

@@ -18,9 +18,15 @@ import { reviewRoutes } from "./routes/reviewRoutes";
 import { wishlistRoutes } from "./routes/wishlistRoutes";
 import { publicWishlistRoutes } from "./routes/publicWishlistRoutes";
 import { userCurrencyRoutes } from "./routes/userCurrencyRoutes";
+import { scavengerHuntRoutes } from "./routes/scavengerHuntRoutes";
 import { checkoutRoutes } from "./routes/checkoutRoutes";
 import { orderRoutes } from "./routes/orderRoutes";
+<<<<<<< HEAD
 import { leaderboardRoutes } from "./routes/leaderboardRoutes";
+=======
+import { purchaseHistoryRoutes } from "./routes/purchaseHistoryRoutes";
+import { profileRoutes } from './routes/profileRoutes';
+>>>>>>> origin/main
 
 async function startServer(): Promise<void> {
   dns.setServers(['1.1.1.1', '8.8.8.8']);
@@ -65,7 +71,13 @@ async function startServer(): Promise<void> {
   app.use("/api/friends", friendRoutes);
   app.use("/api/dev", devUserRoutes);
   app.use("/api/user", userCurrencyRoutes);
+<<<<<<< HEAD
   app.use("/api/leaderboard", leaderboardRoutes);
+=======
+  app.use("/api/scavenger-hunt", scavengerHuntRoutes);
+  app.use("/api/purchase-history", purchaseHistoryRoutes);
+  app.use('/api/profile', profileRoutes);
+>>>>>>> origin/main
   app.use(notFoundHandler);
   app.use(errorHandler);
 

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { getPublicWishlistBoardItems, listPublicWishlistBoards } from "../api/publicWishlist";
 import { ApiError } from "../api/wishlist";
+import { addCartItem } from "../api/cart";
 import { useWishlist } from "../hooks/useWishlist";
 import type { WishlistBoard, WishlistItemView } from "../types/wishlist";
 import styles from "./WishlistPage.module.css";
@@ -9,8 +10,19 @@ import { Navbar } from "../components/Navbar";
 import { BackgroundStickers } from "../components/BackgroundStickers";
 import { CartIcon, HeartIcon } from "../components/icons";
 import { useToast, ToastStack } from "../components/Toast";
+import { DPMNcoloring } from "../lib/dpmncoloring";
+import { publishCartCount } from "../lib/cartEvents";
+import { animateStarToCart } from "../lib/animateStarToCart";
+import shootingStarGif from "../assets/shooting-star.gif";
 
-const CARD_BORDER_COLORS = ["#FF006D", "#3B82F6", "#84CC16", "#8B5CF6", "#F97316", "#EAB308"];
+const CARD_BORDER_COLORS = [
+  DPMNcoloring.pink,
+  DPMNcoloring.blue,
+  DPMNcoloring.lime,
+  DPMNcoloring.violet,
+  DPMNcoloring.orange,
+  DPMNcoloring.gold,
+];
 
 // Every wishlist mutation can fail (expired session, a delete-delete race,
 // a validation error) — this turns that into a message the user actually
@@ -30,6 +42,7 @@ export function PublicWishlistPage() {
   const [isLoadingBoards, setIsLoadingBoards] = useState(true);
   const [isLoadingItems, setIsLoadingItems] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [hoveredCardColor, setHoveredCardColor] = useState<string | null>(null);
 
   // The viewer's own wishlist — separate from the boards/items being browsed
   // above, which belong to the page owner. This is what powers the heart
@@ -130,17 +143,40 @@ export function PublicWishlistPage() {
     }
   }
 
+  async function handleAddToCart(productId: string, quantity: number) {
+    try {
+      const { cart } = await addCartItem(productId, quantity);
+      publishCartCount(cart.itemCount);
+      showToast(`Added ${quantity} to cart`);
+    } catch (error) {
+      showToast(errorMessage(error));
+    }
+  }
+
+  // "Buy Now" reuses the same cart pipeline as "Add to Cart" — it puts the
+  // item on the server-side cart and jumps straight to checkout, rather than
+  // a separate cart-bypassing order flow that doesn't exist anywhere yet.
+  async function handleBuyNow(productId: string, quantity: number) {
+    try {
+      const { cart } = await addCartItem(productId, quantity);
+      publishCartCount(cart.itemCount);
+      navigate("/checkout");
+    } catch (error) {
+      showToast(errorMessage(error));
+    }
+  }
+
   return (
     <div className={styles.page}>
       <ToastStack toasts={toasts} />
-      <BackgroundStickers isDark={false}>
+      <BackgroundStickers isDark={false} showSky hoverColor={hoveredCardColor}>
         <Navbar />
 
-        <main className={styles.main}>
+        <main className={`${styles.main} dpmn-section`}>
           <div className={styles.header}>
             <div>
-              <h1 className={styles.title}>{ownerName ? `${ownerName}'s Wishlist` : "Wishlist"}</h1>
-              <p className={styles.subtitle}>Browse their public wishlist boards</p>
+              <h1 className={`${styles.title} dpmn-page-title`}>{ownerName ? `${ownerName}'s Wishlist` : "Wishlist"}</h1>
+              <p className={`${styles.subtitle} dpmn-supporting-text`}>Browse their public wishlist boards</p>
             </div>
           </div>
 
@@ -185,12 +221,22 @@ export function PublicWishlistPage() {
                       key={item.id}
                       item={item}
                       borderColor={CARD_BORDER_COLORS[index % CARD_BORDER_COLORS.length]}
+                      rotateClass={`card-${(index % 4) + 1}`}
+                      onHoverChange={(isHovering) =>
+                        setHoveredCardColor(isHovering ? CARD_BORDER_COLORS[index % CARD_BORDER_COLORS.length] : null)
+                      }
                       myUserId={myUserId}
                       myBoards={myBoards}
                       myItems={myItems}
                       isLoadingMyBoards={isLoadingMyWishlist}
                       onOpenSaveMenu={ensureMyWishlistLoaded}
                       onSaveToMyBoard={(boardId) => handleSaveToMyBoard(item.productId, boardId)}
+                      showToast={showToast}
+                      onAddToCart={(quantity, buttonElement) => {
+                        animateStarToCart(buttonElement, { imageUrl: shootingStarGif, duration: 2000 });
+                        handleAddToCart(item.productId, quantity);
+                      }}
+                      onBuyNow={(quantity) => handleBuyNow(item.productId, quantity)}
                     />
                   ))}
                 </div>
@@ -210,25 +256,36 @@ function CenteredMessage({ text }: { text: string }) {
 function PublicWishlistCard({
   item,
   borderColor,
+  rotateClass,
+  onHoverChange,
   myUserId,
   myBoards,
   myItems,
   isLoadingMyBoards,
   onOpenSaveMenu,
   onSaveToMyBoard,
+  onAddToCart,
+  onBuyNow,
+  showToast,
 }: {
   item: WishlistItemView;
   borderColor: string;
+  rotateClass: string;
+  onHoverChange: (isHovering: boolean) => void;
   myUserId: string | null;
   myBoards: WishlistBoard[];
   myItems: WishlistItemView[];
   isLoadingMyBoards: boolean;
   onOpenSaveMenu: () => void;
   onSaveToMyBoard: (boardId: string) => void;
+  onAddToCart: (quantity: number, buttonElement: HTMLButtonElement | null) => void;
+  onBuyNow: (quantity: number) => void;
+  showToast: (message: string) => void;
 }) {
   const [isSaveMenuOpen, setIsSaveMenuOpen] = useState(false);
   const [cartQuantity, setCartQuantity] = useState(1);
   const menuRef = useRef<HTMLDivElement>(null);
+  const cartButtonRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     if (!isSaveMenuOpen) return;
@@ -245,7 +302,12 @@ function PublicWishlistCard({
   const myMatchingItem = myItems.find((mine) => mine.productId === item.productId);
 
   return (
-    <div className={styles.card} style={{ borderColor, boxShadow: `0 4px 18px -4px ${borderColor}55` }}>
+    <div
+      className={`${styles.card} dpmn-card-playful ${rotateClass}`}
+      style={{ borderColor, boxShadow: `4px 4px 0 ${borderColor}` }}
+      onMouseEnter={() => onHoverChange(true)}
+      onMouseLeave={() => onHoverChange(false)}
+    >
       <div className={styles.cardImageWrap}>
         {item.productImageURL ? (
           <img src={item.productImageURL} alt={item.productName ?? ""} className={styles.cardImage} />
@@ -264,7 +326,7 @@ function PublicWishlistCard({
           <div className={styles.quantityRow}>
             <button
               type="button"
-              className={styles.quantityButton}
+              className={`${styles.quantityButton} dpmn-button dpmn-button-secondary dpmn-button-pill`}
               onClick={() => setCartQuantity((q) => Math.max(1, q - 1))}
               aria-label="Decrease quantity"
             >
@@ -273,61 +335,71 @@ function PublicWishlistCard({
             <div className={styles.quantityValue}>{cartQuantity}</div>
             <button
               type="button"
-              className={styles.quantityButton}
+              className={`${styles.quantityButton} dpmn-button dpmn-button-secondary dpmn-button-pill`}
               onClick={() => setCartQuantity((q) => q + 1)}
               aria-label="Increase quantity"
             >
               +
             </button>
 
-            {myUserId && (
-              <div className={styles.moveMenuWrap} ref={menuRef}>
-                <button
-                  type="button"
-                  className={styles.moveBtn}
-                  onClick={() => {
-                    setIsSaveMenuOpen((open) => !open);
-                    onOpenSaveMenu();
-                  }}
-                  aria-label="Save to one of my boards"
-                >
-                  <HeartIcon color="#FF006D" size={13} />
-                </button>
-                {isSaveMenuOpen && (
-                  <div className={styles.moveMenu}>
-                    <div className={styles.moveMenuLabel}>Save to my board</div>
-                    {isLoadingMyBoards && myBoards.length === 0 ? (
-                      <div className={styles.moveMenuLabel}>Loading your boards…</div>
-                    ) : (
-                      myBoards.map((board) => (
-                      <button
-                        key={board.id}
-                        type="button"
-                        className={`${styles.moveMenuItem} ${
-                          myMatchingItem?.boardId === board.id ? styles.moveMenuItemActive : ""
-                        }`}
-                        onClick={() => {
-                          onSaveToMyBoard(board.id);
-                          setIsSaveMenuOpen(false);
-                        }}
-                      >
-                        {board.name}
-                        {myMatchingItem?.boardId === board.id && <span className={styles.moveMenuCheck}>✓</span>}
-                      </button>
-                      ))
-                    )}
-                  </div>
-                )}
-              </div>
-            )}
+            <div className={styles.moveMenuWrap} ref={menuRef}>
+              <button
+                type="button"
+                className={`${styles.moveBtn} dpmn-button dpmn-button-secondary dpmn-button-pill`}
+                onClick={() => {
+                  if (!myUserId) {
+                    showToast("Log in to save items to your wishlist.");
+                    return;
+                  }
+                  setIsSaveMenuOpen((open) => !open);
+                  onOpenSaveMenu();
+                }}
+                aria-label="Save to one of my boards"
+              >
+                <HeartIcon color="#FF006D" size={13} />
+              </button>
+              {isSaveMenuOpen && (
+                <div className={styles.moveMenu}>
+                  <div className={styles.moveMenuLabel}>Save to my board</div>
+                  {isLoadingMyBoards && myBoards.length === 0 ? (
+                    <div className={styles.moveMenuLabel}>Loading your boards…</div>
+                  ) : (
+                    myBoards.map((board) => (
+                    <button
+                      key={board.id}
+                      type="button"
+                      className={`${styles.moveMenuItem} ${
+                        myMatchingItem?.boardId === board.id ? styles.moveMenuItemActive : ""
+                      }`}
+                      onClick={() => {
+                        onSaveToMyBoard(board.id);
+                        setIsSaveMenuOpen(false);
+                      }}
+                    >
+                      {board.name}
+                      {myMatchingItem?.boardId === board.id && <span className={styles.moveMenuCheck}>✓</span>}
+                    </button>
+                    ))
+                  )}
+                </div>
+              )}
+            </div>
           </div>
 
           <div className={styles.buttonRow}>
-            <button type="button" className={styles.buyButton}>
+            <button
+              type="button"
+              className={`${styles.buyButton} dpmn-button dpmn-button-pink dpmn-button-pill`}
+              onClick={() => onBuyNow(cartQuantity)}
+            >
               Buy Now
             </button>
-            <button type="button" className={styles.cartButton}>
-              <CartIcon color="white" size={13} />
+            <button
+              type="button"
+              ref={cartButtonRef}
+              className={`${styles.cartButton} dpmn-button dpmn-button-dark dpmn-button-pill`}
+              onClick={() => onAddToCart(cartQuantity, cartButtonRef.current)}
+            >
               Add to Cart
             </button>
           </div>

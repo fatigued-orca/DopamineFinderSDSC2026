@@ -3,14 +3,14 @@ import { Link, useLocation, useNavigate, useSearchParams } from "react-router-do
 import { getCart } from "../api/cart";
 import { getCurrencyBalance } from "../api/currency";
 import styles from "./Navbar.module.css";
-import { CartIcon, CloseIcon, HeartIcon, HomeIcon, MenuIcon, UsersIcon } from "./icons";
+import { CartIcon, CloseIcon, HeartIcon, HomeIcon, JoystickIcon, MenuIcon, UsersIcon } from "./icons";
 import { useCurrentUser } from "../hooks/useCurrentUser";
 import dpmnLogo from "../assets/dpmn_logo.svg";
 import { subscribeToCartCount } from "../lib/cartEvents";
 
 const PRODUCT_LISTING_PATH = "/products";
 
-const NAV_ITEMS = ["Home", "Cart", "Profile", "Wishlist", "Friends"] as const;
+const NAV_ITEMS = ["Home", "Cart", "Profile", "Wishlist", "Friends", "Games"] as const;
 export type NavItemLabel = (typeof NAV_ITEMS)[number];
 
 // Only routes that actually exist get a real link — Cart/Profile stay
@@ -18,6 +18,8 @@ export type NavItemLabel = (typeof NAV_ITEMS)[number];
 const NAV_ITEM_PATHS: Partial<Record<NavItemLabel, string>> = {
   Home: "/",
   Wishlist: "/wishlist",
+  Games: "/games",
+  Profile: "/profile",
   Friends: "/friends",
 };
 
@@ -160,7 +162,7 @@ export function Navbar({ activeItem = "Profile" }: NavbarProps) {
           />
         </form>
 
-        {/* Nav links — collapse into the hamburger menu below 640px */}
+        {/* Nav links — collapse into the hamburger menu below 900px */}
         <div className={styles.navLinks}>
           {NAV_ITEMS.map((item) => (
             <NavItem
@@ -278,11 +280,20 @@ function NavItem({
   const className = `${styles.navItem} ${active ? styles.navItemActive : ""}`;
   const content = (
     <>
+<<<<<<< HEAD
       {label === "Home" && <HomeIcon color="currentColor" size={16} />}
       {label === "Cart" && <CartIcon color="currentColor" size={16} />}
       {label === "Profile" && <UsersIcon color="currentColor" size={16} />}
       {label === "Wishlist" && <HeartIcon color="currentColor" size={16} />}
       {label === "Friends" && <UsersIcon color="currentColor" size={16} />}
+=======
+      {label === "Home" && <HomeIcon color="currentColor" size={14} />}
+      {label === "Cart" && <CartIcon color="currentColor" size={14} />}
+      {label === "Profile" && <UsersIcon color="currentColor" size={14} />}
+      {label === "Wishlist" && <HeartIcon color="currentColor" size={14} />}
+      {label === "Friends" && <UsersIcon color="currentColor" size={14} />}
+      {label === "Games" && <JoystickIcon color="currentColor" size={14} />}
+>>>>>>> origin/main
       {label}
       {label === "Cart" && cartCount > 0 && (
         <span className={styles.cartCount} aria-label={`${cartCount} items in cart`}>

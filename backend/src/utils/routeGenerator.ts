@@ -12,11 +12,13 @@ const MID_STOPS = [
   { key: "stop_b", x: 0.38, y: 0.68 },
   { key: "stop_c", x: 0.55, y: 0.3 },
   { key: "stop_d", x: 0.68, y: 0.72 },
-  { key: "stop_e", x: 0.8, y: 0.4 },
+  { key: "stop_e", x: 0.75, y: 0.4 },
+  { key: "stop_f", x: 0.9, y: 0.6 },
+
 ];
 
-const MIN_MID_STOPS = 2;
-const MAX_MID_STOPS = 4;
+const MIN_MID_STOPS = 4;
+const MAX_MID_STOPS = 6;
 
 const COURIERS: Courier[] = [
   { name: "Marcus", vehicle: "Ford Transit Cargo Van 5", rating: 4.92, deliveryCount: 412 },

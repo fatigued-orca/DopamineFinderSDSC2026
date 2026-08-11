@@ -3,11 +3,7 @@ import { ApiError } from "./shipments";
 
 export { ApiError } from "./shipments";
 
-const BASE_URL = import.meta.env.VITE_API_URL;
-
-if (!BASE_URL) {
-  throw new Error("VITE_API_URL is not set. Add it to your .env file (e.g. VITE_API_URL=http://localhost:3000).");
-}
+const BASE_URL = import.meta.env.VITE_API_URL ?? "http://localhost:4000";
 
 // The actual wire shape from GET /api/products — a serialized Mongoose
 // ProductDocument (_id, listingImageURL), not the frontend's strict schema.
@@ -31,6 +27,19 @@ function toProduct(raw: RawProduct): Product {
   };
 }
 
+function toProductView(raw: RawProduct): ProductView {
+  return {
+    id: raw._id,
+    name: raw.name,
+    description: raw.description,
+    price: raw.price,
+    listingImageURL: raw.listingImageURL,
+    department: raw.department,
+    createdAt: '',
+    updatedAt: '',
+  };
+}
+
 export async function listProducts(query: ProductListQuery, signal?: AbortSignal): Promise<PaginatedResult<Product>> {
   const params = new URLSearchParams({
     page: String(query.page),
@@ -45,7 +54,7 @@ export async function listProducts(query: ProductListQuery, signal?: AbortSignal
 }
 
 export function getProductById(productId: string): Promise<ProductView> {
-  return request<ProductView>(`/api/products/${productId}`);
+  return request<RawProduct>(`/api/products/${productId}`).then(toProductView);
 }
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
