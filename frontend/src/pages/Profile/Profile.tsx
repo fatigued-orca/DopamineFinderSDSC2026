@@ -8,6 +8,8 @@ import PurchaseHistory, { type Purchase } from "../../components/Profile/Purchas
 import { DPMNcoloring } from "../../lib/dpmncoloring";
 import { useCurrentUser } from "../../hooks/useCurrentUser";
 import { LoginRequiredCard } from "../../components/LoginRequiredCard";
+import AvatarEditor from "../../components/Avatar/AvatarEditor";
+import type { AvatarConfig } from "../../types/avatar";
 import "./Profile.css";
 
 type ProfileApiData = {
@@ -53,6 +55,19 @@ export default function Profile() {
     const [isLoading, setIsLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
     const [hoveredCardColor, setHoveredCardColor] = useState<string | null>(null);
+
+    //temporary: for frontend testing purposes
+    const [avatar, setAvatar] = useState<AvatarConfig>({
+    skinId: "base-pink",
+    hairId: "hair-1",
+    faceId: "happy",
+    bottomId: "jeans",
+    topId: "dpmn-shirt",
+    itemId: "credit-card",
+    });
+
+    const [isAvatarEditorOpen, setIsAvatarEditorOpen] = useState(false);
+    //////////////////
 
 useEffect(() => {
     if (isUserLoading) {
@@ -227,7 +242,7 @@ useEffect(() => {
 
   return (
     <ProfilePageFrame hoverColor={hoveredCardColor}>
-      <ProfileHeader initials={initials} />
+      <ProfileHeader initials={initials} onEditAvatar={() => setIsAvatarEditorOpen(true)} />
 
       <section className="profile-top-grid">
         <ProfileInfoCard 
@@ -249,6 +264,16 @@ useEffect(() => {
         purchases={purchases} 
         onHoverChange={(isHovered) => setHoveredCardColor(isHovered ? DPMNcoloring.gold : null) }
     />
+    {isAvatarEditorOpen && (
+    <AvatarEditor
+        avatar={avatar}
+        onClose={() => setIsAvatarEditorOpen(false)}
+        onSave={(updatedAvatar) => {
+        setAvatar(updatedAvatar);
+        setIsAvatarEditorOpen(false);
+        }}
+    />
+    )}
     </ProfilePageFrame>
   );
 }

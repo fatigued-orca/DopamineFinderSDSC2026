@@ -1,8 +1,9 @@
 type ProfileHeaderProps = {
   initials: string;
+  onEditAvatar: () => void;
 };
 
-export default function ProfileHeader({ initials }: ProfileHeaderProps) {
+export default function ProfileHeader({ initials, onEditAvatar }: ProfileHeaderProps) {
   return (
     <section className="profile-title-row">
       <div className="profile-heading">
@@ -27,6 +28,7 @@ export default function ProfileHeader({ initials }: ProfileHeaderProps) {
       <button
         type="button"
         className="dpmn-button dpmn-button-outline-violet avatar-button"
+        onClick={onEditAvatar}
       >
         Edit Avatar
       </button>
