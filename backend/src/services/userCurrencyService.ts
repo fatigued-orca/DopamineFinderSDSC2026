@@ -51,13 +51,10 @@ export async function addExperience(userId: string, amount: number): Promise<num
   if (!updatedUser) {
     throw new HttpError(404, 'User not found.');
   }
-<<<<<<< HEAD
 
   // Keep the league cohort's weekly XP in sync with total experience earned.
   await recordWeeklyXP(userId, amount);
 
-=======
->>>>>>> origin/main
   return updatedUser.experience || 0;
 }
 

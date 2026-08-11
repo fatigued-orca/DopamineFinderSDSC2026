@@ -280,20 +280,12 @@ function NavItem({
   const className = `${styles.navItem} ${active ? styles.navItemActive : ""}`;
   const content = (
     <>
-<<<<<<< HEAD
-      {label === "Home" && <HomeIcon color="currentColor" size={16} />}
-      {label === "Cart" && <CartIcon color="currentColor" size={16} />}
-      {label === "Profile" && <UsersIcon color="currentColor" size={16} />}
-      {label === "Wishlist" && <HeartIcon color="currentColor" size={16} />}
-      {label === "Friends" && <UsersIcon color="currentColor" size={16} />}
-=======
       {label === "Home" && <HomeIcon color="currentColor" size={14} />}
       {label === "Cart" && <CartIcon color="currentColor" size={14} />}
       {label === "Profile" && <UsersIcon color="currentColor" size={14} />}
       {label === "Wishlist" && <HeartIcon color="currentColor" size={14} />}
       {label === "Friends" && <UsersIcon color="currentColor" size={14} />}
       {label === "Games" && <JoystickIcon color="currentColor" size={14} />}
->>>>>>> origin/main
       {label}
       {label === "Cart" && cartCount > 0 && (
         <span className={styles.cartCount} aria-label={`${cartCount} items in cart`}>

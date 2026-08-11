@@ -3,11 +3,8 @@ import { formatDistanceToNow } from "date-fns";
 import { Link } from "react-router-dom";
 import { addFriend, getFriendCode, listFriends } from "../api/friends";
 import { BackgroundStickers } from "../components/BackgroundStickers";
-<<<<<<< HEAD
 import { LeaderboardView } from "../components/LeaderboardView";
-=======
 import { LoginRequired } from "../components/LoginRequired";
->>>>>>> origin/main
 import { Navbar } from "../components/Navbar";
 import { useCurrentUser } from "../hooks/useCurrentUser";
 import type { FriendView } from "../types/friend";
