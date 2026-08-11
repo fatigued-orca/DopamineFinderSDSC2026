@@ -1,4 +1,4 @@
-import { BrowserRouter as Router, Route, Routes } from "react-router-dom";
+import { BrowserRouter as Router, Navigate, Route, Routes } from "react-router-dom";
 import LandingPage from "./LandingPage";
 import CartPage from "./pages/CartPage";
 import { CheckoutPage } from "./pages/CheckoutPage";
@@ -37,6 +37,7 @@ function App() {
         <Route path="/wishlist" element={<WishlistPage />} />
         <Route path="/users/:userId/wishlist" element={<PublicWishlistPage />} />
         <Route path="/games" element={<GamesPage />} />
+        <Route path="/games/daily-card-flip" element={<Navigate to="/games" replace />} />
         <Route path="/friends" element={<FriendsPage />} />
         <Route path="/profile/purchase-history" element={<PurchaseHistoryPage />} />
         <Route path="/profile/purchase-history/:orderId" element={<OrderSummaryPage />} />
