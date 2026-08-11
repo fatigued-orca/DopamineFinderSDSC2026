@@ -4,9 +4,10 @@ import { BackgroundStickers } from "../../components/BackgroundStickers";
 import ProfileHeader from "../../components/Profile/ProfileHeader";
 import ProfileInfoCard from "../../components/Profile/ProfileInfoCard";
 import ProfileStatsCard from "../../components/Profile/ProfileStatsCard";
-import PurchaseHistory, {
-  type Purchase,
-} from "../../components/Profile/PurchaseHistory";
+import PurchaseHistory, { type Purchase } from "../../components/Profile/PurchaseHistory";
+import { DPMNcoloring } from "../../lib/dpmncoloring";
+import { useCurrentUser } from "../../hooks/useCurrentUser";
+import { LoginRequiredCard } from "../../components/LoginRequiredCard";
 import "./Profile.css";
 
 type ProfileApiData = {
@@ -45,13 +46,27 @@ type PurchaseApiData = {
 const API_BASE_URL = "http://localhost:4000/api/profile";
 
 export default function Profile() {
-  const [profile, setProfile] = useState<ProfileApiData | null>(null);
-  const [stats, setStats] = useState<StatsApiData | null>(null);
-  const [purchases, setPurchases] = useState<Purchase[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+    const { user: currentUser, isLoading: isUserLoading } = useCurrentUser();
+    const [profile, setProfile] = useState<ProfileApiData | null>(null);
+    const [stats, setStats] = useState<StatsApiData | null>(null);
+    const [purchases, setPurchases] = useState<Purchase[]>([]);
+    const [isLoading, setIsLoading] = useState(true);
+    const [error, setError] = useState<string | null>(null);
+    const [hoveredCardColor, setHoveredCardColor] = useState<string | null>(null);
 
-  useEffect(() => {
+useEffect(() => {
+    if (isUserLoading) {
+        return;
+    }
+    if (!currentUser) {
+        setProfile(null);
+        setStats(null);
+        setPurchases([]);
+        setIsLoading(false);
+        setError(null);
+        return;
+    }
+
     async function fetchProfileData() {
       try {
         setIsLoading(true);
@@ -114,42 +129,88 @@ export default function Profile() {
     }
 
     void fetchProfileData();
-  }, []);
+  }, [isUserLoading, currentUser]);
+
+    if (isUserLoading) {
+        return (
+            <ProfilePageFrame>
+                <div className="profile-access-message">
+                    Checking your Profile...
+                </div>
+            </ProfilePageFrame>
+        );
+    }
+
+  if (!currentUser) {
+    return (
+        <ProfilePageFrame>
+            <LoginRequiredCard
+                title="Log in to view Profile"
+                description="Your profile details, shopping statistics, and purchase history are connected to your account."
+            />
+        </ProfilePageFrame>
+    );
+  }
 
   if (isLoading) {
-    return (
-      <ProfilePageFrame>
-        <div className="profile-message dpmn-card dpmn-card-multicolor">
-          <h1>Loading profile</h1>
-          <p className="dpmn-supporting-text">Gathering your latest stats...</p>
-        </div>
-      </ProfilePageFrame>
-    );
+    // return (
+    //   <ProfilePageFrame>
+    //     <div className="profile-message dpmn-card dpmn-card-multicolor">
+    //       <h1>Loading profile</h1>
+    //       <p className="dpmn-supporting-text">Gathering your latest stats...</p>
+    //     </div>
+    //   </ProfilePageFrame>
+    // );
+        return (
+            <ProfilePageFrame>
+                <div className="profile-access-message">
+                    Gathering your latest stats...
+                </div>
+            </ProfilePageFrame>
+        );
   }
 
   if (error) {
+    // return (
+    //   <ProfilePageFrame>
+    //     <div className="profile-message dpmn-card dpmn-card-pink">
+    //       <h1>Profile unavailable</h1>
+    //       <p className="dpmn-supporting-text">{error}</p>
+    //     </div>
+    //   </ProfilePageFrame>
+    // );
     return (
-      <ProfilePageFrame>
-        <div className="profile-message dpmn-card dpmn-card-pink">
-          <h1>Profile unavailable</h1>
-          <p className="dpmn-supporting-text">{error}</p>
-        </div>
-      </ProfilePageFrame>
-    );
+        <ProfilePageFrame>
+            <div className="profile-access-message">
+                <span aria-hidden="true">?</span>
+                <h4>No profile data</h4>
+                <p className="dpmn-supporting-text">Profile data is currently unavailable.</p>
+            </div>
+        </ProfilePageFrame>
+    );  
   }
 
   if (!profile || !stats) {
+    // return (
+    //   <ProfilePageFrame>
+    //     <div className="profile-message dpmn-card dpmn-card-gold">
+    //       <span className="profile-message-icon" aria-hidden="true">
+    //         ?
+    //       </span>
+    //       <h1>No profile data</h1>
+    //       <p className="dpmn-supporting-text">Profile data is currently unavailable.</p>
+    //     </div>
+    //   </ProfilePageFrame>
+    // );
     return (
-      <ProfilePageFrame>
-        <div className="profile-message dpmn-card dpmn-card-gold">
-          <span className="profile-message-icon" aria-hidden="true">
-            ?
-          </span>
-          <h1>No profile data</h1>
-          <p className="dpmn-supporting-text">Profile data is currently unavailable.</p>
-        </div>
-      </ProfilePageFrame>
-    );
+        <ProfilePageFrame>
+            <div className="profile-access-message">
+                <span aria-hidden="true">?</span>
+                <h4>No profile data</h4>
+                <p className="dpmn-supporting-text">Profile data is currently unavailable.</p>
+            </div>
+        </ProfilePageFrame>
+    );  
   }
 
   const initials = getInitials(profile.name);
@@ -165,35 +226,45 @@ export default function Profile() {
   };
 
   return (
-    <ProfilePageFrame>
+    <ProfilePageFrame hoverColor={hoveredCardColor}>
       <ProfileHeader initials={initials} />
 
       <section className="profile-top-grid">
-        <ProfileInfoCard user={user} />
+        <ProfileInfoCard 
+            user={user} 
+            onHoverChange={(isHovered) => setHoveredCardColor(isHovered ? DPMNcoloring.pink : null) }
+        />
 
         <ProfileStatsCard
-          totalSpent={stats.totalSpent}
-          itemName={stats.mostExpensiveItem?.productName ?? "No purchases yet"}
-          itemPrice={stats.mostExpensiveItem?.priceAtPurchase ?? null}
-          itemImageURL={stats.mostExpensiveItem?.productImageURL}
-          productId={stats.mostExpensiveItem?.productId}
+            totalSpent={stats.totalSpent}
+            itemName={stats.mostExpensiveItem?.productName ?? "No purchases yet"}
+            itemPrice={stats.mostExpensiveItem?.priceAtPurchase ?? null}
+            itemImageURL={stats.mostExpensiveItem?.productImageURL}
+            productId={stats.mostExpensiveItem?.productId}
+            onHoverChange={(isHovered) => setHoveredCardColor(isHovered ? DPMNcoloring.blue : null) }
         />
       </section>
 
-      <PurchaseHistory purchases={purchases} />
+      <PurchaseHistory 
+        purchases={purchases} 
+        onHoverChange={(isHovered) => setHoveredCardColor(isHovered ? DPMNcoloring.gold : null) }
+    />
     </ProfilePageFrame>
   );
 }
 
-function ProfilePageFrame({ children }: { children: React.ReactNode }) {
-  return (
-    <BackgroundStickers isDark={false}>
-      <div className="profile-shell">
-        <Navbar activeItem="Profile" />
-        <main className="profile-page">{children}</main>
-      </div>
-    </BackgroundStickers>
-  );
+function ProfilePageFrame({ children, hoverColor = null }: {
+    children: React.ReactNode;
+    hoverColor?: string | null;
+}) {
+    return (
+        <BackgroundStickers isDark={false} hoverColor={hoverColor}>
+            <div className="profile-shell">
+                <Navbar activeItem="Profile" />
+                <main className="profile-page">{children}</main>
+            </div>
+        </BackgroundStickers>
+    );
 }
 
 function getInitials(name: string): string {
