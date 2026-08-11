@@ -1,0 +1,154 @@
+import { useEffect, useState } from "react";
+import { getCohortLeaderboard, getFriendsLeaderboard } from "../api/leaderboard";
+import { useSundayResetCountdown } from "../hooks/useSundayResetCountdown";
+import { LeagueProgression } from "./LeagueProgression";
+import type { LeaderboardZone, LeagueTier } from "../types/leaderboard";
+import styles from "./LeaderboardView.module.css";
+
+const AVATAR_COLORS = ["#ff006d", "#7d00f5", "#13b5ea", "#82ed00", "#ff7d00", "#a236ff"];
+
+const TIER_BADGE_CLASS: Record<LeagueTier, string> = {
+  Bronze: "dpmn-badge-warning",
+  Silver: "dpmn-badge-neutral",
+  Gold: "dpmn-badge-highlight",
+  Platinum: "dpmn-badge-info",
+  Emerald: "dpmn-badge-success",
+};
+
+interface LeaderboardRow {
+  userId: string;
+  name: string | null;
+  xp: number;
+  rank: number;
+  isCurrentUser: boolean;
+  zone?: LeaderboardZone;
+}
+
+interface LeaderboardViewProps {
+  scope: "public" | "friends";
+}
+
+export function LeaderboardView({ scope }: LeaderboardViewProps) {
+  const [rows, setRows] = useState<LeaderboardRow[] | null>(null);
+  const [tier, setTier] = useState<LeagueTier | null>(null);
+  const [message, setMessage] = useState("");
+  const [isLoading, setIsLoading] = useState(true);
+  const resetCountdown = useSundayResetCountdown();
+
+  useEffect(() => {
+    let cancelled = false;
+
+    async function load() {
+      setIsLoading(true);
+      try {
+        if (scope === "public") {
+          const result = await getCohortLeaderboard();
+          if (cancelled) return;
+          setTier(result.tier);
+          setRows(
+            result.entries.map((entry) => ({
+              userId: entry.userId,
+              name: entry.name,
+              xp: entry.weeklyXP,
+              rank: entry.rank,
+              isCurrentUser: entry.isCurrentUser,
+              zone: entry.zone,
+            })),
+          );
+        } else {
+          const result = await getFriendsLeaderboard();
+          if (cancelled) return;
+          setTier(null);
+          setRows(
+            result.entries.map((entry) => ({
+              userId: entry.userId,
+              name: entry.name,
+              xp: entry.experience,
+              rank: entry.rank,
+              isCurrentUser: entry.isCurrentUser,
+            })),
+          );
+        }
+        if (!cancelled) setMessage("");
+      } catch (error) {
+        if (!cancelled) {
+          setMessage(error instanceof Error ? error.message : "Could not load the leaderboard.");
+        }
+      } finally {
+        if (!cancelled) setIsLoading(false);
+      }
+    }
+
+    void load();
+    return () => {
+      cancelled = true;
+    };
+  }, [scope]);
+
+  if (isLoading) {
+    return (
+      <p className={`dpmn-supporting-text ${styles.centeredMessage}`}>
+        {scope === "public" ? "Loading your league…" : "Loading your friends' standings…"}
+      </p>
+    );
+  }
+
+  if (message) {
+    return <p className={`dpmn-supporting-text ${styles.centeredMessage}`}>{message}</p>;
+  }
+
+  if (!rows || rows.length === 0) {
+    return (
+      <p className={`dpmn-supporting-text ${styles.centeredMessage}`}>
+        {scope === "public"
+          ? "No league standings yet — earn some XP to get ranked."
+          : "Add some friends to compare your total XP with them."}
+      </p>
+    );
+  }
+
+  return (
+    <div className={styles.wrapper}>
+      {scope === "public" && tier && <LeagueProgression currentTier={tier} />}
+
+      <div className={styles.tierRow}>
+        {scope === "public" && tier ? (
+          <>
+            <span className={`dpmn-badge ${TIER_BADGE_CLASS[tier]}`}>{tier} League</span>
+            <span className="dpmn-supporting-text">Resets in: {resetCountdown}</span>
+          </>
+        ) : (
+          <span className="dpmn-eyebrow dpmn-eyebrow-pink">Lifetime XP</span>
+        )}
+      </div>
+
+      <ul className={styles.list}>
+        {rows.map((row, index) => (
+          <li
+            key={row.userId}
+            className={[
+              styles.row,
+              row.zone === "promotion" ? "dpmn-background-lime" : "",
+              row.zone === "demotion" ? styles.demotionRow : "",
+              row.isCurrentUser ? styles.currentUserRow : "",
+            ]
+              .filter(Boolean)
+              .join(" ")}
+          >
+            <span className={styles.rank}>{row.rank}</span>
+            <span className={styles.avatar} style={{ backgroundColor: AVATAR_COLORS[index % AVATAR_COLORS.length] }}>
+              {(row.name ?? "D").charAt(0).toUpperCase()}
+            </span>
+            <strong className={styles.name}>
+              {row.name ?? "DPMN User"}
+              {row.isCurrentUser && <span className="dpmn-badge dpmn-badge-pink">You</span>}
+            </strong>
+            <span className={`dpmn-mono ${styles.xp}`}>{row.xp} XP</span>
+            {row.zone === "promotion" && <span className="dpmn-badge dpmn-badge-success">Promotion</span>}
+            {row.zone === "demotion" && <span className="dpmn-badge dpmn-badge-warning">Demotion</span>}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
