@@ -17,6 +17,12 @@ export interface RegisterUserInput {
     currencyBalance: number;
     hasReceivedDopumGrant: boolean;
     experience: number;
+    loginStreak: number;
+    lastLoginRewardDate?: string;
     createdAt: Date;
     updatedAt: Date;
+  }
+
+  export interface LoginRewardResponse extends UserResponse {
+    dailyLoginReward: number;
   }

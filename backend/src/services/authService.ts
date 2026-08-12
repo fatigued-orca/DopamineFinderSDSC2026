@@ -1,13 +1,16 @@
 import bcrypt from 'bcrypt';
 import crypto from 'crypto';
 import { UserModel } from '../models/user';
-import type { RegisterUserInput, LoginUserInput, UserResponse } from '../types/user';
+import type { RegisterUserInput, LoginUserInput, LoginRewardResponse, UserResponse } from '../types/user';
 import { sendPasswordResetEmail } from './emailService';
 import { createFriendCode } from './friendService';
 import { HttpError } from '../utils/httpError';
+import { getLevelFromExperience } from './userCurrencyService';
 
 const RESET_TOKEN_MINUTES = 30;
 const DEFAULT_DOPUM_INITIAL_GRANT = 1000;
+const DEFAULT_DAILY_LEVEL_BASE = 25;
+const DEFAULT_LOGIN_STREAK_BONUS = 5;
 
 function getInitialDopumGrant(): number {
   const configuredGrant = Number(process.env.DOPUM_INITIAL_GRANT);
@@ -24,6 +27,8 @@ function toUserResponse(user: {
   currencyBalance: number;
   hasReceivedDopumGrant: boolean;
   experience: number;
+  loginStreak: number;
+  lastLoginRewardDate?: string;
   createdAt: Date;
   updatedAt: Date;
 }): UserResponse {
@@ -35,9 +40,58 @@ function toUserResponse(user: {
     currencyBalance: user.currencyBalance,
     hasReceivedDopumGrant: user.hasReceivedDopumGrant,
     experience: user.experience,
+    loginStreak: user.loginStreak,
+    lastLoginRewardDate: user.lastLoginRewardDate,
     createdAt: user.createdAt,
     updatedAt: user.updatedAt,
   };
+}
+
+function utcDateKey(date: Date): string {
+  return date.toISOString().slice(0, 10);
+}
+
+function configuredNonNegativeAmount(name: string, fallback: number): number {
+  const value = Number(process.env[name]);
+  return Number.isFinite(value) && value >= 0 ? Math.round(value * 100) / 100 : fallback;
+}
+
+export function calculateDailyLoginReward(experience: number, streak: number): number {
+  const levelBase = configuredNonNegativeAmount('DOPUM_DAILY_LEVEL_BASE', DEFAULT_DAILY_LEVEL_BASE);
+  const streakBonus = configuredNonNegativeAmount('DOPUM_LOGIN_STREAK_BONUS', DEFAULT_LOGIN_STREAK_BONUS);
+  return Math.round((levelBase * getLevelFromExperience(experience) + streakBonus * Math.max(0, streak - 1)) * 100) / 100;
+}
+
+async function applyDailyLoginReward(userId: string, now = new Date()): Promise<LoginRewardResponse> {
+  const today = utcDateKey(now);
+  const yesterday = utcDateKey(new Date(now.getTime() - 24 * 60 * 60 * 1000));
+
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    const user = await UserModel.findById(userId).exec();
+    if (!user) throw new HttpError(401, 'Authenticated user no longer exists.');
+
+    if (user.lastLoginRewardDate === today) {
+      return { ...toUserResponse(user), dailyLoginReward: 0 };
+    }
+
+    const nextStreak = user.lastLoginRewardDate === yesterday ? (user.loginStreak || 0) + 1 : 1;
+    const reward = calculateDailyLoginReward(user.experience || 0, nextStreak);
+    const dateCondition = user.lastLoginRewardDate
+      ? user.lastLoginRewardDate
+      : { $in: [null, ''] };
+    const updatedUser = await UserModel.findOneAndUpdate(
+      { _id: userId, lastLoginRewardDate: dateCondition },
+      {
+        $inc: { currencyBalance: reward },
+        $set: { loginStreak: nextStreak, lastLoginRewardDate: today },
+      },
+      { new: true },
+    ).exec();
+
+    if (updatedUser) return { ...toUserResponse(updatedUser), dailyLoginReward: reward };
+  }
+
+  throw new HttpError(409, 'Login reward was updated by another request. Please try again.');
 }
 
 async function grantInitialDopum(userId: string) {
@@ -57,7 +111,7 @@ async function grantInitialDopum(userId: string) {
   return existingUser;
 }
 
-export async function registerUser(input: RegisterUserInput): Promise<UserResponse> {
+export async function registerUser(input: RegisterUserInput): Promise<LoginRewardResponse> {
   const existingUser = await UserModel.findOne({ email: input.email.toLowerCase().trim() }).exec();
 
   if (existingUser) {
@@ -75,10 +129,11 @@ export async function registerUser(input: RegisterUserInput): Promise<UserRespon
   // Every user gets a friend code up front
   await createFriendCode(createdUser.id);
 
-  return toUserResponse(await grantInitialDopum(createdUser.id));
+  await grantInitialDopum(createdUser.id);
+  return applyDailyLoginReward(createdUser.id);
 }
 
-export async function loginUser(input: LoginUserInput): Promise<UserResponse> {
+export async function loginUser(input: LoginUserInput): Promise<LoginRewardResponse> {
   const user = await UserModel.findOne({
     email: input.email.toLowerCase().trim(),
   }).exec();
@@ -93,7 +148,8 @@ export async function loginUser(input: LoginUserInput): Promise<UserResponse> {
     throw new HttpError(401, 'Invalid email or password.');
   }
 
-  return toUserResponse(await grantInitialDopum(user.id));
+  await grantInitialDopum(user.id);
+  return applyDailyLoginReward(user.id);
 }
 
 export async function getUserById(userId: string): Promise<UserResponse> {

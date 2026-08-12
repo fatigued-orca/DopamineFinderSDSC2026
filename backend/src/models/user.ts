@@ -10,6 +10,8 @@ export interface User extends Omit<RegisterUserInput, 'password'> {
   currencyBalance: number;
   hasReceivedDopumGrant: boolean;
   dailyCardFlipRewardRound?: string;
+  loginStreak: number;
+  lastLoginRewardDate?: string;
   experience: number;
   createdAt: Date;
   updatedAt: Date;
@@ -63,6 +65,14 @@ const userSchema = new Schema<User>(
       default: false,
     },
     dailyCardFlipRewardRound: {
+      type: String,
+    },
+    loginStreak: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
+    lastLoginRewardDate: {
       type: String,
     },
     experience: {

@@ -4,6 +4,22 @@ import ScavengerHuntModel from '../models/scavengerHunt';
 
 const DEFAULT_DAILY_CARD_FLIP_REWARD = 500;
 
+// Reaching level n requires 100 + 200 + ... + 100 * (n - 1) total XP.
+export function getLevelFromExperience(experience: number): number {
+  const safeExperience = Math.max(0, experience);
+  return Math.floor((1 + Math.sqrt(1 + 0.08 * safeExperience)) / 2);
+}
+
+function cumulativeLevelReward(level: number): number {
+  return 50 * level * (level - 1);
+}
+
+export function getDopumRewardForExperienceGain(currentExperience: number, newExperience: number): number {
+  const currentLevel = getLevelFromExperience(currentExperience);
+  const newLevel = getLevelFromExperience(newExperience);
+  return cumulativeLevelReward(newLevel) - cumulativeLevelReward(currentLevel);
+}
+
 export async function addCurrency(userId: string, amount: number): Promise<number> {
   const user = await UserModel.findById(userId).exec();
   
@@ -83,31 +99,36 @@ export async function claimDailyCardFlipReward(userId: string, roundExpiresAt: s
 }
 
 export async function addExperience(userId: string, amount: number): Promise<number> {
-  const user = await UserModel.findById(userId).exec();
-  
-  if (!user) {
-    throw new HttpError(404, 'User not found.');
-  }
-  
   // Experience should never be negative
-  if (amount < 0) {
+  if (!Number.isFinite(amount) || amount < 0) {
     throw new HttpError(400, 'Experience amount cannot be negative.');
   }
-  
-  // Update experience
-  const newExperience = (user.experience || 0) + amount;
-  
-  // Update the user document
-  const updatedUser = await UserModel.findByIdAndUpdate(
-    userId,
-    { experience: newExperience },
-    { returnDocument: 'after' }
-  ).exec();
-  
-  if (!updatedUser) {
-    throw new HttpError(404, 'User not found.');
+
+  // Optimistic retries keep simultaneous XP awards from granting the same
+  // level reward twice. No level field is stored; it is derived from XP.
+  for (let attempt = 0; attempt < 5; attempt += 1) {
+    const user = await UserModel.findById(userId).exec();
+    if (!user) throw new HttpError(404, 'User not found.');
+
+    const currentExperience = user.experience || 0;
+    const newExperience = currentExperience + amount;
+    const dopumReward = getDopumRewardForExperienceGain(currentExperience, newExperience);
+    const experienceCondition = currentExperience === 0
+      ? { $in: [0, null] }
+      : currentExperience;
+    const updatedUser = await UserModel.findOneAndUpdate(
+      { _id: userId, experience: experienceCondition },
+      {
+        $set: { experience: newExperience },
+        ...(dopumReward > 0 ? { $inc: { currencyBalance: dopumReward } } : {}),
+      },
+      { new: true },
+    ).exec();
+
+    if (updatedUser) return updatedUser.experience;
   }
-  return updatedUser.experience || 0;
+
+  throw new HttpError(409, 'Experience changed while applying the level reward. Please try again.');
 }
 
 export async function getUserCurrency(userId: string): Promise<number> {

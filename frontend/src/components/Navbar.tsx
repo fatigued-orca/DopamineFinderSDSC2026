@@ -168,9 +168,15 @@ export function Navbar({ activeItem = "Profile" }: NavbarProps) {
 
         <div className={styles.navRight}>
           {user && dopumBalance !== null && (
-            <div className={styles.dopumBalance} aria-label={`${dopumBalance.toFixed(2)} Dopum available`}>
-              <span aria-hidden="true">D</span>
-              {dopumBalance.toFixed(2)} Dopum
+            <div className={styles.playerStats}>
+              <div className={styles.dopumBalance} aria-label={`${dopumBalance.toFixed(2)} Dopum available`}>
+                <span aria-hidden="true">D</span>
+                {dopumBalance.toFixed(2)} Dopum
+              </div>
+              <div className={styles.streakBadge} aria-label={`${user.loginStreak || 0}-day login streak`}>
+                <span aria-hidden="true">🔥</span>
+                {user.loginStreak || 0} day
+              </div>
             </div>
           )}
           <div className={styles.accountMenuWrap} ref={accountMenuRef}>

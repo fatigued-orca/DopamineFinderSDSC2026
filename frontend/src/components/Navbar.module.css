@@ -88,7 +88,14 @@
   gap: 12px;
   margin-left: auto;
 }
-.dopumBalance {
+.playerStats {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.dopumBalance,
+.streakBadge {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -112,6 +119,16 @@
   color: #fff;
   font-size: 10px;
   font-weight: 900;
+}
+
+.streakBadge {
+  border-color: #ffd2a8;
+  background: #fff7ed;
+  color: #c55700;
+}
+
+.streakBadge span {
+  font-size: 13px;
 }
 .menuToggle {
   display: none;
