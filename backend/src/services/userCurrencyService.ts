@@ -2,19 +2,13 @@ import { UserModel } from '../models/user';
 import { HttpError } from '../utils/httpError';
 
 export async function addCurrency(userId: string, amount: number): Promise<number> {
-  const user = await UserModel.findById(userId).exec();
-  
-  if (!user) {
-    throw new HttpError(404, 'User not found.');
+  if (!Number.isFinite(amount) || amount < 0) {
+    throw new HttpError(400, 'Currency reward must be a non-negative number.');
   }
-  
-  // Update currency balance
-  const newBalance = (user.currencyBalance || 0) + amount;
-  
-  // Update the user document
+
   const updatedUser = await UserModel.findByIdAndUpdate(
     userId,
-    { currencyBalance: newBalance },
+    { $inc: { currencyBalance: amount } },
     { new: true }
   ).exec();
   
