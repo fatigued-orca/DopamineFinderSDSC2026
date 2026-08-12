@@ -48,7 +48,7 @@ export async function updateAvatarForUser(userId: string, avatar: AvatarConfig):
     validateAvatar(avatar);
     const user = await UserModel.findByIdAndUpdate(userId,
         { $set: {avatar} },
-        { new: true, runValidators: true }
+        { returnDocument: "after", runValidators: true }
     ).exec();
 
     if (!user) {

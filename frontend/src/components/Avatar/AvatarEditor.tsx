@@ -18,7 +18,7 @@ import "./AvatarEditor.css";
 type AvatarEditorProps = {
   avatar: AvatarConfig;
   onClose: () => void;
-  onSave: (avatar: AvatarConfig) => void;
+  onSave: (avatar: AvatarConfig) => void | Promise<void>;
 };
 
 const categories: {

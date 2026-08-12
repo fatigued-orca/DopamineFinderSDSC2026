@@ -10,6 +10,7 @@ import { useCurrentUser } from "../../hooks/useCurrentUser";
 import { LoginRequiredCard } from "../../components/LoginRequiredCard";
 import AvatarEditor from "../../components/Avatar/AvatarEditor";
 import type { AvatarConfig } from "../../types/avatar";
+import { updateAvatar } from "../../api/avatar";
 import "./Profile.css";
 
 type ProfileApiData = {
@@ -48,28 +49,35 @@ type PurchaseApiData = {
 const API_BASE_URL = "http://localhost:4000/api/profile";
 
 export default function Profile() {
-    const { user: currentUser, isLoading: isUserLoading } = useCurrentUser();
-    const [profile, setProfile] = useState<ProfileApiData | null>(null);
-    const [stats, setStats] = useState<StatsApiData | null>(null);
-    const [purchases, setPurchases] = useState<Purchase[]>([]);
-    const [isLoading, setIsLoading] = useState(true);
-    const [error, setError] = useState<string | null>(null);
-    const [hoveredCardColor, setHoveredCardColor] = useState<string | null>(null);
+  const { user: currentUser, isLoading: isUserLoading } = useCurrentUser();
+  const [profile, setProfile] = useState<ProfileApiData | null>(null);
+  const [stats, setStats] = useState<StatsApiData | null>(null);
+  const [purchases, setPurchases] = useState<Purchase[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [hoveredCardColor, setHoveredCardColor] = useState<string | null>(null);
 
-    //temporary: for frontend testing purposes
-    const [avatar, setAvatar] = useState<AvatarConfig>({
-    skinId: "base-pink",
-    hairId: "hair-1",
-    faceId: "happy",
-    bottomId: "jeans",
-    topId: "dpmn-shirt",
-    itemId: "credit-card",
-    });
+  //temporary: for frontend testing purposes
+  // const [avatar, setAvatar] = useState<AvatarConfig>({
+  // skinId: "base-pink",
+  // hairId: "hair-1",
+  // faceId: "happy",
+  // bottomId: "jeans",
+  // topId: "dpmn-shirt",
+  // itemId: "credit-card",
+  // });
+  //////////////////
 
-    const [isAvatarEditorOpen, setIsAvatarEditorOpen] = useState(false);
-    //////////////////
+  const [isAvatarEditorOpen, setIsAvatarEditorOpen] = useState(false);
+  const [avatar, setAvatar] = useState<AvatarConfig | null>(null);
 
-useEffect(() => {
+  useEffect(() => {
+    if (currentUser?.avatar) {
+      setAvatar(currentUser.avatar);
+    }
+  }, [currentUser?.avatar]);
+
+  useEffect(() => {
     if (isUserLoading) {
         return;
     }
@@ -240,6 +248,17 @@ useEffect(() => {
     }),
   };
 
+  async function handleAvatarSave(updatedAvatar: AvatarConfig) {
+    try {
+      const savedAvatar = await updateAvatar(updatedAvatar);
+      setAvatar(savedAvatar);
+      setIsAvatarEditorOpen(false);
+
+    } catch (error) {
+      console.error("Avatar update failed:", error);
+    }
+  }
+
   return (
     <ProfilePageFrame hoverColor={hoveredCardColor}>
       <ProfileHeader initials={initials} onEditAvatar={() => setIsAvatarEditorOpen(true)} />
@@ -263,17 +282,14 @@ useEffect(() => {
       <PurchaseHistory 
         purchases={purchases} 
         onHoverChange={(isHovered) => setHoveredCardColor(isHovered ? DPMNcoloring.gold : null) }
-    />
-    {isAvatarEditorOpen && (
-    <AvatarEditor
-        avatar={avatar}
-        onClose={() => setIsAvatarEditorOpen(false)}
-        onSave={(updatedAvatar) => {
-        setAvatar(updatedAvatar);
-        setIsAvatarEditorOpen(false);
-        }}
-    />
-    )}
+      />
+      {isAvatarEditorOpen && avatar && (
+        <AvatarEditor
+          avatar={avatar}
+          onClose={() => setIsAvatarEditorOpen(false)}
+          onSave={handleAvatarSave}
+        />
+      )}
     </ProfilePageFrame>
   );
 }
