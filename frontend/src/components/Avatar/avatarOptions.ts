@@ -5,7 +5,13 @@ import jeans from "../../assets/avatar/bottom/jeans.png";
 import skirt from "../../assets/avatar/bottom/skirt.png";
 
 import happyFace from "../../assets/avatar/face/happy.png";
+import derpFace from "../../assets/avatar/face/derp.png";
+import sadFace from "../../assets/avatar/face/sad.png";
+import shoutFace from "../../assets/avatar/face/shout.png";
+import smileFace from "../../assets/avatar/face/smile.png";
 import worryFace from "../../assets/avatar/face/worry.png";
+import copyFace from "../../assets/avatar/face/copy.png";
+
 
 import backHairOne from "../../assets/avatar/hair-back/back-hair-1.png";
 import backHairTwo from "../../assets/avatar/hair-back/back-hair-2.png";
@@ -56,9 +62,34 @@ export const faceOptions: AvatarOption[] = [
         image: happyFace
     },
     {
+        id: "derp",
+        label: "Derp",
+        image: derpFace
+    },
+    {
+        id: "sad",
+        label: "Sad",
+        image: sadFace
+    },
+    {
+        id: "shout",
+        label: "Shout",
+        image: shoutFace
+    },
+    {
+        id: "smile",
+        label: "Smile",
+        image: smileFace
+    },
+    {
         id: "worry",
         label: "Worried",
         image: worryFace
+    },
+    {
+        id: "copy",
+        label: "Copy",
+        image: copyFace
     }
 ];
 

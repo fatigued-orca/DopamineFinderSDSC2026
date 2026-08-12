@@ -132,6 +132,11 @@
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--space-3);
   margin-top: var(--space-5);
+
+  max-height: calc((8.75rem * 2) + var(--space-3));
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding-right: var(--space-2);
 }
 
 .avatar-option {
@@ -150,6 +155,12 @@
   cursor: pointer;
   transition: border-color var(--transition-fast), background-color var(--transition-fast), transform var(--transition-fast);
 }
+
+.avatar-editor-options {
+  scrollbar-width: thin;
+  scrollbar-color: #d7b6ff transparent;
+}
+
 
 .avatar-option:hover {
   border-color: var(--dpmn-violet);
