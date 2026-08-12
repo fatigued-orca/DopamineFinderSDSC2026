@@ -1,18 +1,9 @@
 import { useEffect, useState } from "react";
-import { request } from "../api/client";
-import styles from "./DailyCardFlip.module.css";
+import { getCardFlipStatus, playCardFlip, type CardFlipStatus } from "../api/cardFlip";
 import { publishDopumBalance } from "../lib/dopumEvents";
+import styles from "./DailyCardFlip.module.css";
 
 const CARD_LABELS = ["Lucky Spark", "Mystery Bolt", "Golden Star"];
-const STORAGE_KEY_PREFIX = "dpmn-daily-card-flip";
-const DAY_IN_MS = 24 * 60 * 60 * 1000;
-
-interface SavedDailyGame {
-  expiresAt: number;
-  jackpotIndex: number;
-  selectedIndex: number | null;
-  rewardClaimed?: boolean;
-}
 
 interface DailyCardFlipHoverProps {
   onMouseEnter?: () => void;
@@ -34,9 +25,7 @@ export function DailyCardFlipPreview({
       aria-label="Play Daily Card Flip"
     >
       <span className={styles.previewCards} aria-hidden="true">
-        <span>?</span>
-        <span>?</span>
-        <span>?</span>
+        <span>?</span><span>?</span><span>?</span>
       </span>
       <span className={styles.previewContent}>
         <strong>Daily Card Flip</strong>
@@ -47,148 +36,50 @@ export function DailyCardFlipPreview({
   );
 }
 
-export function DailyCardFlip({
-  userId,
-  onMouseEnter,
-  onMouseLeave,
-}: { userId: string } & DailyCardFlipHoverProps) {
-  const storageKey = `${STORAGE_KEY_PREFIX}:${userId}`;
-  const [jackpotIndex, setJackpotIndex] = useState(() => Math.floor(Math.random() * CARD_LABELS.length));
-  const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
-  const [expiresAt, setExpiresAt] = useState<number | null>(null);
+export function DailyCardFlip({ onMouseEnter, onMouseLeave }: DailyCardFlipHoverProps) {
+  const [game, setGame] = useState<CardFlipStatus | null>(null);
   const [now, setNow] = useState(Date.now());
-  const [isReady, setIsReady] = useState(false);
-  const [rewardClaimed, setRewardClaimed] = useState(false);
-  const [isClaimingReward, setIsClaimingReward] = useState(false);
-  const [rewardError, setRewardError] = useState("");
-  const hasPicked = selectedIndex !== null;
-  const wonJackpot = selectedIndex === jackpotIndex;
+  const [isLoading, setIsLoading] = useState(true);
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [error, setError] = useState("");
 
   useEffect(() => {
     let cancelled = false;
-
-    async function loadDailyGame() {
-      let serverResetAt: number | null = null;
-
-      try {
-        const scavenger = await request<{ expiresAt?: string }>("/api/scavenger-hunt/hint");
-        const parsedReset = scavenger.expiresAt ? new Date(scavenger.expiresAt).getTime() : Number.NaN;
-        if (Number.isFinite(parsedReset)) serverResetAt = parsedReset;
-      } catch {
-        // If the scavenger endpoint is unavailable, retain a valid saved reset
-        // or fall back to 24 hours so the decorative game remains playable.
-      }
-
-      let saved: SavedDailyGame | null = null;
-      try {
-        saved = JSON.parse(localStorage.getItem(storageKey) ?? "null") as SavedDailyGame | null;
-      } catch {
-        localStorage.removeItem(storageKey);
-      }
-
-      const currentTime = Date.now();
-      let nextReset = serverResetAt ?? (saved && saved.expiresAt > currentTime ? saved.expiresAt : currentTime + DAY_IN_MS);
-      while (nextReset <= currentTime) nextReset += DAY_IN_MS;
-
-      if (cancelled) return;
-
-      if (saved && saved.expiresAt === nextReset) {
-        setJackpotIndex(saved.jackpotIndex);
-        setSelectedIndex(saved.selectedIndex);
-        setRewardClaimed(saved.rewardClaimed ?? false);
-      } else {
-        const nextJackpot = Math.floor(Math.random() * CARD_LABELS.length);
-        setJackpotIndex(nextJackpot);
-        setSelectedIndex(null);
-        setRewardClaimed(false);
-        localStorage.setItem(
-          storageKey,
-          JSON.stringify({ expiresAt: nextReset, jackpotIndex: nextJackpot, selectedIndex: null, rewardClaimed: false }),
-        );
-      }
-
-      setExpiresAt(nextReset);
-      setNow(currentTime);
-      setIsReady(true);
-    }
-
-    void loadDailyGame();
-    return () => {
-      cancelled = true;
-    };
-  }, [storageKey]);
-
-  useEffect(() => {
-    const timer = window.setInterval(() => {
-      const currentTime = Date.now();
-      setNow(currentTime);
-
-      if (expiresAt && currentTime >= expiresAt) {
-        let nextReset = expiresAt + DAY_IN_MS;
-        while (nextReset <= currentTime) nextReset += DAY_IN_MS;
-        const nextJackpot = Math.floor(Math.random() * CARD_LABELS.length);
-
-        setExpiresAt(nextReset);
-        setJackpotIndex(nextJackpot);
-        setSelectedIndex(null);
-        setRewardClaimed(false);
-        setRewardError("");
-        localStorage.setItem(
-          storageKey,
-          JSON.stringify({ expiresAt: nextReset, jackpotIndex: nextJackpot, selectedIndex: null, rewardClaimed: false }),
-        );
-      }
-    }, 1000);
-
-    return () => window.clearInterval(timer);
-  }, [expiresAt, storageKey]);
-
-  useEffect(() => {
-    if (!isReady || selectedIndex === null || selectedIndex !== jackpotIndex || !expiresAt || rewardClaimed) return;
-
-    let cancelled = false;
-    setIsClaimingReward(true);
-    setRewardError("");
-
-    void request<{ awarded: boolean; rewardAmount: number; currencyBalance: number }>(
-      "/api/user/currency/daily-card-flip-reward",
-      {
-        method: "POST",
-        body: JSON.stringify({ roundExpiresAt: new Date(expiresAt).toISOString() }),
-      },
-    )
-      .then((result) => {
-        if (cancelled) return;
-        setRewardClaimed(true);
-        publishDopumBalance(result.currencyBalance);
-        localStorage.setItem(
-          storageKey,
-          JSON.stringify({ expiresAt, jackpotIndex, selectedIndex, rewardClaimed: true }),
-        );
+    void getCardFlipStatus()
+      .then((status) => {
+        if (!cancelled) setGame(status);
       })
-      .catch(() => {
-        if (!cancelled) setRewardError("Your Dopum reward could not be added. Refresh to try again.");
+      .catch((requestError) => {
+        if (!cancelled) setError(requestError instanceof Error ? requestError.message : "Could not load Daily Card Flip.");
       })
       .finally(() => {
-        if (!cancelled) setIsClaimingReward(false);
+        if (!cancelled) setIsLoading(false);
       });
+    return () => { cancelled = true; };
+  }, []);
 
-    return () => {
-      cancelled = true;
-    };
-  }, [expiresAt, isReady, jackpotIndex, rewardClaimed, selectedIndex, storageKey]);
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(timer);
+  }, []);
 
-  function pickCard(index: number) {
-    if (!isReady || hasPicked || !expiresAt) return;
-
-    setSelectedIndex(index);
-    localStorage.setItem(
-      storageKey,
-      JSON.stringify({ expiresAt, jackpotIndex, selectedIndex: index, rewardClaimed: false }),
-    );
+  async function pickCard(index: number) {
+    if (!game || game.completed || isPlaying) return;
+    setIsPlaying(true);
+    setError("");
+    try {
+      const result = await playCardFlip(index);
+      setGame(result);
+      if (result.currencyBalance !== undefined) publishDopumBalance(result.currencyBalance);
+    } catch (requestError) {
+      setError(requestError instanceof Error ? requestError.message : "Could not submit your card choice.");
+    } finally {
+      setIsPlaying(false);
+    }
   }
 
-  const timeLeft = Math.max(0, (expiresAt ?? now) - now);
+  const expiresAt = game ? new Date(game.expiresAt).getTime() : now;
+  const timeLeft = Math.max(0, expiresAt - now);
   const hoursLeft = Math.floor(timeLeft / (60 * 60 * 1000));
   const minutesLeft = Math.floor((timeLeft % (60 * 60 * 1000)) / (60 * 1000));
 
@@ -204,24 +95,23 @@ export function DailyCardFlip({
           <p className={styles.kicker}>One pick every day</p>
           <h2 id="daily-card-flip-title">Daily Card Flip</h2>
           <p className={styles.instructions}>Choose one card. One of them is hiding today&apos;s jackpot!</p>
-          <p className={styles.resetTime}>{hoursLeft} hours, {minutesLeft} minutes</p>
+          {game && <p className={styles.resetTime}>{hoursLeft} hours, {minutesLeft} minutes</p>}
         </div>
       </div>
 
       <div className={styles.cards}>
         {CARD_LABELS.map((label, index) => {
-          const isSelected = selectedIndex === index;
-          const isJackpot = index === jackpotIndex;
-          const isRevealed = hasPicked;
-
+          const isSelected = game?.selectedIndex === index;
+          const isJackpot = game?.jackpotIndex === index;
+          const isRevealed = game?.completed === true;
           return (
             <button
               className={`${styles.card} ${isRevealed ? styles.flipped : ""} ${isSelected ? styles.selected : ""}`}
               type="button"
               key={label}
-              onClick={() => pickCard(index)}
-              disabled={!isReady || hasPicked}
-              aria-label={hasPicked ? `${label}: ${isJackpot ? "Jackpot" : "Not the jackpot"}` : `Pick ${label}`}
+              onClick={() => void pickCard(index)}
+              disabled={isLoading || isPlaying || !game || game.completed || timeLeft === 0}
+              aria-label={isRevealed ? `${label}: ${isJackpot ? "Jackpot" : "Not the jackpot"}` : `Pick ${label}`}
             >
               <span className={styles.cardInner}>
                 <span className={styles.cardBack}>
@@ -232,7 +122,7 @@ export function DailyCardFlip({
                 <span className={`${styles.cardFront} ${isJackpot ? styles.jackpot : styles.emptyCard}`}>
                   <span className={styles.rewardIcon}>{isJackpot ? "★" : "✦"}</span>
                   <strong>{isJackpot ? "JACKPOT!" : "So close!"}</strong>
-                  <small>{isJackpot ? "+500 Dopums" : "Try again tomorrow"}</small>
+                  <small>{isJackpot ? `+${game?.rewardDopum ?? 0} Dopums` : "Try again tomorrow"}</small>
                 </span>
               </span>
             </button>
@@ -241,12 +131,11 @@ export function DailyCardFlip({
       </div>
 
       <div className={styles.result} aria-live="polite">
-        {!isReady && "Syncing with today’s Scavenger Hunt timer…"}
-        {isReady && !hasPicked && "Your daily pick is ready."}
-        {hasPicked && wonJackpot && isClaimingReward && "You found the jackpot! Adding 500 Dopums…"}
-        {hasPicked && wonJackpot && rewardClaimed && "You found the jackpot! 500 Dopums were added to your balance."}
-        {hasPicked && wonJackpot && rewardError && rewardError}
-        {hasPicked && !wonJackpot && "No jackpot this time. Come back tomorrow for another pick!"}
+        {isLoading && "Loading today’s game…"}
+        {!isLoading && error && error}
+        {!isLoading && !error && game && !game.completed && "Your daily pick is ready."}
+        {game?.completed && game.won && `You found the jackpot! ${game.awardedDopum} Dopums were added to your balance.`}
+        {game?.completed && !game.won && "No jackpot this time. Come back tomorrow for another pick!"}
       </div>
     </section>
   );
