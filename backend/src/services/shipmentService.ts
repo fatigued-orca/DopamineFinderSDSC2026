@@ -22,6 +22,12 @@ const CLAIM_XP_PER_DOLLAR = 1;
 const CLAIM_MIN_XP = 10;
 const CLAIM_MAX_XP = 60;
 
+// A courier doesn't scan a package the instant it hits the estimate — a
+// small random delay makes the persisted deliveredAt look like a real
+// delivery event rather than an exact clock match to estimatedDeliveryAt.
+const DELIVERY_TIMESTAMP_OFFSET_MIN_MS = 1000 * 60 * 5; // 5 minutes
+const DELIVERY_TIMESTAMP_OFFSET_MAX_MS = 1000 * 60 * 15; // 15 minutes
+
 function randomBetween(min: number, max: number): number {
   return min + Math.random() * (max - min);
 }
@@ -166,12 +172,14 @@ export function toShipmentView(shipment: ShipmentDocument, product: ProductDocum
 
 const TRACKING_NUMBER_PATTERN = /^DPMN-[A-Z0-9]{10}$/i;
 
-// The one-time "just became delivered" transition: persists deliveredAt and,
-// alongside it, opens the Package Claim window (claimWindowExpiresAt,
-// claimRewardXp). Safe to call on every read — a no-op once deliveredAt is
-// already set. Anchoring claimWindowExpiresAt to estimatedDeliveryAt (a real
-// historical instant, not "now") means the deadline is correct regardless of
-// how long it took for anything to actually notice the delivery
+// The one-time "just became delivered" transition: persists deliveredAt
+// (estimatedDeliveryAt plus a few minutes of offset, so it doesn't read as an
+// exact clock match) and opens the Package Claim
+// window (claimWindowExpiresAt, claimRewardXp). Safe to call on every read —
+// a no-op once deliveredAt is already set. Anchoring claimWindowExpiresAt to
+// the persisted deliveredAt (a real historical instant, not "now") means the
+// deadline is correct regardless of how long it took for anything to
+// actually notice the delivery
 export async function ensureDeliveryFieldsPersisted(shipment: ShipmentDocument, now: Date): Promise<ShipmentDocument> {
   if (shipment.deliveredAt) {
     return shipment;
@@ -182,11 +190,16 @@ export async function ensureDeliveryFieldsPersisted(shipment: ShipmentDocument, 
     return shipment;
   }
 
+  const deliveredAt = new Date(
+    shipment.estimatedDeliveryAt.getTime() +
+      randomBetween(DELIVERY_TIMESTAMP_OFFSET_MIN_MS, DELIVERY_TIMESTAMP_OFFSET_MAX_MS),
+  );
+
   const updated = await ShipmentModel.findOneAndUpdate(
     { _id: shipment._id, deliveredAt: null },
     {
-      deliveredAt: shipment.estimatedDeliveryAt,
-      claimWindowExpiresAt: new Date(shipment.estimatedDeliveryAt.getTime() + CLAIM_WINDOW_MS),
+      deliveredAt,
+      claimWindowExpiresAt: new Date(deliveredAt.getTime() + CLAIM_WINDOW_MS),
       claimRewardXp: computeClaimReward(shipment),
     },
     { returnDocument: "after" },
