@@ -157,7 +157,7 @@ export default function AvatarEditor({avatar, onClose, onSave}: AvatarEditorProp
           <div>
             <h2 id="avatar-editor-title">Edit Avatar</h2>
             <p className="dpmn-supporting-text">
-              Make your avatar yours!
+              Personalize your avatar!
             </p>
           </div>
 

@@ -1,3 +1,5 @@
+import type { AvatarConfig } from "./avatar";
+
 export interface RegisterUserInput {
     email: string;
     password: string;
@@ -16,6 +18,7 @@ export interface RegisterUserInput {
     orders: string[];
     currencyBalance: number;
     experience: number;
+    avatar: AvatarConfig;
     createdAt: Date;
     updatedAt: Date;
   }

@@ -4,6 +4,8 @@ import { UserModel } from '../models/user';
 import type { RegisterUserInput, LoginUserInput, UserResponse } from '../types/user';
 import { sendPasswordResetEmail } from './emailService';
 import { createFriendCode } from './friendService';
+import { DEFAULT_AVATAR } from "../data/avatarCatalog";
+import type { AvatarConfig } from "../types/avatar";
 import { HttpError } from '../utils/httpError';
 
 const RESET_TOKEN_MINUTES = 30;
@@ -15,6 +17,7 @@ function toUserResponse(user: {
   orders: { toString(): string }[];
   currencyBalance: number;
   experience: number;
+  avatar?: AvatarConfig;
   createdAt: Date;
   updatedAt: Date;
 }): UserResponse {
@@ -25,6 +28,7 @@ function toUserResponse(user: {
     orders: user.orders.map((orderId) => orderId.toString()),
     currencyBalance: user.currencyBalance,
     experience: user.experience,
+    avatar: user.avatar ?? { ...DEFAULT_AVATAR },
     createdAt: user.createdAt,
     updatedAt: user.updatedAt,
   };

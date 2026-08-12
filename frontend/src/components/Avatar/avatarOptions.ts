@@ -2,6 +2,7 @@ import baseBlue from "../../assets/avatar/base/base-blue.png";
 import basePink from "../../assets/avatar/base/base-pink.png";
 
 import jeans from "../../assets/avatar/bottom/jeans.png";
+import pantsBlack from "../../assets/avatar/bottom/pants-black.png";
 import skirt from "../../assets/avatar/bottom/skirt.png";
 
 import happyFace from "../../assets/avatar/face/happy.png";
@@ -10,7 +11,6 @@ import sadFace from "../../assets/avatar/face/sad.png";
 import shoutFace from "../../assets/avatar/face/shout.png";
 import smileFace from "../../assets/avatar/face/smile.png";
 import worryFace from "../../assets/avatar/face/worry.png";
-import copyFace from "../../assets/avatar/face/copy.png";
 
 
 import backHairOne from "../../assets/avatar/hair-back/back-hair-1.png";
@@ -85,11 +85,6 @@ export const faceOptions: AvatarOption[] = [
         id: "worry",
         label: "Worried",
         image: worryFace
-    },
-    {
-        id: "copy",
-        label: "Copy",
-        image: copyFace
     }
 ];
 
@@ -103,6 +98,11 @@ export const bottomOptions: AvatarOption[] = [
         id: "skirt",
         label: "Skirt",
         image: skirt
+    },
+    {
+        id: "pants-black",
+        label: "Black Pants",
+        image: pantsBlack
     }
 ];
 
