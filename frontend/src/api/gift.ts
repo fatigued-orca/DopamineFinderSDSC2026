@@ -11,3 +11,7 @@ export function createGift(input: CreateGiftInput): Promise<GiftActionView> {
 export function listReceivedGifts(): Promise<{ gifts: GiftView[] }> {
   return request<{ gifts: GiftView[] }>("/api/gifts/received");
 }
+
+export function listSentGifts(): Promise<{ gifts: GiftView[] }> {
+  return request<{ gifts: GiftView[] }>("/api/gifts/sent");
+}

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Navbar } from "../../components/Navbar";
 import { BackgroundStickers } from "../../components/BackgroundStickers";
-import { listReceivedGifts } from "../../api/gift";
+import { listReceivedGifts, listSentGifts } from "../../api/gift";
 import type { GiftView } from "../../types/gift";
 import type { PurchaseHistoryOrder, PurchaseHistoryResponse } from "../../types/purchaseHistory";
 import "./PurchaseHistoryPage.css";
@@ -19,6 +19,7 @@ export default function PurchaseHistoryPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [giftsReceived, setGiftsReceived] = useState<GiftView[]>([]);
+  const [giftsSent, setGiftsSent] = useState<GiftView[]>([]);
 
   // Kept independent of the orders fetch above — gifts aren't orders, and a
   // hiccup fetching them shouldn't take down the rest of the page.
@@ -26,6 +27,10 @@ export default function PurchaseHistoryPage() {
     listReceivedGifts()
       .then((result) => setGiftsReceived(result.gifts))
       .catch(() => setGiftsReceived([]));
+
+    listSentGifts()
+      .then((result) => setGiftsSent(result.gifts))
+      .catch(() => setGiftsSent([]));
   }, []);
 
   useEffect(() => {
@@ -321,7 +326,7 @@ export default function PurchaseHistoryPage() {
       </section>
 
       {giftsReceived.length > 0 && (
-        <section className="gifts-received-card dpmn-card dpmn-card-pink dpmn-card-playful card-2 scale-small">
+        <section className="gifts-panel-card dpmn-card dpmn-card-pink dpmn-card-playful card-2 scale-small">
           <header className="orders-card-heading">
             <div>
               <span className="dpmn-eyebrow dpmn-eyebrow-pink">Surprises</span>
@@ -333,43 +338,30 @@ export default function PurchaseHistoryPage() {
             </span>
           </header>
 
-          <div className="gifts-received-list">
+          <div className="gifts-panel-list">
             {giftsReceived.map((gift) => (
-              <article className="gift-received-row" key={gift.id}>
-                <div className="order-image-list">
-                  {gift.items.slice(0, 4).map((item, index) => (
-                    <div className={`order-image order-image-${(index % 4) + 1}`} key={item.productId}>
-                      {item.listingImageURL ? (
-                        <img src={item.listingImageURL} alt={item.name} />
-                      ) : (
-                        <span aria-hidden="true">?</span>
-                      )}
-                    </div>
-                  ))}
+              <GiftRow key={gift.id} gift={gift} direction="received" />
+            ))}
+          </div>
+        </section>
+      )}
 
-                  {gift.items.length > 4 && (
-                    <span
-                      className="additional-items dpmn-badge dpmn-badge-neutral"
-                      aria-label={`${gift.items.length - 4} additional items`}
-                    >
-                      +{gift.items.length - 4}
-                    </span>
-                  )}
-                </div>
+      {giftsSent.length > 0 && (
+        <section className="gifts-panel-card dpmn-card dpmn-card-gold dpmn-card-playful card-1 scale-small">
+          <header className="orders-card-heading">
+            <div>
+              <span className="dpmn-eyebrow dpmn-eyebrow-gold">Given away</span>
+              <h2 className="dpmn-section-title">Gifts sent</h2>
+            </div>
 
-                <div className="gift-received-info">
-                  <span className="dpmn-badge dpmn-badge-pink gift-received-label" aria-hidden="true">
-                    🎁 Gift
-                  </span>
-                  <span className="gift-received-from">From {gift.senderName ?? "a friend"}</span>
-                  {gift.message && <p className="gift-received-message">&ldquo;{gift.message}&rdquo;</p>}
-                </div>
+            <span className="dpmn-badge dpmn-badge-warning">
+              {giftsSent.length} {giftsSent.length === 1 ? "gift" : "gifts"}
+            </span>
+          </header>
 
-                <div className="order-row-field">
-                  <span className="order-mobile-label">Received</span>
-                  <time dateTime={gift.sentAt ?? gift.createdAt}>{formatDate(gift.sentAt ?? gift.createdAt)}</time>
-                </div>
-              </article>
+          <div className="gifts-panel-list">
+            {giftsSent.map((gift) => (
+              <GiftRow key={gift.id} gift={gift} direction="sent" />
             ))}
           </div>
         </section>
@@ -423,6 +415,77 @@ function PurchaseHistoryPageFrame({
         <main className="purchase-history-page">{children}</main>
       </div>
     </BackgroundStickers>
+  );
+}
+
+function GiftStatusBadge({ status }: { status: GiftView["status"] }) {
+  if (status === "scheduled") {
+    return <span className="dpmn-badge dpmn-badge-info">Scheduled</span>;
+  }
+
+  if (status === "cancelled") {
+    return <span className="dpmn-badge dpmn-badge-neutral">Cancelled</span>;
+  }
+
+  return <span className="dpmn-badge dpmn-badge-success">Sent</span>;
+}
+
+function getGiftTimeline(gift: GiftView): { iso: string; label: string } {
+  if (gift.status === "scheduled" && gift.scheduledFor) {
+    return { iso: gift.scheduledFor, label: `Arrives ${formatDate(gift.scheduledFor)}` };
+  }
+
+  if (gift.status === "sent" && gift.sentAt) {
+    return { iso: gift.sentAt, label: formatDate(gift.sentAt) };
+  }
+
+  return { iso: gift.createdAt, label: gift.status === "cancelled" ? "Cancelled" : formatDate(gift.createdAt) };
+}
+
+function GiftRow({ gift, direction }: { gift: GiftView; direction: "received" | "sent" }) {
+  const personLabel =
+    direction === "received" ? `From ${gift.senderName ?? "a friend"}` : `To ${gift.recipientName ?? "a friend"}`;
+  const timeline = getGiftTimeline(gift);
+
+  return (
+    <article className="gift-row">
+      <div className="order-image-list">
+        {gift.items.slice(0, 4).map((item, index) => (
+          <div className={`order-image order-image-${(index % 4) + 1}`} key={item.productId}>
+            {item.listingImageURL ? (
+              <img src={item.listingImageURL} alt={item.name} />
+            ) : (
+              <span aria-hidden="true">?</span>
+            )}
+          </div>
+        ))}
+
+        {gift.items.length > 4 && (
+          <span
+            className="additional-items dpmn-badge dpmn-badge-neutral"
+            aria-label={`${gift.items.length - 4} additional items`}
+          >
+            +{gift.items.length - 4}
+          </span>
+        )}
+      </div>
+
+      <div className="gift-row-info">
+        <div className="gift-row-badges">
+          <span className="dpmn-badge dpmn-badge-pink gift-row-label" aria-hidden="true">
+            🎁 Gift
+          </span>
+          {direction === "sent" && <GiftStatusBadge status={gift.status} />}
+        </div>
+        <span className="gift-row-from">{personLabel}</span>
+        {gift.message && <p className="gift-row-message">&ldquo;{gift.message}&rdquo;</p>}
+      </div>
+
+      <div className="order-row-field">
+        <span className="order-mobile-label">{direction === "received" ? "Received" : "Status"}</span>
+        <time dateTime={timeline.iso}>{timeline.label}</time>
+      </div>
+    </article>
   );
 }
 

@@ -939,12 +939,12 @@
     padding: var(--space-4);
   }
 
-  .gift-received-row {
+  .gift-row {
     grid-template-columns: 1fr;
   }
 
   .order-image-list,
-  .gift-received-info,
+  .gift-row-info,
   .order-row-field {
     grid-column: 1;
     grid-row: auto;
@@ -952,17 +952,17 @@
   }
 }
 
-.gifts-received-card {
+.gifts-panel-card {
   overflow: hidden;
   background: var(--card);
 }
 
-.gifts-received-list {
+.gifts-panel-list {
   display: flex;
   flex-direction: column;
 }
 
-.gift-received-row {
+.gift-row {
   display: grid;
   grid-template-columns:
     minmax(17rem, 1.4fr)
@@ -975,16 +975,16 @@
   transition: background-color var(--transition-fast), transform var(--transition-fast);
 }
 
-.gift-received-row:last-child {
+.gift-row:last-child {
   border-bottom: 0;
 }
 
-.gift-received-row:hover {
+.gift-row:hover {
   background: var(--dpmn-pink-soft);
   transform: translateX(3px);
 }
 
-.gift-received-info {
+.gift-row-info {
   display: flex;
   min-width: 0;
   flex-direction: column;
@@ -992,16 +992,23 @@
   gap: var(--space-2);
 }
 
-.gift-received-label {
+.gift-row-badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.gift-row-label {
   flex-shrink: 0;
 }
 
-.gift-received-from {
+.gift-row-from {
   font-size: 0.9rem;
   font-weight: var(--font-weight-semibold);
 }
 
-.gift-received-message {
+.gift-row-message {
   margin: 0;
   overflow: hidden;
   color: var(--muted-foreground);

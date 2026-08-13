@@ -211,7 +211,7 @@ export function ProductViewPage() {
 			.then(response => {
 				// Update the cart count in the navbar
 				publishCartCount(response.cart.itemCount);
-
+				
 				// Animate the star to cart (existing functionality)
 				animateStarToCart(
 					addToCartButtonRef.current,
@@ -383,33 +383,33 @@ export function ProductViewPage() {
 									</div>
 								</div>
 
-							<div className={styles.buttonRow}>
-								<button
-									type="button"
-									className={`${styles.buyButton} dpmn-button dpmn-button-pink dpmn-button-pill`}
-									onClick={handleBuyNow}
-								>
-									Buy Now
-								</button>
-								<button
-									ref={addToCartButtonRef}
-									type="button"
-									className={`${styles.cartButton} dpmn-button dpmn-button-dark dpmn-button-pill`}
-									onClick={handleAddToCart}
-								>
-									Add to Cart
-								</button>
-								<button
-									type="button"
-									className={`${styles.giftButton} dpmn-button dpmn-button-pill`}
-									onClick={handleAddAsGift}
-								>
-									<GiftIcon color="#ffffff" size={16} />
-									Add as Gift
-								</button>
+								<div className={styles.buttonRow}>
+									<button
+										type="button"
+										className={`${styles.buyButton} dpmn-button dpmn-button-pink dpmn-button-pill`}
+										onClick={handleBuyNow}
+									>
+										Buy Now
+									</button>
+									<button
+										ref={addToCartButtonRef}
+										type="button"
+										className={`${styles.cartButton} dpmn-button dpmn-button-dark dpmn-button-pill`}
+										onClick={handleAddToCart}
+									>
+										Add to Cart
+									</button>
+									<button
+										type="button"
+										className={`${styles.giftButton} dpmn-button dpmn-button-pill`}
+										onClick={handleAddAsGift}
+									>
+										<GiftIcon color="#ffffff" size={16} />
+										Add as Gift
+									</button>
+								</div>
 							</div>
-						</div>
-					</section>
+						</section>
 
 						<section className={styles.rightPanel}>
 							<div

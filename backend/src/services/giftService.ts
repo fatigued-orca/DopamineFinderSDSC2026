@@ -107,6 +107,18 @@ async function buildGiftItems(inputItems: CreateGiftInput['items']): Promise<Gif
 	});
 }
 
+// There's no delivery worker/cron in this codebase, so a scheduled gift's
+// status is only ever brought up to date lazily, on read: anything whose
+// scheduledFor has passed flips to 'sent' here, using the promised time
+// (not "now") as sentAt so the displayed date matches what was scheduled.
+async function deliverDueGifts(): Promise<void> {
+	await GiftModel.updateMany(
+		{ status: 'scheduled', scheduledFor: { $lte: new Date() } },
+		[{ $set: { status: 'sent', sentAt: '$scheduledFor' } }],
+		{ updatePipeline: true },
+	).exec();
+}
+
 export async function createGift(senderId: string, input: CreateGiftInput): Promise<GiftActionResponse> {
 	const recipient = await resolveRecipient(senderId, input.recipient);
 	const items = await buildGiftItems(input.items);
@@ -138,6 +150,7 @@ export async function createGift(senderId: string, input: CreateGiftInput): Prom
 }
 
 export async function listSentGifts(senderId: string): Promise<GiftResponse[]> {
+	await deliverDueGifts();
 	const gifts = await GiftModel.find({ senderId: new Types.ObjectId(senderId) })
 		.sort({ createdAt: -1 })
 		.exec();
@@ -145,6 +158,7 @@ export async function listSentGifts(senderId: string): Promise<GiftResponse[]> {
 }
 
 export async function listReceivedGifts(recipientId: string): Promise<GiftResponse[]> {
+	await deliverDueGifts();
 	const gifts = await GiftModel.find({ recipientId: new Types.ObjectId(recipientId), status: 'sent' })
 		.sort({ createdAt: -1 })
 		.exec();
@@ -156,6 +170,7 @@ async function findGiftForUser(userId: string, giftId: string): Promise<GiftDocu
 		throw new HttpError(400, 'Invalid gift id.');
 	}
 
+	await deliverDueGifts();
 	const gift = await GiftModel.findById(giftId).exec();
 	if (!gift || (gift.senderId.toString() !== userId && gift.recipientId.toString() !== userId)) {
 		throw new HttpError(404, 'Gift not found.');
