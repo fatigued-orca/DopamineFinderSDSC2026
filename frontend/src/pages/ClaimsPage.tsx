@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
-import { Navigate } from "react-router-dom";
+import { Navigate, useNavigate } from "react-router-dom";
 import { getMyPackageClaims } from "../api/packageClaims";
 import { ApiError } from "../api/client";
 import { BackgroundStickers } from "../components/BackgroundStickers";
@@ -31,6 +31,7 @@ const EMPTY_STATE_COPY: Record<FilterTab, string> = {
 };
 
 export function ClaimsPage() {
+  const navigate = useNavigate();
   const { user, isLoading: isUserLoading } = useCurrentUser();
   const { toasts, showToast } = useToast();
 
@@ -117,16 +118,19 @@ export function ClaimsPage() {
       <BackgroundStickers isDark={false} showSky hoverColor={hoveredCardColor}>
         <Navbar activeItem="Profile" />
         <main className={`${styles.main} dpmn-section`}>
+          <button type="button" className={styles.backLink} onClick={() => navigate("/profile")}>
+            <span aria-hidden="true">←</span>
+            Back to profile
+          </button>
+
           <div className={styles.header}>
-            <p className="dpmn-eyebrow dpmn-eyebrow-gold" style={{ marginBottom: 12 }}>
-              <BoxIcon color="currentColor" size={12} /> Package Claim
+            <p className="dpmn-eyebrow dpmn-eyebrow-pink" style={{ marginBottom: 12 }}>
+              Order Claim
             </p>
             <div className={styles.headerRow}>
               <div>
                 <h1 className="dpmn-page-title">
-                  Claim Your
-                  <br />
-                  Rewards
+                  Claim Your Rewards
                 </h1>
                 <p className={`dpmn-supporting-text ${styles.subtitle}`}>
                   Claim your delivery bonus within the 2 day window to receive your reward. The product is yours

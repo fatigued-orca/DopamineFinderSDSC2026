@@ -135,7 +135,9 @@ export default function PurchaseHistory({ purchases, onHoverChange }: PurchaseHi
                 <button
                   type="button"
                   className="dpmn-button dpmn-button-outline-pink dpmn-button-small"
-                  onClick={() => navigate(`/track/${purchase.trackingNumber}`)}
+                  onClick={() =>
+                    navigate(`/track/${purchase.trackingNumber}`, { state: { from: "profile" } })
+                  }
                 >
                   Track
                 </button>
