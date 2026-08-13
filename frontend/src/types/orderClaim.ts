@@ -25,3 +25,8 @@ export interface OrderClaimView {
 export interface ClaimOrderResult extends OrderClaimView {
   xpGained: number;
 }
+
+export interface ClaimAllOrdersResult {
+  claims: ClaimOrderResult[];
+  totalXpGained: number;
+}

@@ -132,11 +132,11 @@ export function OrderClaimCard({ order, onClaim, onHover }: OrderClaimCardProps)
             >
               {order.isGift ? (
                 <>
-                  <GiftIcon color="currentColor" size={12} /> CLAIM GIFT
+                  <GiftIcon color="currentColor" size={15} /> CLAIM GIFT
                 </>
               ) : (
                 <>
-                  <BoxIcon color="currentColor" size={12} /> CLAIM
+                  <ZapIcon color="currentColor" size={15} /> CLAIM
                 </>
               )}
             </button>

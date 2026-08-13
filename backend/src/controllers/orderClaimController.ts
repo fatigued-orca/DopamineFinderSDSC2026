@@ -1,6 +1,6 @@
 import type { Request, Response } from "express";
 import type { AuthenticatedRequest } from "../middleware/requireAuth";
-import { claimOrder, listOrderClaims } from "../services/orderClaimService";
+import { claimAllOrders, claimOrder, listOrderClaims } from "../services/orderClaimService";
 import { asyncHandler } from "../utils/asyncHandler";
 import { HttpError } from "../utils/httpError";
 
@@ -21,5 +21,11 @@ export const claimMyOrder = asyncHandler(async (request: Request, response: Resp
   const userId = (request as AuthenticatedRequest).userId;
   const shipmentId = getSingleParam(request.params.shipmentId, "shipment id");
   const result = await claimOrder(userId, shipmentId);
+  response.json(result);
+});
+
+export const claimAllMyOrders = asyncHandler(async (request: Request, response: Response) => {
+  const userId = (request as AuthenticatedRequest).userId;
+  const result = await claimAllOrders(userId);
   response.json(result);
 });

@@ -4,6 +4,7 @@ import { getMyOrderClaims } from "../api/orderClaims";
 import { ApiError } from "../api/client";
 import { BackgroundStickers } from "../components/BackgroundStickers";
 import { OrderClaimModal } from "../components/OrderClaimModal";
+import { OrderClaimAllModal } from "../components/OrderClaimAllModal";
 import { LoginRequiredCard } from "../components/LoginRequiredCard";
 import { Navbar } from "../components/Navbar";
 import { OrderClaimCard } from "../components/OrderClaimCard";
@@ -11,7 +12,7 @@ import { ToastStack, useToast } from "../components/Toast";
 import { BoxIcon, CheckCircleIcon, GiftIcon, GridIcon, XCircleIcon, ZapIcon } from "../components/icons";
 import { useCurrentUser } from "../hooks/useCurrentUser";
 import { DPMNcoloring } from "../lib/dpmncoloring";
-import type { ClaimOrderResult, OrderClaimStatus, OrderClaimView } from "../types/orderClaim";
+import type { ClaimAllOrdersResult, ClaimOrderResult, OrderClaimStatus, OrderClaimView } from "../types/orderClaim";
 import styles from "./OrderClaimPage.module.css";
 
 type FilterTab = "all" | Exclude<OrderClaimStatus, "not_yet_delivered">;
@@ -40,6 +41,7 @@ export function OrderClaimPage() {
   const [error, setError] = useState<string | null>(null);
   const [filter, setFilter] = useState<FilterTab>("claimable");
   const [claimingShipmentId, setClaimingShipmentId] = useState<string | null>(null);
+  const [isClaimingAll, setIsClaimingAll] = useState(false);
   const [hoveredCardColor, setHoveredCardColor] = useState<string | null>(null);
 
   const loadClaims = useCallback(async () => {
@@ -76,6 +78,21 @@ export function OrderClaimPage() {
 
   function handleClaimError(message: string) {
     setClaimingShipmentId(null);
+    showToast(message);
+    void loadClaims();
+  }
+
+  function handleClaimAllSuccess(result: ClaimAllOrdersResult) {
+    const claimedById = new Map(result.claims.map((claim) => [claim.shipmentId, claim]));
+    setOrderClaims((prev) => prev.map((o) => claimedById.get(o.shipmentId) ?? o));
+    setIsClaimingAll(false);
+    if (result.claims.length > 0) {
+      showToast(`+${result.totalXpGained} XP claimed from ${result.claims.length} order${result.claims.length > 1 ? "s" : ""}!`);
+    }
+  }
+
+  function handleClaimAllError(message: string) {
+    setIsClaimingAll(false);
     showToast(message);
     void loadClaims();
   }
@@ -136,7 +153,17 @@ export function OrderClaimPage() {
                 </p>
               </div>
 
-              <div className={styles.pillRow}>
+              <div className={styles.headerActions}>
+                {claimable.length > 0 && (
+                  <button
+                    type="button"
+                    className="dpmn-button dpmn-button-primary dpmn-button-pill"
+                    onClick={() => setIsClaimingAll(true)}
+                  >
+                    <ZapIcon color="currentColor" size={16} /> Claim All (+{xpAvailable} XP)
+                  </button>
+                )}
+                <div className={styles.pillRow}>
                 <div className={styles.pill} style={{ "--pill-accent": DPMNcoloring.orange } as React.CSSProperties}>
                   <span style={{ color: "#ff8400" }}>
                     <ZapIcon color="currentColor" size={28} />
@@ -185,6 +212,7 @@ export function OrderClaimPage() {
                     </div>
                   </div>
                 )}
+                </div>
               </div>
             </div>
           </div>
@@ -250,6 +278,8 @@ export function OrderClaimPage() {
       {claimingOrder && (
         <OrderClaimModal order={claimingOrder} onClose={handleClaimSuccess} onError={handleClaimError} />
       )}
+
+      {isClaimingAll && <OrderClaimAllModal onClose={handleClaimAllSuccess} onError={handleClaimAllError} />}
 
       <ToastStack toasts={toasts} />
     </div>

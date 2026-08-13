@@ -9,8 +9,14 @@ import { generateOrderId } from '../services/orderService';
 import type { Address } from '../types/address';
 
 // npm run seed:delivered-order-claims -- someone@example.com
-// Falls back to avalon@gmail.com if no email is passed.
-const TARGET_USER_EMAIL = process.argv[2] ?? 'avalon@gmail.com';
+const targetEmailArg = process.argv[2];
+if (!targetEmailArg) {
+	console.error(
+		'No target email provided. Run with: npm run seed:delivered-order-claims -- you@example.com',
+	);
+	process.exit(1);
+}
+const TARGET_USER_EMAIL = targetEmailArg;
 const CLAIMABLE_COUNT = 5;
 const EXPIRED_COUNT = 3;
 const ORDER_COUNT = CLAIMABLE_COUNT + EXPIRED_COUNT;

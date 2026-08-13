@@ -158,3 +158,74 @@ export async function claimOrder(userId: string, shipmentId: string): Promise<Or
 
   return { ...view, xpGained: rewardXp };
 }
+
+// Claims every currently-claimable shipment across all of this user's
+// orders in one pass, granting XP as a single addExperience call rather than
+// one per shipment. Mirrors listOrderClaims (for finding candidates) and
+// claimOrder (for the atomic per-shipment claim guard).
+export async function claimAllOrders(userId: string): Promise<{ claims: (OrderClaimView & { xpGained: number })[]; totalXpGained: number }> {
+  const validUserId = validateUserId(userId);
+
+  const orders = await OrderModel.find({ userId: validUserId })
+    .populate<{ shipments: ShipmentDocument[] }>("shipments")
+    .exec();
+
+  const now = new Date();
+  const shipmentEntries = orders.flatMap((order) =>
+    order.shipments.map((shipment) => ({ shipment, orderId: order.orderId })),
+  );
+
+  // ensureDeliveryFieldsPersisted is a no-op read (no DB call) once
+  // deliveredAt is already set — the common case here — so these are safe
+  // to run concurrently instead of one at a time.
+  const updatedEntries = await Promise.all(
+    shipmentEntries.map(async ({ shipment, orderId }) => ({
+      shipment: await ensureDeliveryFieldsPersisted(shipment, now),
+      orderId,
+    })),
+  );
+
+  const claimableEntries = updatedEntries.filter(({ shipment }) => deriveClaimStatus(shipment, now) === "claimable");
+
+  let claimedEntries: { shipment: ShipmentDocument; orderId: string; xpGained: number }[] = [];
+
+  if (claimableEntries.length > 0) {
+    // One round trip for every claim write instead of one per shipment.
+    // Each op still carries its own claimedAt: null filter, so the
+    // atomic double-claim guard still applies per document.
+    await ShipmentModel.bulkWrite(
+      claimableEntries.map(({ shipment }) => ({
+        updateOne: {
+          filter: { _id: shipment._id, claimedAt: null },
+          update: { $set: { claimedAt: now } },
+        },
+      })),
+    );
+
+    const claimedShipments = await ShipmentModel.find({
+      _id: { $in: claimableEntries.map(({ shipment }) => shipment._id) },
+      claimedAt: now,
+    }).exec();
+    const claimedById = new Map(claimedShipments.map((shipment) => [shipment.id, shipment]));
+
+    claimedEntries = claimableEntries
+      .filter(({ shipment }) => claimedById.has(shipment.id))
+      .map(({ shipment, orderId }) => {
+        const claimed = claimedById.get(shipment.id)!;
+        return { shipment: claimed, orderId, xpGained: claimed.claimRewardXp ?? 0 };
+      });
+  }
+
+  const totalXpGained = claimedEntries.reduce((sum, entry) => sum + entry.xpGained, 0);
+  if (totalXpGained > 0) {
+    await addExperience(userId, totalXpGained);
+  }
+
+  const productMap = await getProductMap(claimedEntries.map((entry) => entry.shipment));
+  const claims = claimedEntries.map((entry) => ({
+    ...toOrderClaimView(entry.shipment, entry.orderId, productMap.get(entry.shipment.productId.toString()), now),
+    xpGained: entry.xpGained,
+  }));
+
+  return { claims, totalXpGained };
+}
