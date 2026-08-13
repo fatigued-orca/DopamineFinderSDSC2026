@@ -40,7 +40,7 @@ export default function OrderClaimTeaserCard({ onHoverChange }: OrderClaimTeaser
       onMouseLeave={() => onHoverChange?.(false)}
     >
       <div className="order-claim-teaser-text">
-        <p className="dpmn-eyebrow dpmn-eyebrow-gold">Order Claim</p>
+        <p className="dpmn-eyebrow dpmn-eyebrow-pink">Order Claim</p>
         <h3>
           {claimableCount} order{claimableCount > 1 ? "s" : ""} ready to claim — +{xpAvailable} XP available
         </h3>

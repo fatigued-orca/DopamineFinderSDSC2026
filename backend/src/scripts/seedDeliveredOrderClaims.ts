@@ -11,7 +11,12 @@ import type { Address } from '../types/address';
 // npm run seed:delivered-order-claims -- someone@example.com
 // Falls back to avalon@gmail.com if no email is passed.
 const TARGET_USER_EMAIL = process.argv[2] ?? 'avalon@gmail.com';
-const ORDER_COUNT = 5;
+const CLAIMABLE_COUNT = 5;
+const EXPIRED_COUNT = 3;
+const ORDER_COUNT = CLAIMABLE_COUNT + EXPIRED_COUNT;
+// How far before "today" the expired batch is delivered — comfortably past
+// deliveredAt + CLAIM_WINDOW_MS so the claim window has already closed.
+const EXPIRED_DELIVERY_LOOKBACK_DAYS = 5;
 
 
 const CLAIM_WINDOW_MS = 1000 * 60 * 60 * 24 * 2; // 2 days to claim after delivery
@@ -101,18 +106,25 @@ async function seedDeliveredOrderClaims(): Promise<void> {
 			throw new Error(`Only found ${allProducts.length} products in the catalog, need ${ORDER_COUNT}.`);
 		}
 
-		// re-running this script picks a different random 5 each time.
-		const products = [...allProducts].sort(() => Math.random() - 0.5).slice(0, ORDER_COUNT);
+		// re-running this script picks a different random set each time.
+		const shuffledProducts = [...allProducts].sort(() => Math.random() - 0.5);
+		const claimableProducts = shuffledProducts.slice(0, CLAIMABLE_COUNT);
+		const expiredProducts = shuffledProducts.slice(CLAIMABLE_COUNT, CLAIMABLE_COUNT + EXPIRED_COUNT);
+
+		const userId = user._id;
 
 		const today = todayInPacific();
-		const deliveredAt = pacificWallClockToInstant(today.year, today.month, today.day, 12, 30);
-		const estimatedDeliveryAt = new Date(deliveredAt.getTime() - 10 * 60 * 1000);
-		const shippedAt = new Date(deliveredAt.getTime() - 2 * 24 * 60 * 60 * 1000);
-		const placedAt = new Date(shippedAt.getTime() - 6 * 60 * 60 * 1000);
+		const claimableDeliveredAt = pacificWallClockToInstant(today.year, today.month, today.day, 12, 30);
+		const expiredDeliveredAt = new Date(
+			claimableDeliveredAt.getTime() - EXPIRED_DELIVERY_LOOKBACK_DAYS * 24 * 60 * 60 * 1000,
+		);
 
-		for (const product of products) {
+		async function seedOrder(product: (typeof allProducts)[number], deliveredAt: Date, label: string): Promise<void> {
 			const quantity = 1;
 			const claimRewardXp = computeClaimReward(product.price, quantity);
+			const estimatedDeliveryAt = new Date(deliveredAt.getTime() - 10 * 60 * 1000);
+			const shippedAt = new Date(deliveredAt.getTime() - 2 * 24 * 60 * 60 * 1000);
+			const placedAt = new Date(shippedAt.getTime() - 6 * 60 * 60 * 1000);
 
 			const [shipment] = await ShipmentModel.create([
 				{
@@ -135,16 +147,26 @@ async function seedDeliveredOrderClaims(): Promise<void> {
 
 			const order = await OrderModel.create({
 				orderId: generateOrderId(),
-				userId: user._id,
+				userId,
 				shipments: [shipment._id],
 			});
 
-			await UserModel.findByIdAndUpdate(user._id, { $push: { orders: order._id } }).exec();
+			await UserModel.findByIdAndUpdate(userId, { $push: { orders: order._id } }).exec();
 
-			console.log(`Created order ${order.orderId} — ${product.name} ($${product.price}, +${claimRewardXp} XP claimable)`);
+			console.log(`Created order ${order.orderId} — ${product.name} ($${product.price}, +${claimRewardXp} XP ${label})`);
 		}
 
-		console.log(`Done. Created ${ORDER_COUNT} delivered orders for ${TARGET_USER_EMAIL}, all delivered ${deliveredAt.toISOString()}.`);
+		for (const product of claimableProducts) {
+			await seedOrder(product, claimableDeliveredAt, 'claimable');
+		}
+		for (const product of expiredProducts) {
+			await seedOrder(product, expiredDeliveredAt, 'expired');
+		}
+
+		console.log(
+			`Done. Created ${CLAIMABLE_COUNT} claimable orders (delivered ${claimableDeliveredAt.toISOString()}) and ` +
+				`${EXPIRED_COUNT} expired orders (delivered ${expiredDeliveredAt.toISOString()}) for ${TARGET_USER_EMAIL}.`,
+		);
 	} finally {
 		await mongoose.disconnect();
 	}
