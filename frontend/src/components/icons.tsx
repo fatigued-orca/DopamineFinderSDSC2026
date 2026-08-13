@@ -222,7 +222,6 @@ export function CartIcon({ color, size = 16 }: { color: string; size?: number })
 
 export function JoystickIcon({ color, size = 16 }: { color: string; size?: number }) {
   const strokeWidth = size / 4;
-  const scale = size / 48; // Base on the original SVG which was 48px wide
 
   return (
     <svg
