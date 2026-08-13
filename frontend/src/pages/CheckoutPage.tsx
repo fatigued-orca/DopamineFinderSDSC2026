@@ -13,7 +13,6 @@ import type { Address } from '../types/address';
 import type { OrderView } from '../types/order';
 import type { ShipmentView } from '../types/shipment';
 import styles from './CheckoutPage.module.css';
-import { scavengerHuntApi } from '@/api/scavengerHunt';
 
 const EMPTY_ADDRESS: Address = { line1: '', city: '', state: '', zip: '' };
 
