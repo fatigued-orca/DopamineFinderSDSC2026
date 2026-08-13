@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
-import { Navigate, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { getMyOrderClaims } from "../api/orderClaims";
 import { ApiError } from "../api/client";
 import { BackgroundStickers } from "../components/BackgroundStickers";
@@ -48,9 +48,12 @@ export function OrderClaimPage() {
     try {
       setIsLoading(true);
       setError(null);
-      setOrderClaims(await getMyOrderClaims());
+      const claims = await getMyOrderClaims();
+      setOrderClaims(claims);
+      return claims;
     } catch (loadError) {
       setError(loadError instanceof ApiError ? loadError.message : "Failed to load your orders.");
+      return null;
     } finally {
       setIsLoading(false);
     }
@@ -82,11 +85,28 @@ export function OrderClaimPage() {
   }
 
   function handleClaimAllSuccess(result: ClaimAllOrdersResult) {
-    const claimedById = new Map(result.claims.map((claim) => [claim.shipmentId, claim]));
-    setOrderClaims((prev) => prev.map((o) => claimedById.get(o.shipmentId) ?? o));
     setIsClaimingAll(false);
     if (result.claims.length > 0) {
       showToast(`+${result.totalXpGained} XP claimed from ${result.claims.length} order${result.claims.length > 1 ? "s" : ""}!`);
+    } else {
+      // Can happen if another tab/session already claimed everything since
+      // this tab last loaded — reload below brings this tab's stale
+      // "claimable" list back in line with what the server actually has.
+      showToast("Nothing left to claim — it has already been claimed.");
+    }
+    void loadClaims();
+  }
+
+  // Refreshes from the server right before opening the modal so a stale tab
+  // (e.g. everything already claimed in another tab) gets caught here with a
+  // toast instead of popping open a modal that immediately says "+0 XP."
+  async function handleClaimAllClick() {
+    const claims = await loadClaims();
+    if (!claims) return;
+    if (claims.some((o) => o.status === "claimable")) {
+      setIsClaimingAll(true);
+    } else {
+      showToast("Nothing left to claim — it has already been claimed.");
     }
   }
 
@@ -125,10 +145,6 @@ export function OrderClaimPage() {
     );
   }
 
-  if (!isLoading && !error && claimable.length === 0) {
-    return <Navigate to="/profile" replace />;
-  }
-
   return (
     <div className={styles.page}>
       <BackgroundStickers isDark={false} showSky hoverColor={hoveredCardColor}>
@@ -157,7 +173,7 @@ export function OrderClaimPage() {
                   <button
                     type="button"
                     className="dpmn-button dpmn-button-primary dpmn-button-pill"
-                    onClick={() => setIsClaimingAll(true)}
+                    onClick={() => void handleClaimAllClick()}
                   >
                     <ZapIcon color="currentColor" size={16} /> Claim All (+{xpAvailable} XP)
                   </button>
