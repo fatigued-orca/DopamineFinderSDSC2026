@@ -1,0 +1,249 @@
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
+import { Navigate } from "react-router-dom";
+import { getMyPackageClaims } from "../api/packageClaims";
+import { ApiError } from "../api/client";
+import { BackgroundStickers } from "../components/BackgroundStickers";
+import { ClaimModal } from "../components/ClaimModal";
+import { LoginRequiredCard } from "../components/LoginRequiredCard";
+import { Navbar } from "../components/Navbar";
+import { PackageCard } from "../components/PackageCard";
+import { ToastStack, useToast } from "../components/Toast";
+import { BoxIcon, CheckCircleIcon, GiftIcon, GridIcon, XCircleIcon, ZapIcon } from "../components/icons";
+import { useCurrentUser } from "../hooks/useCurrentUser";
+import { DPMNcoloring } from "../lib/dpmncoloring";
+import type { ClaimPackageResult, PackageClaimStatus, PackageClaimView } from "../types/packageClaim";
+import styles from "./ClaimsPage.module.css";
+
+type FilterTab = "all" | Exclude<PackageClaimStatus, "not_yet_delivered">;
+
+const TAB_DEFS: { key: FilterTab; label: string; icon: (size: number) => ReactNode }[] = [
+  { key: "claimable", label: "Ready to Claim", icon: (size) => <BoxIcon color="currentColor" size={size} /> },
+  { key: "expired", label: "Expired", icon: (size) => <XCircleIcon color="currentColor" size={size} /> },
+  { key: "claimed", label: "Claimed", icon: (size) => <CheckCircleIcon color="currentColor" size={size} /> },
+  { key: "all", label: "All", icon: (size) => <GridIcon color="currentColor" size={size} /> },
+];
+
+const EMPTY_STATE_COPY: Record<FilterTab, string> = {
+  claimable: "No packages waiting to be claimed right now.",
+  claimed: "You haven't claimed any packages yet.",
+  expired: "No expired claims.",
+  all: "No delivered packages yet.",
+};
+
+export function ClaimsPage() {
+  const { user, isLoading: isUserLoading } = useCurrentUser();
+  const { toasts, showToast } = useToast();
+
+  const [packages, setPackages] = useState<PackageClaimView[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [filter, setFilter] = useState<FilterTab>("claimable");
+  const [claimingShipmentId, setClaimingShipmentId] = useState<string | null>(null);
+  const [hoveredCardColor, setHoveredCardColor] = useState<string | null>(null);
+
+  const loadClaims = useCallback(async () => {
+    try {
+      setIsLoading(true);
+      setError(null);
+      setPackages(await getMyPackageClaims());
+    } catch (loadError) {
+      setError(loadError instanceof ApiError ? loadError.message : "Failed to load your packages.");
+    } finally {
+      setIsLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!user) return;
+    void loadClaims();
+  }, [user, loadClaims]);
+
+  const claimable = useMemo(() => packages.filter((p) => p.status === "claimable"), [packages]);
+  const expired = useMemo(() => packages.filter((p) => p.status === "expired"), [packages]);
+  const filtered = filter === "all" ? packages : packages.filter((p) => p.status === filter);
+  const claimingPkg = packages.find((p) => p.shipmentId === claimingShipmentId) ?? null;
+
+  const xpAvailable = claimable.reduce((sum, p) => sum + p.rewardXp, 0);
+  const giftsWaiting = claimable.filter((p) => p.isGift).length;
+  const xpForfeited = expired.reduce((sum, p) => sum + p.rewardXp, 0);
+
+  function handleClaimSuccess(result: ClaimPackageResult) {
+    setPackages((prev) => prev.map((p) => (p.shipmentId === result.shipmentId ? result : p)));
+    setClaimingShipmentId(null);
+    showToast(`+${result.xpGained} XP claimed!`);
+  }
+
+  function handleClaimError(message: string) {
+    setClaimingShipmentId(null);
+    showToast(message);
+    void loadClaims();
+  }
+
+  if (isUserLoading) {
+    return (
+      <div className={styles.page}>
+        <BackgroundStickers isDark={false} showSky>
+          <Navbar activeItem="Profile" />
+          <main className={`${styles.main} dpmn-section`}>
+            <h1 className="dpmn-page-title">Loading...</h1>
+          </main>
+        </BackgroundStickers>
+      </div>
+    );
+  }
+
+  if (!user) {
+    return (
+      <div className={styles.page}>
+        <BackgroundStickers isDark={false} showSky>
+          <Navbar activeItem="Profile" />
+          <main className={`${styles.main} dpmn-section`}>
+            <LoginRequiredCard
+              title="Log in to claim your rewards"
+              description="Package claims are tied to your account and the orders you've placed."
+            />
+          </main>
+        </BackgroundStickers>
+      </div>
+    );
+  }
+
+  if (!isLoading && !error && claimable.length === 0) {
+    return <Navigate to="/profile" replace />;
+  }
+
+  return (
+    <div className={styles.page}>
+      <BackgroundStickers isDark={false} showSky hoverColor={hoveredCardColor}>
+        <Navbar activeItem="Profile" />
+        <main className={`${styles.main} dpmn-section`}>
+          <div className={styles.header}>
+            <p className="dpmn-eyebrow dpmn-eyebrow-gold" style={{ marginBottom: 12 }}>
+              <BoxIcon color="currentColor" size={12} /> Package Claim
+            </p>
+            <div className={styles.headerRow}>
+              <div>
+                <h1 className="dpmn-page-title">
+                  Claim Your
+                  <br />
+                  Rewards
+                </h1>
+                <p className={`dpmn-supporting-text ${styles.subtitle}`}>
+                  Claim your delivery bonus within the 2 day window to receive your reward. The product is yours
+                  either way.
+                </p>
+              </div>
+
+              <div className={styles.pillRow}>
+                <div className={styles.pill} style={{ "--pill-accent": DPMNcoloring.orange } as React.CSSProperties}>
+                  <span style={{ color: "#ff8400" }}>
+                    <ZapIcon color="currentColor" size={28} />
+                  </span>
+                  <div>
+                    <p className={styles.pillLabel} style={{ color: "#ff8400" }}>
+                      XP available
+                    </p>
+                    <p className={styles.pillValue} style={{ color: "#ff8400" }}>
+                      +{xpAvailable} XP
+                    </p>
+                  </div>
+                </div>
+
+                {giftsWaiting > 0 && (
+                  <div className={styles.pill} style={{ "--pill-accent": DPMNcoloring.pink } as React.CSSProperties}>
+                    <span style={{ color: DPMNcoloring.pink }}>
+                      <GiftIcon color="currentColor" size={28} />
+                    </span>
+                    <div>
+                      <p className={styles.pillLabel} style={{ color: "#a60047" }}>
+                        Gifts waiting
+                      </p>
+                      <p className={styles.pillValue} style={{ color: DPMNcoloring.pink }}>
+                        {giftsWaiting}
+                      </p>
+                    </div>
+                  </div>
+                )}
+
+                {expired.length > 0 && (
+                  <div className={`${styles.pill} ${styles.pillMuted}`}>
+                    <span style={{ color: "var(--muted-foreground)" }}>
+                      <XCircleIcon color="currentColor" size={28} />
+                    </span>
+                    <div>
+                      <p className={styles.pillLabel} style={{ color: "var(--muted-foreground)" }}>
+                        XP forfeited
+                      </p>
+                      <p className={`${styles.pillValue} ${styles.strikethrough}`} style={{ color: "var(--muted-foreground)" }}>
+                        {xpForfeited} XP
+                      </p>
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+
+          <div className={styles.tabs}>
+            {TAB_DEFS.map((tab) => {
+              const count = tab.key === "all" ? packages.length : packages.filter((p) => p.status === tab.key).length;
+              const isActive = filter === tab.key;
+              return (
+                <button
+                  key={tab.key}
+                  type="button"
+                  className={`${styles.tab} ${isActive ? styles.tabActive : ""}`}
+                  onClick={() => setFilter(tab.key)}
+                >
+                  {tab.icon(14)}
+                  {tab.label}
+                  <span className={`dpmn-badge ${tab.key === "claimable" && count > 0 ? "dpmn-badge-highlight" : "dpmn-badge-neutral"} ${styles.tabBadge}`}>
+                    {count}
+                  </span>
+                  {isActive && <span className={styles.tabUnderline} />}
+                </button>
+              );
+            })}
+          </div>
+
+          {error && <p className={`dpmn-supporting-text ${styles.centered}`}>{error}</p>}
+
+          {isLoading && !error && <p className={`dpmn-supporting-text ${styles.centered}`}>Loading your packages…</p>}
+
+          {!isLoading && !error && filtered.length === 0 && (
+            <div className={styles.emptyState}>
+              <div className={styles.emptyIcon}>
+                <BoxIcon color="currentColor" size={48} />
+              </div>
+              <h3>Nothing here</h3>
+              <p className="dpmn-supporting-text">{EMPTY_STATE_COPY[filter]}</p>
+            </div>
+          )}
+
+          {!isLoading && !error && filtered.length > 0 && (
+            <div className={styles.grid}>
+              {filtered.map((pkg, index) => (
+                <div key={pkg.shipmentId} className={styles.gridItem} style={{ animationDelay: `${index * 55}ms` }}>
+                  <PackageCard pkg={pkg} onClaim={setClaimingShipmentId} onHover={setHoveredCardColor} />
+                </div>
+              ))}
+            </div>
+          )}
+
+          {filter !== "claimable" && expired.length > 0 && (
+            <p className={`dpmn-supporting-text ${styles.centered}`}>
+              {expired.length} reward{expired.length > 1 ? "s" : ""} expired — your products were still delivered,
+              only the bonus was forfeited.
+            </p>
+          )}
+        </main>
+      </BackgroundStickers>
+
+      {claimingPkg && (
+        <ClaimModal pkg={claimingPkg} onClose={handleClaimSuccess} onError={handleClaimError} />
+      )}
+
+      <ToastStack toasts={toasts} />
+    </div>
+  );
+}
