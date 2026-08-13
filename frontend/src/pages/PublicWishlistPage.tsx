@@ -8,7 +8,7 @@ import type { WishlistBoard, WishlistItemView } from "../types/wishlist";
 import styles from "./WishlistPage.module.css";
 import { Navbar } from "../components/Navbar";
 import { BackgroundStickers } from "../components/BackgroundStickers";
-import { CartIcon, HeartIcon } from "../components/icons";
+import { HeartIcon } from "../components/icons";
 import { useToast, ToastStack } from "../components/Toast";
 import { DPMNcoloring } from "../lib/dpmncoloring";
 import { publishCartCount } from "../lib/cartEvents";
