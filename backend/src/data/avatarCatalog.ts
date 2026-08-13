@@ -29,13 +29,19 @@ export const VALID_FACE_IDS = [
 ] as const;
 
 export const VALID_BOTTOM_IDS = [
-  "jeans",
-  "skirt",
   "pants-black",
+  "pants-grey",
+  "jeans",
+  "shorts",
+  "skirt",
+  "striped-pj-pants",
 ] as const;
 
 export const VALID_TOP_IDS = [
+  "dpmn-hoodie",
   "dpmn-shirt",
+  "shirt-black",
+  "striped-pj-top",
   "suit",
 ] as const;
 

@@ -236,8 +236,6 @@ export default function Profile() {
     );  
   }
 
-  const initials = getInitials(profile.name);
-
   const user = {
     name: profile.name || "Unnamed user",
     email: profile.email,
@@ -261,7 +259,7 @@ export default function Profile() {
 
   return (
     <ProfilePageFrame hoverColor={hoveredCardColor}>
-      <ProfileHeader initials={initials} onEditAvatar={() => setIsAvatarEditorOpen(true)} />
+      { avatar && (<ProfileHeader avatar={avatar} onEditAvatar={() => setIsAvatarEditorOpen(true)} />) }
 
       <section className="profile-top-grid">
         <ProfileInfoCard 
@@ -306,20 +304,6 @@ function ProfilePageFrame({ children, hoverColor = null }: {
             </div>
         </BackgroundStickers>
     );
-}
-
-function getInitials(name: string): string {
-  const parts = name.trim().split(/\s+/).filter(Boolean);
-
-  if (parts.length === 0) {
-    return "?";
-  }
-
-  if (parts.length === 1) {
-    return parts[0].charAt(0).toUpperCase();
-  }
-
-  return `${parts[0].charAt(0)}${parts[parts.length - 1].charAt(0)}`.toUpperCase();
 }
 
 function formatPurchaseStatus(status: string): Purchase["status"] {
