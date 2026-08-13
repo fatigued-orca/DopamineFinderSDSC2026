@@ -21,6 +21,7 @@ import { userCurrencyRoutes } from "./routes/userCurrencyRoutes";
 import { scavengerHuntRoutes } from "./routes/scavengerHuntRoutes";
 import { checkoutRoutes } from "./routes/checkoutRoutes";
 import { orderRoutes } from "./routes/orderRoutes";
+import { orderClaimRoutes } from "./routes/orderClaimRoutes";
 import { leaderboardRoutes } from "./routes/leaderboardRoutes";
 import { purchaseHistoryRoutes } from "./routes/purchaseHistoryRoutes";
 import { profileRoutes } from './routes/profileRoutes';
@@ -59,6 +60,7 @@ async function startServer(): Promise<void> {
   app.use("/api/products", productRoutes);
   app.use("/api/checkout", checkoutRoutes);
   app.use("/api/orders", orderRoutes);
+  app.use("/api/order-claims", orderClaimRoutes);
   app.use("/api/reviews", reviewRoutes);
   app.use("/api/training-notes", trainingNoteRoutes);
   app.use("/api/shipments", shipmentRoutes);

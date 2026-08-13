@@ -262,7 +262,9 @@ export default function OrderSummaryPage() {
                     type="button"
                     className="dpmn-button dpmn-button-outline-pink dpmn-button-small"
                     onClick={() =>
-                      navigate(`/track/${item.trackingNumber}`)
+                      navigate(`/track/${item.trackingNumber}`, {
+                        state: { from: "order-summary", orderId },
+                      })
                     }
                   >
                     Track

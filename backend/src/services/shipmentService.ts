@@ -1,5 +1,5 @@
 import mongoose, { Types, type ClientSession } from "mongoose";
-import { ShipmentModel, type ShipmentDocument } from "../models/shipment";
+import { ShipmentModel, type Shipment, type ShipmentDocument } from "../models/shipment";
 import { ProductModel, type ProductDocument } from "../models/productModel";
 import type { Address } from "../types/address";
 import type { CreateShipmentsInput, ShipmentItemInput } from "../types/shipment";
@@ -10,11 +10,38 @@ import { buildPaginatedResult, type PaginationParams } from "../utils/pagination
 
 const MIN_SHIP_DELAY_MS = 1000 * 60 * 60 * 2; // 2 hours after checkout
 const MAX_SHIP_DELAY_MS = 1000 * 60 * 60 * 10; // 10 hours after checkout
-const MIN_TRANSIT_DAYS = 2;
-const MAX_TRANSIT_DAYS = 10;
+const MIN_TRANSIT_DAYS = 1;
+const MAX_TRANSIT_DAYS = 3;
+
+// Order Claim: how long after delivery a user has to claim their XP
+// reward, and how that reward is sized. Kept comfortably under the level-1
+// XP threshold (100 XP) so a single claim gives visible progress without
+// letting one big-ticket order blow through several levels at once.
+const CLAIM_WINDOW_MS = 1000 * 60 * 60 * 24 * 2; // 2 days to claim after delivery
+const CLAIM_XP_PER_DOLLAR = 1;
+const CLAIM_MIN_XP = 10;
+const CLAIM_MAX_XP = 60;
+
+// A courier doesn't scan a package the instant it hits the estimate — a
+// small random delay makes the persisted deliveredAt look like a real
+// delivery event rather than an exact clock match to estimatedDeliveryAt.
+const DELIVERY_TIMESTAMP_OFFSET_MIN_MS = 1000 * 60 * 5; // 5 minutes
+const DELIVERY_TIMESTAMP_OFFSET_MAX_MS = 1000 * 60 * 15; // 15 minutes
 
 function randomBetween(min: number, max: number): number {
   return min + Math.random() * (max - min);
+}
+
+function clamp(value: number, min: number, max: number): number {
+  return Math.min(Math.max(value, min), max);
+}
+
+// Snapshotted onto the shipment at delivery time (not recomputed at claim
+// time) so a later change to these constants doesn't retroactively alter a
+// reward a user already saw pending.
+function computeClaimReward(shipment: Pick<Shipment, "priceAtPurchase" | "quantity">): number {
+  const orderValue = shipment.priceAtPurchase * shipment.quantity;
+  return clamp(Math.round(orderValue * CLAIM_XP_PER_DOLLAR), CLAIM_MIN_XP, CLAIM_MAX_XP);
 }
 
 // Shipment only stores a productId reference — name/image are resolved from
@@ -145,35 +172,60 @@ export function toShipmentView(shipment: ShipmentDocument, product: ProductDocum
 
 const TRACKING_NUMBER_PATTERN = /^DPMN-[A-Z0-9]{10}$/i;
 
+// The one-time "just became delivered" transition: persists deliveredAt
+// (estimatedDeliveryAt plus a few minutes of offset, so it doesn't read as an
+// exact clock match) and opens the Order Claim
+// window (claimWindowExpiresAt, claimRewardXp). Safe to call on every read —
+// a no-op once deliveredAt is already set. Anchoring claimWindowExpiresAt to
+// the persisted deliveredAt (a real historical instant, not "now") means the
+// deadline is correct regardless of how long it took for anything to
+// actually notice the delivery
+export async function ensureDeliveryFieldsPersisted(shipment: ShipmentDocument, now: Date): Promise<ShipmentDocument> {
+  if (shipment.deliveredAt) {
+    return shipment;
+  }
+
+  const progress = computeShipmentProgress(shipment.route, now);
+  if (progress.status !== "delivered") {
+    return shipment;
+  }
+
+  const deliveredAt = new Date(
+    shipment.estimatedDeliveryAt.getTime() +
+      randomBetween(DELIVERY_TIMESTAMP_OFFSET_MIN_MS, DELIVERY_TIMESTAMP_OFFSET_MAX_MS),
+  );
+
+  const updated = await ShipmentModel.findOneAndUpdate(
+    { _id: shipment._id, deliveredAt: null },
+    {
+      deliveredAt,
+      claimWindowExpiresAt: new Date(deliveredAt.getTime() + CLAIM_WINDOW_MS),
+      claimRewardXp: computeClaimReward(shipment),
+    },
+    { returnDocument: "after" },
+  ).exec();
+  // TODO(museum-showcase): this is the one-time "just became delivered"
+  // transition — hook the showcase-add here once that feature exists.
+
+  return updated ?? (await ShipmentModel.findById(shipment._id).exec()) ?? shipment;
+}
+
 export async function getShipmentByTrackingNumber(trackingNumber: string) {
   if (!TRACKING_NUMBER_PATTERN.test(trackingNumber)) {
     throw new HttpError(400, "Invalid tracking number.");
   }
 
-  let shipment = await ShipmentModel.findOne({ trackingNumber }).exec();
+  const shipment = await ShipmentModel.findOne({ trackingNumber }).exec();
 
   if (!shipment) {
     throw new HttpError(404, "Shipment not found.");
   }
 
   const now = new Date();
-  const progress = computeShipmentProgress(shipment.route, now);
+  const updatedShipment = await ensureDeliveryFieldsPersisted(shipment, now);
+  const product = await ProductModel.findById(updatedShipment.productId).exec();
 
-  if (progress.status === "delivered" && !shipment.deliveredAt) {
-    const updated = await ShipmentModel.findOneAndUpdate(
-      { _id: shipment._id, deliveredAt: null },
-      { deliveredAt: shipment.estimatedDeliveryAt },
-      { returnDocument: "after" },
-    ).exec();
-
-    shipment = updated ?? (await ShipmentModel.findOne({ trackingNumber }).exec());
-    // TODO(museum-showcase): this is the one-time "just became delivered"
-    // transition — hook the showcase-add here once that feature exists.
-  }
-
-  const product = await ProductModel.findById(shipment!.productId).exec();
-
-  return toShipmentView(shipment!, product ?? undefined, now);
+  return toShipmentView(updatedShipment, product ?? undefined, now);
 }
 
 // The app has no screen that lists a filtered subset of shipments, this

@@ -46,16 +46,48 @@ body {
 .main {
   position: relative;
   z-index: 1;
-  max-width: 1200px;
+  max-width: 1180px;
   width: 100%;
   margin: 0 auto;
-  padding: var(--space-6) var(--space-7) var(--space-7);
+  padding: clamp(2rem, 5vw, 4.5rem) var(--space-7) var(--space-7);
 }
 .centeredMessage {
   padding: var(--space-8) var(--space-4);
   text-align: center;
   color: var(--muted-foreground);
   font-size: 0.9375rem;
+}
+
+.backLink {
+  display: inline-flex;
+  width: fit-content;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0;
+  margin-bottom: var(--space-5);
+  color: var(--dpmn-pink);
+  background: transparent;
+  border: 0;
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition:
+    color var(--transition-fast),
+    transform var(--transition-fast);
+}
+
+.backLink:hover {
+  color: #b0004b;
+  transform: translateX(-3px);
+}
+
+.backLink:focus-visible {
+  outline: 3px solid var(--ring);
+  outline-offset: 5px;
+  border-radius: var(--radius-sm);
 }
 
 .title {
