@@ -245,7 +245,7 @@ useEffect(() => {
             onHoverChange={(isHovered) => setHoveredCardColor(isHovered ? DPMNcoloring.blue : null) }
         />
       </section>
-      <OrderClaimTeaserCard onHoverChange={(isHovered) => setHoveredCardColor(isHovered ? DPMNcoloring.gold : null)} />
+      <OrderClaimTeaserCard onHoverChange={(isHovered) => setHoveredCardColor(isHovered ? DPMNcoloring.orange : null)} />
       <PurchaseHistory 
         purchases={purchases} 
         onHoverChange={(isHovered) => setHoveredCardColor(isHovered ? DPMNcoloring.gold : null) }

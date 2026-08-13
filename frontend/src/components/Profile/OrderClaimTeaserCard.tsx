@@ -29,25 +29,25 @@ export default function OrderClaimTeaserCard({ onHoverChange }: OrderClaimTeaser
     };
   }, []);
 
-  if (claimableCount === 0) {
-    return null;
-  }
+  const hasClaimable = claimableCount > 0;
 
   return (
     <article
-      className="dpmn-card dpmn-card-padded dpmn-card-gold dpmn-card-playful card-3 order-claim-teaser-card"
+      className="dpmn-card dpmn-card-padded dpmn-card-orange dpmn-card-playful card-3 order-claim-teaser-card"
       onMouseEnter={() => onHoverChange?.(true)}
       onMouseLeave={() => onHoverChange?.(false)}
     >
       <div className="order-claim-teaser-text">
         <p className="dpmn-eyebrow dpmn-eyebrow-pink">Order Claim</p>
         <h3>
-          {claimableCount} order{claimableCount > 1 ? "s" : ""} ready to claim — +{xpAvailable} XP available
+          {hasClaimable
+            ? `${claimableCount} order${claimableCount > 1 ? "s" : ""} ready to claim — +${xpAvailable} XP available`
+            : "No orders ready to claim"}
         </h3>
       </div>
 
       <Link to="/claims" className="dpmn-button dpmn-button-primary order-claim-teaser-button">
-        Claim now
+        {hasClaimable ? "Claim now" : "View rewards"}
       </Link>
     </article>
   );
