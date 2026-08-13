@@ -22,8 +22,8 @@ function computeClaimReward(priceAtPurchase: number, quantity: number): number {
 
 // One-time backfill: for every shipment that's already been delivered,
 // (re)set claimWindowExpiresAt to exactly 2 days after deliveredAt, and fill
-// in claimRewardXp for any shipment that predates the Package Claim feature
-async function backfillPackageClaimWindows() {
+// in claimRewardXp for any shipment that predates the Order Claim feature
+async function backfillOrderClaimWindows() {
   try {
     console.log("Connecting to database...");
     await mongoose.connect(DATABASE_URL);
@@ -59,7 +59,7 @@ async function backfillPackageClaimWindows() {
       );
     });
   } catch (error) {
-    console.error("Error backfilling package claim windows:", error);
+    console.error("Error backfilling order claim windows:", error);
     process.exit(1);
   } finally {
     await mongoose.disconnect();
@@ -67,7 +67,7 @@ async function backfillPackageClaimWindows() {
 }
 
 if (require.main === module) {
-  backfillPackageClaimWindows();
+  backfillOrderClaimWindows();
 }
 
-export { backfillPackageClaimWindows };
+export { backfillOrderClaimWindows };

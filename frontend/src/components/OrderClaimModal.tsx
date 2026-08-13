@@ -1,11 +1,11 @@
 import { useEffect, useState } from "react";
 import confetti from "canvas-confetti";
-import { claimPackage } from "../api/packageClaims";
+import { claimOrder } from "../api/orderClaims";
 import { ApiError } from "../api/client";
 import { DPMNcoloring } from "../lib/dpmncoloring";
-import type { ClaimPackageResult, PackageClaimView } from "../types/packageClaim";
+import type { ClaimOrderResult, OrderClaimView } from "../types/orderClaim";
 import { GiftIcon, SparklesIcon, ZapIcon } from "./icons";
-import styles from "./ClaimModal.module.css";
+import styles from "./OrderClaimModal.module.css";
 
 function fireConfetti() {
   const colors = [
@@ -16,30 +16,30 @@ function fireConfetti() {
     DPMNcoloring.orange,
     DPMNcoloring.violet,
   ];
-  confetti({ startVelocity:85, particleCount: 200, spread: 120, origin: { y: 0.90 }, colors, scalar: 1.5 });
+  confetti({ startVelocity: 85, particleCount: 200, spread: 120, origin: { y: 0.9 }, colors, scalar: 1.5 });
   window.setTimeout(
-    () => confetti({ startVelocity:85, particleCount: 200, spread: 120, origin: { y: 0.90, x: 0.2 }, colors, angle: 60 }),
+    () => confetti({ startVelocity: 85, particleCount: 200, spread: 120, origin: { y: 0.9, x: 0.2 }, colors, angle: 60 }),
     200,
   );
   window.setTimeout(
-    () => confetti({ startVelocity:85, particleCount: 200, spread: 120, origin: { y: 0.90, x: 0.8 }, colors, angle: 120 }),
+    () => confetti({ startVelocity: 85, particleCount: 200, spread: 120, origin: { y: 0.9, x: 0.8 }, colors, angle: 120 }),
     200,
   );
 }
 
-interface ClaimModalProps {
-  pkg: PackageClaimView;
-  onClose: (result: ClaimPackageResult) => void;
+interface OrderClaimModalProps {
+  order: OrderClaimView;
+  onClose: (result: ClaimOrderResult) => void;
   onError: (message: string) => void;
 }
 
-export function ClaimModal({ pkg, onClose, onError }: ClaimModalProps) {
-  const [result, setResult] = useState<ClaimPackageResult | null>(null);
+export function OrderClaimModal({ order, onClose, onError }: OrderClaimModalProps) {
+  const [result, setResult] = useState<ClaimOrderResult | null>(null);
 
   useEffect(() => {
     let cancelled = false;
 
-    claimPackage(pkg.shipmentId)
+    claimOrder(order.shipmentId)
       .then((claimed) => {
         if (cancelled) return;
         fireConfetti();
@@ -47,7 +47,7 @@ export function ClaimModal({ pkg, onClose, onError }: ClaimModalProps) {
       })
       .catch((error: unknown) => {
         if (cancelled) return;
-        const message = error instanceof ApiError ? error.message : "Failed to claim this package.";
+        const message = error instanceof ApiError ? error.message : "Failed to claim this order.";
         onError(message);
       });
 
@@ -55,7 +55,7 @@ export function ClaimModal({ pkg, onClose, onError }: ClaimModalProps) {
       cancelled = true;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pkg.shipmentId]);
+  }, [order.shipmentId]);
 
   if (!result) {
     return (
@@ -67,7 +67,7 @@ export function ClaimModal({ pkg, onClose, onError }: ClaimModalProps) {
     );
   }
 
-  const isGift = Boolean(pkg.isGift);
+  const isGift = Boolean(order.isGift);
 
   return (
     <div className={styles.overlay} onClick={() => onClose(result)}>
@@ -77,20 +77,20 @@ export function ClaimModal({ pkg, onClose, onError }: ClaimModalProps) {
         </div>
 
         <p className={`dpmn-eyebrow ${isGift ? "dpmn-eyebrow-pink" : "dpmn-eyebrow-lime"} ${styles.eyebrow}`}>
-          {isGift ? "Gift Claimed!" : "Package Claimed!"}
+          {isGift ? "Gift Claimed!" : "Order Claimed!"}
         </p>
 
-        {isGift && pkg.gifterName && (
+        {isGift && order.gifterName && (
           <p className={`dpmn-supporting-text ${styles.gifterLine}`}>
-            Sent by <strong style={{ color: DPMNcoloring.pink }}>{pkg.gifterName}</strong>
+            Sent by <strong style={{ color: DPMNcoloring.pink }}>{order.gifterName}</strong>
           </p>
         )}
 
-        <h2 className={styles.title}>{pkg.productName}</h2>
+        <h2 className={styles.title}>{order.productName}</h2>
         <p className={`dpmn-supporting-text ${styles.meta}`}>
-          <span className="dpmn-mono">#{pkg.orderId}</span>
+          <span className="dpmn-mono">#{order.orderId}</span>
           <br />
-          <span className="dpmn-mono">{pkg.trackingNumber}</span>
+          <span className="dpmn-mono">{order.trackingNumber}</span>
         </p>
 
         <div className={`dpmn-card dpmn-background-lime ${styles.rewardCard}`}>

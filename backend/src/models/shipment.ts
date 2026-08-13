@@ -21,7 +21,7 @@ export interface Shipment {
   shippedAt: Date;
   estimatedDeliveryAt: Date;
   deliveredAt: Date | null;
-  // Package Claim: set once, alongside deliveredAt, the first time this
+  // Order Claim: set once, alongside deliveredAt, the first time this
   // shipment is observed as delivered. Snapshotted rather than computed at
   // claim time so a later change to the reward formula doesn't retroactively
   // alter a reward a user already saw.

@@ -1,20 +1,20 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { Navigate, useNavigate } from "react-router-dom";
-import { getMyPackageClaims } from "../api/packageClaims";
+import { getMyOrderClaims } from "../api/orderClaims";
 import { ApiError } from "../api/client";
 import { BackgroundStickers } from "../components/BackgroundStickers";
-import { ClaimModal } from "../components/ClaimModal";
+import { OrderClaimModal } from "../components/OrderClaimModal";
 import { LoginRequiredCard } from "../components/LoginRequiredCard";
 import { Navbar } from "../components/Navbar";
-import { PackageCard } from "../components/PackageCard";
+import { OrderClaimCard } from "../components/OrderClaimCard";
 import { ToastStack, useToast } from "../components/Toast";
 import { BoxIcon, CheckCircleIcon, GiftIcon, GridIcon, XCircleIcon, ZapIcon } from "../components/icons";
 import { useCurrentUser } from "../hooks/useCurrentUser";
 import { DPMNcoloring } from "../lib/dpmncoloring";
-import type { ClaimPackageResult, PackageClaimStatus, PackageClaimView } from "../types/packageClaim";
-import styles from "./ClaimsPage.module.css";
+import type { ClaimOrderResult, OrderClaimStatus, OrderClaimView } from "../types/orderClaim";
+import styles from "./OrderClaimPage.module.css";
 
-type FilterTab = "all" | Exclude<PackageClaimStatus, "not_yet_delivered">;
+type FilterTab = "all" | Exclude<OrderClaimStatus, "not_yet_delivered">;
 
 const TAB_DEFS: { key: FilterTab; label: string; icon: (size: number) => ReactNode }[] = [
   { key: "claimable", label: "Ready to Claim", icon: (size) => <BoxIcon color="currentColor" size={size} /> },
@@ -24,18 +24,18 @@ const TAB_DEFS: { key: FilterTab; label: string; icon: (size: number) => ReactNo
 ];
 
 const EMPTY_STATE_COPY: Record<FilterTab, string> = {
-  claimable: "No packages waiting to be claimed right now.",
-  claimed: "You haven't claimed any packages yet.",
+  claimable: "No orders waiting to be claimed right now.",
+  claimed: "You haven't claimed any orders yet.",
   expired: "No expired claims.",
-  all: "No delivered packages yet.",
+  all: "No delivered orders yet.",
 };
 
-export function ClaimsPage() {
+export function OrderClaimPage() {
   const navigate = useNavigate();
   const { user, isLoading: isUserLoading } = useCurrentUser();
   const { toasts, showToast } = useToast();
 
-  const [packages, setPackages] = useState<PackageClaimView[]>([]);
+  const [orderClaims, setOrderClaims] = useState<OrderClaimView[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [filter, setFilter] = useState<FilterTab>("claimable");
@@ -46,9 +46,9 @@ export function ClaimsPage() {
     try {
       setIsLoading(true);
       setError(null);
-      setPackages(await getMyPackageClaims());
+      setOrderClaims(await getMyOrderClaims());
     } catch (loadError) {
-      setError(loadError instanceof ApiError ? loadError.message : "Failed to load your packages.");
+      setError(loadError instanceof ApiError ? loadError.message : "Failed to load your orders.");
     } finally {
       setIsLoading(false);
     }
@@ -59,17 +59,17 @@ export function ClaimsPage() {
     void loadClaims();
   }, [user, loadClaims]);
 
-  const claimable = useMemo(() => packages.filter((p) => p.status === "claimable"), [packages]);
-  const expired = useMemo(() => packages.filter((p) => p.status === "expired"), [packages]);
-  const filtered = filter === "all" ? packages : packages.filter((p) => p.status === filter);
-  const claimingPkg = packages.find((p) => p.shipmentId === claimingShipmentId) ?? null;
+  const claimable = useMemo(() => orderClaims.filter((o) => o.status === "claimable"), [orderClaims]);
+  const expired = useMemo(() => orderClaims.filter((o) => o.status === "expired"), [orderClaims]);
+  const filtered = filter === "all" ? orderClaims : orderClaims.filter((o) => o.status === filter);
+  const claimingOrder = orderClaims.find((o) => o.shipmentId === claimingShipmentId) ?? null;
 
-  const xpAvailable = claimable.reduce((sum, p) => sum + p.rewardXp, 0);
-  const giftsWaiting = claimable.filter((p) => p.isGift).length;
-  const xpForfeited = expired.reduce((sum, p) => sum + p.rewardXp, 0);
+  const xpAvailable = claimable.reduce((sum, o) => sum + o.rewardXp, 0);
+  const giftsWaiting = claimable.filter((o) => o.isGift).length;
+  const xpForfeited = expired.reduce((sum, o) => sum + o.rewardXp, 0);
 
-  function handleClaimSuccess(result: ClaimPackageResult) {
-    setPackages((prev) => prev.map((p) => (p.shipmentId === result.shipmentId ? result : p)));
+  function handleClaimSuccess(result: ClaimOrderResult) {
+    setOrderClaims((prev) => prev.map((o) => (o.shipmentId === result.shipmentId ? result : o)));
     setClaimingShipmentId(null);
     showToast(`+${result.xpGained} XP claimed!`);
   }
@@ -101,7 +101,7 @@ export function ClaimsPage() {
           <main className={`${styles.main} dpmn-section`}>
             <LoginRequiredCard
               title="Log in to claim your rewards"
-              description="Package claims are tied to your account and the orders you've placed."
+              description="Order claims are tied to your account and the orders you've placed."
             />
           </main>
         </BackgroundStickers>
@@ -129,9 +129,7 @@ export function ClaimsPage() {
             </p>
             <div className={styles.headerRow}>
               <div>
-                <h1 className="dpmn-page-title">
-                  Claim Your Rewards
-                </h1>
+                <h1 className="dpmn-page-title">Claim Your Rewards</h1>
                 <p className={`dpmn-supporting-text ${styles.subtitle}`}>
                   Claim your delivery bonus within the 2 day window to receive your reward. The product is yours
                   either way.
@@ -178,7 +176,10 @@ export function ClaimsPage() {
                       <p className={styles.pillLabel} style={{ color: "var(--muted-foreground)" }}>
                         XP forfeited
                       </p>
-                      <p className={`${styles.pillValue} ${styles.strikethrough}`} style={{ color: "var(--muted-foreground)" }}>
+                      <p
+                        className={`${styles.pillValue} ${styles.strikethrough}`}
+                        style={{ color: "var(--muted-foreground)" }}
+                      >
                         {xpForfeited} XP
                       </p>
                     </div>
@@ -190,7 +191,8 @@ export function ClaimsPage() {
 
           <div className={styles.tabs}>
             {TAB_DEFS.map((tab) => {
-              const count = tab.key === "all" ? packages.length : packages.filter((p) => p.status === tab.key).length;
+              const count =
+                tab.key === "all" ? orderClaims.length : orderClaims.filter((o) => o.status === tab.key).length;
               const isActive = filter === tab.key;
               return (
                 <button
@@ -201,7 +203,9 @@ export function ClaimsPage() {
                 >
                   {tab.icon(14)}
                   {tab.label}
-                  <span className={`dpmn-badge ${tab.key === "claimable" && count > 0 ? "dpmn-badge-highlight" : "dpmn-badge-neutral"} ${styles.tabBadge}`}>
+                  <span
+                    className={`dpmn-badge ${tab.key === "claimable" && count > 0 ? "dpmn-badge-highlight" : "dpmn-badge-neutral"} ${styles.tabBadge}`}
+                  >
                     {count}
                   </span>
                   {isActive && <span className={styles.tabUnderline} />}
@@ -212,7 +216,7 @@ export function ClaimsPage() {
 
           {error && <p className={`dpmn-supporting-text ${styles.centered}`}>{error}</p>}
 
-          {isLoading && !error && <p className={`dpmn-supporting-text ${styles.centered}`}>Loading your packages…</p>}
+          {isLoading && !error && <p className={`dpmn-supporting-text ${styles.centered}`}>Loading your orders…</p>}
 
           {!isLoading && !error && filtered.length === 0 && (
             <div className={styles.emptyState}>
@@ -226,9 +230,9 @@ export function ClaimsPage() {
 
           {!isLoading && !error && filtered.length > 0 && (
             <div className={styles.grid}>
-              {filtered.map((pkg, index) => (
-                <div key={pkg.shipmentId} className={styles.gridItem} style={{ animationDelay: `${index * 55}ms` }}>
-                  <PackageCard pkg={pkg} onClaim={setClaimingShipmentId} onHover={setHoveredCardColor} />
+              {filtered.map((order, index) => (
+                <div key={order.shipmentId} className={styles.gridItem} style={{ animationDelay: `${index * 55}ms` }}>
+                  <OrderClaimCard order={order} onClaim={setClaimingShipmentId} onHover={setHoveredCardColor} />
                 </div>
               ))}
             </div>
@@ -243,8 +247,8 @@ export function ClaimsPage() {
         </main>
       </BackgroundStickers>
 
-      {claimingPkg && (
-        <ClaimModal pkg={claimingPkg} onClose={handleClaimSuccess} onError={handleClaimError} />
+      {claimingOrder && (
+        <OrderClaimModal order={claimingOrder} onClose={handleClaimSuccess} onError={handleClaimError} />
       )}
 
       <ToastStack toasts={toasts} />

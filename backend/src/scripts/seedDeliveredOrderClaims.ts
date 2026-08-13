@@ -85,7 +85,7 @@ const FALLBACK_ADDRESS: Address = {
 	zip: '94105',
 };
 
-async function seedDeliveredPackageClaims(): Promise<void> {
+async function seedDeliveredOrderClaims(): Promise<void> {
 	await mongoose.connect(DATABASE_URL);
 
 	try {
@@ -148,7 +148,7 @@ async function seedDeliveredPackageClaims(): Promise<void> {
 	}
 }
 
-seedDeliveredPackageClaims().catch((error: unknown) => {
-	console.error('Failed to seed delivered package claims:', error);
+seedDeliveredOrderClaims().catch((error: unknown) => {
+	console.error('Failed to seed delivered order claims:', error);
 	process.exit(1);
 });

@@ -3,12 +3,12 @@ import { UserModel } from "../models/user";
 import { OrderModel } from "../models/orderModel";
 import { ShipmentModel, type ShipmentDocument } from "../models/shipment";
 import { ProductModel, type ProductDocument } from "../models/productModel";
-import type { PackageClaimStatus } from "../types/shipment";
+import type { OrderClaimStatus } from "../types/shipment";
 import { ensureDeliveryFieldsPersisted } from "./shipmentService";
 import { addExperience } from "./userCurrencyService";
 import { HttpError } from "../utils/httpError";
 
-export interface PackageClaimView {
+export interface OrderClaimView {
   shipmentId: string;
   orderId: string;
   trackingNumber: string;
@@ -20,7 +20,7 @@ export interface PackageClaimView {
   claimWindowExpiresAt: Date;
   claimedAt: Date | null;
   rewardXp: number;
-  status: PackageClaimStatus;
+  status: OrderClaimStatus;
 }
 
 function validateUserId(userId: string): Types.ObjectId {
@@ -33,7 +33,7 @@ function validateUserId(userId: string): Types.ObjectId {
 // Derived, never stored — mirrors how shipment status itself is derived from
 // route timestamps rather than cached, so the answer is correct no matter
 // when it's asked, with no background job keeping it fresh.
-function deriveClaimStatus(shipment: ShipmentDocument, now: Date): PackageClaimStatus {
+function deriveClaimStatus(shipment: ShipmentDocument, now: Date): OrderClaimStatus {
   if (!shipment.deliveredAt) {
     return "not_yet_delivered";
   }
@@ -55,12 +55,12 @@ async function getProductMap(shipments: ShipmentDocument[]): Promise<Map<string,
   return new Map(products.map((product) => [product.id, product]));
 }
 
-function toPackageClaimView(
+function toOrderClaimView(
   shipment: ShipmentDocument,
   orderId: string,
   product: ProductDocument | undefined,
   now: Date,
-): PackageClaimView {
+): OrderClaimView {
   return {
     shipmentId: shipment.id,
     orderId,
@@ -77,10 +77,10 @@ function toPackageClaimView(
   };
 }
 
-// Lists every delivered package across all of this user's orders — claimable,
-// claimed, and expired alike. Not-yet-delivered shipments are excluded
-// entirely; they aren't part of Package Claim yet.
-export async function listPackageClaims(userId: string): Promise<PackageClaimView[]> {
+// Lists every delivered shipment across all of this user's orders —
+// claimable, claimed, and expired alike. Not-yet-delivered shipments are
+// excluded entirely; they aren't part of Order Claim yet.
+export async function listOrderClaims(userId: string): Promise<OrderClaimView[]> {
   const validUserId = validateUserId(userId);
   const userExists = await UserModel.exists({ _id: validUserId });
   if (!userExists) {
@@ -108,25 +108,25 @@ export async function listPackageClaims(userId: string): Promise<PackageClaimVie
   const productMap = await getProductMap(entries.map((entry) => entry.shipment));
 
   return entries
-    .map(({ shipment, orderId }) => toPackageClaimView(shipment, orderId, productMap.get(shipment.productId.toString()), now))
+    .map(({ shipment, orderId }) => toOrderClaimView(shipment, orderId, productMap.get(shipment.productId.toString()), now))
     .sort((a, b) => b.deliveredAt.getTime() - a.deliveredAt.getTime());
 }
 
-export async function claimPackage(userId: string, shipmentId: string): Promise<PackageClaimView & { xpGained: number }> {
+export async function claimOrder(userId: string, shipmentId: string): Promise<OrderClaimView & { xpGained: number }> {
   const validUserId = validateUserId(userId);
 
   if (!Types.ObjectId.isValid(shipmentId)) {
     throw new HttpError(400, "Invalid shipment id.");
   }
-  
+
   const order = await OrderModel.findOne({ userId: validUserId, shipments: shipmentId }).exec();
   if (!order) {
-    throw new HttpError(404, "Package not found.");
+    throw new HttpError(404, "Order not found.");
   }
 
   const shipment = await ShipmentModel.findById(shipmentId).exec();
   if (!shipment) {
-    throw new HttpError(404, "Package not found.");
+    throw new HttpError(404, "Order not found.");
   }
 
   const now = new Date();
@@ -134,7 +134,7 @@ export async function claimPackage(userId: string, shipmentId: string): Promise<
   const status = deriveClaimStatus(updated, now);
 
   if (status !== "claimable") {
-    throw new HttpError(409, `Package is not currently claimable (status: ${status}).`);
+    throw new HttpError(409, `Order is not currently claimable (status: ${status}).`);
   }
 
   // Atomic guard against a double-claim race (e.g. a double-click firing two
@@ -147,14 +147,14 @@ export async function claimPackage(userId: string, shipmentId: string): Promise<
   ).exec();
 
   if (!claimed) {
-    throw new HttpError(409, "Package has already been claimed.");
+    throw new HttpError(409, "Order has already been claimed.");
   }
 
   const rewardXp = claimed.claimRewardXp ?? 0;
   await addExperience(userId, rewardXp);
 
   const productMap = await getProductMap([claimed]);
-  const view = toPackageClaimView(claimed, order.orderId, productMap.get(claimed.productId.toString()), now);
+  const view = toOrderClaimView(claimed, order.orderId, productMap.get(claimed.productId.toString()), now);
 
   return { ...view, xpGained: rewardXp };
 }

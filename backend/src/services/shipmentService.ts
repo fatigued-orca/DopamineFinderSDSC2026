@@ -13,7 +13,7 @@ const MAX_SHIP_DELAY_MS = 1000 * 60 * 60 * 10; // 10 hours after checkout
 const MIN_TRANSIT_DAYS = 1;
 const MAX_TRANSIT_DAYS = 3;
 
-// Package Claim: how long after delivery a user has to claim their XP
+// Order Claim: how long after delivery a user has to claim their XP
 // reward, and how that reward is sized. Kept comfortably under the level-1
 // XP threshold (100 XP) so a single claim gives visible progress without
 // letting one big-ticket order blow through several levels at once.
@@ -174,7 +174,7 @@ const TRACKING_NUMBER_PATTERN = /^DPMN-[A-Z0-9]{10}$/i;
 
 // The one-time "just became delivered" transition: persists deliveredAt
 // (estimatedDeliveryAt plus a few minutes of offset, so it doesn't read as an
-// exact clock match) and opens the Package Claim
+// exact clock match) and opens the Order Claim
 // window (claimWindowExpiresAt, claimRewardXp). Safe to call on every read —
 // a no-op once deliveredAt is already set. Anchoring claimWindowExpiresAt to
 // the persisted deliveredAt (a real historical instant, not "now") means the

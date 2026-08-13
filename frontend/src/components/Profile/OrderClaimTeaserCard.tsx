@@ -1,19 +1,19 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { getMyPackageClaims } from "../../api/packageClaims";
+import { getMyOrderClaims } from "../../api/orderClaims";
 
-type ClaimsTeaserCardProps = {
+type OrderClaimTeaserCardProps = {
   onHoverChange?: (isHovered: boolean) => void;
 };
 
-export default function ClaimsTeaserCard({ onHoverChange }: ClaimsTeaserCardProps) {
+export default function OrderClaimTeaserCard({ onHoverChange }: OrderClaimTeaserCardProps) {
   const [claimableCount, setClaimableCount] = useState(0);
   const [xpAvailable, setXpAvailable] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
 
-    getMyPackageClaims()
+    getMyOrderClaims()
       .then((claims) => {
         if (cancelled) return;
         const claimable = claims.filter((claim) => claim.status === "claimable");
@@ -35,18 +35,18 @@ export default function ClaimsTeaserCard({ onHoverChange }: ClaimsTeaserCardProp
 
   return (
     <article
-      className="dpmn-card dpmn-card-padded dpmn-card-gold dpmn-card-playful card-3 claims-teaser-card"
+      className="dpmn-card dpmn-card-padded dpmn-card-gold dpmn-card-playful card-3 order-claim-teaser-card"
       onMouseEnter={() => onHoverChange?.(true)}
       onMouseLeave={() => onHoverChange?.(false)}
     >
-      <div className="claims-teaser-text">
-        <p className="dpmn-eyebrow dpmn-eyebrow-gold">Package Claim</p>
+      <div className="order-claim-teaser-text">
+        <p className="dpmn-eyebrow dpmn-eyebrow-gold">Order Claim</p>
         <h3>
-          {claimableCount} package{claimableCount > 1 ? "s" : ""} ready to claim — +{xpAvailable} XP available
+          {claimableCount} order{claimableCount > 1 ? "s" : ""} ready to claim — +{xpAvailable} XP available
         </h3>
       </div>
 
-      <Link to="/claims" className="dpmn-button dpmn-button-primary claims-teaser-button">
+      <Link to="/claims" className="dpmn-button dpmn-button-primary order-claim-teaser-button">
         Claim now
       </Link>
     </article>
