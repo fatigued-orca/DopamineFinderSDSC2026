@@ -51,7 +51,6 @@ export function GamesPage (){
             />
             {isDailyCardFlipOpen ? (
               <DailyCardFlip
-                userId={user.id}
                 onMouseEnter={() => setHoveredCardColor(DPMNcoloring.violet)}
                 onMouseLeave={() => setHoveredCardColor(null)}
               />
