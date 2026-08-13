@@ -87,33 +87,6 @@
   text-overflow: ellipsis;
 }
 
-.gifterRow {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin-top: 6px;
-}
-
-.gifterAvatar {
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  flex-shrink: 0;
-  background: var(--dpmn-pink);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 9px;
-  font-weight: 800;
-  color: #fff;
-}
-
-.gifterName {
-  font-size: 0.75rem;
-  font-weight: 600;
-  color: var(--dpmn-pink);
-}
-
 .footer {
   margin-top: auto;
   padding-top: 14px;
@@ -152,17 +125,9 @@
   background: var(--dpmn-gold);
 }
 
-.pulseDotPink {
-  background: var(--dpmn-pink);
-}
-
 .countdownText {
   font-size: 0.8rem;
   font-weight: 600;
-}
-
-.countdownGold {
-  color: var(--dpmn-gold);
 }
 
 .countdownPink {

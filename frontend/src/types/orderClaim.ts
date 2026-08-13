@@ -16,10 +16,6 @@ export interface OrderClaimView {
   claimedAt: string | null;
   rewardXp: number;
   status: OrderClaimStatus;
-  // Not populated by the backend — reserved for a future gifting feature
-  isGift?: boolean;
-  gifterName?: string;
-  gifterAvatar?: string;
 }
 
 export interface ClaimOrderResult extends OrderClaimView {

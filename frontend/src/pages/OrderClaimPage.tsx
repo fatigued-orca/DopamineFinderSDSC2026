@@ -9,7 +9,7 @@ import { LoginRequiredCard } from "../components/LoginRequiredCard";
 import { Navbar } from "../components/Navbar";
 import { OrderClaimCard } from "../components/OrderClaimCard";
 import { ToastStack, useToast } from "../components/Toast";
-import { BoxIcon, CheckCircleIcon, GiftIcon, GridIcon, XCircleIcon, ZapIcon } from "../components/icons";
+import { BoxIcon, CheckCircleIcon, GridIcon, XCircleIcon, ZapIcon } from "../components/icons";
 import { useCurrentUser } from "../hooks/useCurrentUser";
 import { DPMNcoloring } from "../lib/dpmncoloring";
 import type { ClaimAllOrdersResult, ClaimOrderResult, OrderClaimStatus, OrderClaimView } from "../types/orderClaim";
@@ -67,7 +67,6 @@ export function OrderClaimPage() {
   const claimingOrder = orderClaims.find((o) => o.shipmentId === claimingShipmentId) ?? null;
 
   const xpAvailable = claimable.reduce((sum, o) => sum + o.rewardXp, 0);
-  const giftsWaiting = claimable.filter((o) => o.isGift).length;
   const xpForfeited = expired.reduce((sum, o) => sum + o.rewardXp, 0);
 
   function handleClaimSuccess(result: ClaimOrderResult) {
@@ -177,22 +176,6 @@ export function OrderClaimPage() {
                     </p>
                   </div>
                 </div>
-
-                {giftsWaiting > 0 && (
-                  <div className={styles.pill} style={{ "--pill-accent": DPMNcoloring.pink } as React.CSSProperties}>
-                    <span style={{ color: DPMNcoloring.pink }}>
-                      <GiftIcon color="currentColor" size={28} />
-                    </span>
-                    <div>
-                      <p className={styles.pillLabel} style={{ color: "#a60047" }}>
-                        Gifts waiting
-                      </p>
-                      <p className={styles.pillValue} style={{ color: DPMNcoloring.pink }}>
-                        {giftsWaiting}
-                      </p>
-                    </div>
-                  </div>
-                )}
 
                 {expired.length > 0 && (
                   <div className={`${styles.pill} ${styles.pillMuted}`}>

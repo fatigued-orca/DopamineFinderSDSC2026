@@ -4,7 +4,7 @@ import { claimOrder } from "../api/orderClaims";
 import { ApiError } from "../api/client";
 import { DPMNcoloring } from "../lib/dpmncoloring";
 import type { ClaimOrderResult, OrderClaimView } from "../types/orderClaim";
-import { GiftIcon, SparklesIcon, ZapIcon } from "./icons";
+import { SparklesIcon, ZapIcon } from "./icons";
 import styles from "./OrderClaimModal.module.css";
 
 function fireConfetti() {
@@ -67,24 +67,14 @@ export function OrderClaimModal({ order, onClose, onError }: OrderClaimModalProp
     );
   }
 
-  const isGift = Boolean(order.isGift);
-
   return (
     <div className={styles.overlay} onClick={() => onClose(result)}>
       <div className={`${styles.panel} dpmn-rainbow-border`} onClick={(event) => event.stopPropagation()}>
-        <div className={styles.iconWrap} style={{ color: isGift ? DPMNcoloring.pink : DPMNcoloring.lime }}>
-          {isGift ? <GiftIcon color="currentColor" size={52} /> : <ZapIcon color="currentColor" size={52} />}
+        <div className={styles.iconWrap} style={{ color: DPMNcoloring.lime }}>
+          <ZapIcon color="currentColor" size={52} />
         </div>
 
-        <p className={`dpmn-eyebrow ${isGift ? "dpmn-eyebrow-pink" : "dpmn-eyebrow-lime"} ${styles.eyebrow}`}>
-          {isGift ? "Gift Claimed!" : "Order Claimed!"}
-        </p>
-
-        {isGift && order.gifterName && (
-          <p className={`dpmn-supporting-text ${styles.gifterLine}`}>
-            Sent by <strong style={{ color: DPMNcoloring.pink }}>{order.gifterName}</strong>
-          </p>
-        )}
+        <p className={`dpmn-eyebrow dpmn-eyebrow-lime ${styles.eyebrow}`}>Order Claimed!</p>
 
         <h2 className={styles.title}>{order.productName}</h2>
         <p className={`dpmn-supporting-text ${styles.meta}`}>

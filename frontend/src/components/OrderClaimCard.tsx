@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import type { OrderClaimView } from "../types/orderClaim";
 import { DPMNcoloring } from "../lib/dpmncoloring";
 import { formatCountdown } from "../lib/pacificCountdown";
-import { BoxIcon, CheckCircleIcon, ClockIcon, GiftIcon, XCircleIcon, ZapIcon } from "./icons";
+import { BoxIcon, CheckCircleIcon, ClockIcon, XCircleIcon, ZapIcon } from "./icons";
 import styles from "./OrderClaimCard.module.css";
 
 const URGENT_THRESHOLD_MS = 6 * 60 * 60 * 1000;
@@ -33,24 +33,14 @@ export function OrderClaimCard({ order, onClaim, onHover }: OrderClaimCardProps)
   const msLeft = deadline - now;
   const urgent = order.status === "claimable" && msLeft < URGENT_THRESHOLD_MS;
 
-  const accentColor = order.isGift
-    ? DPMNcoloring.pink
-    : order.status === "claimable"
-      ? DPMNcoloring.gold
-      : order.status === "claimed"
-        ? DPMNcoloring.lime
-        : DPMNcoloring.blue;
+  const accentColor =
+    order.status === "claimable" ? DPMNcoloring.gold : order.status === "claimed" ? DPMNcoloring.lime : DPMNcoloring.blue;
 
   // Same border+shadow app.css already defines per color (.dpmn-card-pink,
   // .dpmn-card-gold, etc.) instead of re-deriving "2px solid + 4px 4px 0"
   // from the raw hex above.
-  const accentClass = order.isGift
-    ? "dpmn-card-pink"
-    : order.status === "claimable"
-      ? "dpmn-card-gold"
-      : order.status === "claimed"
-        ? "dpmn-card-lime"
-        : "dpmn-card-blue";
+  const accentClass =
+    order.status === "claimable" ? "dpmn-card-gold" : order.status === "claimed" ? "dpmn-card-lime" : "dpmn-card-blue";
 
   return (
     <div
@@ -72,19 +62,14 @@ export function OrderClaimCard({ order, onClaim, onHover }: OrderClaimCardProps)
             <div className={styles.titleRow}>
               <h4 className={order.status === "expired" ? styles.titleExpired : undefined}>{order.productName}</h4>
 
-              {order.status === "claimable" &&
-                (order.isGift ? (
-                  <span className="dpmn-badge dpmn-badge-pink">
-                    <GiftIcon color="currentColor" size={11} /> Gift
-                  </span>
-                ) : (
-                  <span className="dpmn-badge dpmn-badge-warning">
-                    <ClockIcon color="currentColor" size={11} /> {urgent ? "Urgent" : "Ready"}
-                  </span>
-                ))}
+              {order.status === "claimable" && (
+                <span className="dpmn-badge dpmn-badge-warning">
+                  <ClockIcon color="currentColor" size={11} /> {urgent ? "Urgent" : "Ready"}
+                </span>
+              )}
               {order.status === "claimed" && (
                 <span className="dpmn-badge dpmn-badge-success">
-                  <CheckCircleIcon color="currentColor" size={11} /> {order.isGift ? "Gift Claimed" : "Claimed"}
+                  <CheckCircleIcon color="currentColor" size={11} /> Claimed
                 </span>
               )}
               {order.status === "expired" && (
@@ -100,13 +85,6 @@ export function OrderClaimCard({ order, onClaim, onHover }: OrderClaimCardProps)
           <p className="dpmn-supporting-text dpmn-mono">Order #{order.orderId}</p>
           <p className="dpmn-supporting-text dpmn-mono">Tracking #{order.trackingNumber}</p>
           <p className="dpmn-supporting-text">Delivered {formatRelative(order.deliveredAt)}</p>
-
-          {order.isGift && order.gifterName && (
-            <div className={styles.gifterRow}>
-              <span className={styles.gifterAvatar}>{order.gifterAvatar}</span>
-              <span className={styles.gifterName}>Gift from {order.gifterName}</span>
-            </div>
-          )}
         </div>
 
         {order.status === "claimable" && (
@@ -116,10 +94,8 @@ export function OrderClaimCard({ order, onClaim, onHover }: OrderClaimCardProps)
                 <ZapIcon color="#e85601" size={15} /> +{order.rewardXp} XP
               </span>
               <div className={styles.countdownLine}>
-                <span className={`${styles.pulseDot} ${order.isGift ? styles.pulseDotPink : styles.pulseDotGold}`} />
-                <span
-                  className={`dpmn-mono ${styles.countdownText} ${order.isGift ? styles.countdownGold : styles.countdownPink}`}
-                >
+                <span className={`${styles.pulseDot} ${styles.pulseDotGold}`} />
+                <span className={`dpmn-mono ${styles.countdownText} ${styles.countdownPink}`}>
                   {formatCountdown(Math.max(0, msLeft))} left
                 </span>
               </div>
@@ -127,18 +103,10 @@ export function OrderClaimCard({ order, onClaim, onHover }: OrderClaimCardProps)
 
             <button
               type="button"
-              className={`dpmn-button dpmn-button-small dpmn-button-pill ${order.isGift ? "dpmn-button-gold" : "dpmn-button-pink"} ${styles.claimButton}`}
+              className={`dpmn-button dpmn-button-small dpmn-button-pill dpmn-button-pink ${styles.claimButton}`}
               onClick={() => onClaim(order.shipmentId)}
             >
-              {order.isGift ? (
-                <>
-                  <GiftIcon color="currentColor" size={15} /> CLAIM GIFT
-                </>
-              ) : (
-                <>
-                  <ZapIcon color="currentColor" size={15} /> CLAIM
-                </>
-              )}
+              <ZapIcon color="currentColor" size={15} /> CLAIM
             </button>
           </div>
         )}
@@ -156,8 +124,7 @@ export function OrderClaimCard({ order, onClaim, onHover }: OrderClaimCardProps)
           <div className={styles.footer}>
             <p className={`dpmn-supporting-text ${styles.expiredLine}`}>
               <XCircleIcon color="currentColor" size={13} />
-              {order.isGift ? `Gift from ${order.gifterName} — ` : "Reward forfeited — "}
-              <span className={styles.strikethrough}>{order.rewardXp} XP lost</span>
+              Reward forfeited — <span className={styles.strikethrough}>{order.rewardXp} XP lost</span>
             </p>
           </div>
         )}
