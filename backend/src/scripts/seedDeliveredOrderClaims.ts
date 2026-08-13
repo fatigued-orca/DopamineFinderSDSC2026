@@ -8,7 +8,9 @@ import { generateRoute, generateTrackingNumber, pickCourier } from '../utils/rou
 import { generateOrderId } from '../services/orderService';
 import type { Address } from '../types/address';
 
-const TARGET_USER_EMAIL = 'avalon@gmail.com';
+// npm run seed:delivered-order-claims -- someone@example.com
+// Falls back to avalon@gmail.com if no email is passed.
+const TARGET_USER_EMAIL = process.argv[2] ?? 'avalon@gmail.com';
 const ORDER_COUNT = 5;
 
 
