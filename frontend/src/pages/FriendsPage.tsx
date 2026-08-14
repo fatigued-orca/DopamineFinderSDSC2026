@@ -290,7 +290,7 @@ export function FriendsPage() {
                         <strong className={styles.friendPreviewName}>{friend.name ?? "DPMN Friend"}</strong>
                         <span className={styles.friendPreviewDuration}>
                           Friends for{" "}
-                          {Math.max(1, Math.floor((Date.now() - new Date(friend.friendedAt).getTime()) / (1000 * 60 * 60 * 24)))}{" "}
+                          {Math.max(0, Math.floor((Date.now() - new Date(friend.friendedAt).getTime()) / (1000 * 60 * 60 * 24)))}{" "}
                           days
                         </span>
                       </div>
