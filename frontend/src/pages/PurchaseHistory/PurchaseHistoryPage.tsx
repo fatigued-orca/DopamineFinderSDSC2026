@@ -12,7 +12,7 @@ import "./PurchaseHistoryPage.css";
 
 const API_BASE_URL = "http://localhost:4000/api/purchase-history";
 
-const ORDERS_PER_PAGE = 5;
+const ITEMS_PER_PAGE = 5;
 
 export default function PurchaseHistoryPage() {
     const navigate = useNavigate();
@@ -25,6 +25,8 @@ export default function PurchaseHistoryPage() {
     const [hoveredCardColor, setHoveredCardColor] = useState<string | null>(null);
     const [giftsReceived, setGiftsReceived] = useState<GiftView[]>([]);
     const [giftsSent, setGiftsSent] = useState<GiftView[]>([]);
+    const [giftsReceivedPage, setGiftsReceivedPage] = useState(1);
+    const [giftsSentPage, setGiftsSentPage] = useState(1);
 
     // Kept independent of the orders fetch above — gifts aren't orders, and a
     // hiccup fetching them shouldn't take down the rest of the page.
@@ -104,12 +106,32 @@ export default function PurchaseHistoryPage() {
 
   const totalPages = Math.max(
     1,
-    Math.ceil(filteredOrders.length / ORDERS_PER_PAGE),
+    Math.ceil(filteredOrders.length / ITEMS_PER_PAGE),
   );
 
   const visibleOrders = filteredOrders.slice(
-    (currentPage - 1) * ORDERS_PER_PAGE,
-    currentPage * ORDERS_PER_PAGE,
+    (currentPage - 1) * ITEMS_PER_PAGE,
+    currentPage * ITEMS_PER_PAGE,
+  );
+
+  const totalGiftsReceivedPages = Math.max(
+    1,
+    Math.ceil(giftsReceived.length / ITEMS_PER_PAGE),
+  );
+
+  const visibleGiftsReceived = giftsReceived.slice(
+    (giftsReceivedPage - 1) * ITEMS_PER_PAGE,
+    giftsReceivedPage * ITEMS_PER_PAGE,
+  );
+
+  const totalGiftsSentPages = Math.max(
+    1,
+    Math.ceil(giftsSent.length / ITEMS_PER_PAGE),
+  );
+
+  const visibleGiftsSent = giftsSent.slice(
+    (giftsSentPage - 1) * ITEMS_PER_PAGE,
+    giftsSentPage * ITEMS_PER_PAGE,
   );
 
   useEffect(() => {
@@ -121,6 +143,18 @@ export default function PurchaseHistoryPage() {
       setCurrentPage(totalPages);
     }
   }, [currentPage, totalPages]);
+
+  useEffect(() => {
+    if (giftsReceivedPage > totalGiftsReceivedPages) {
+      setGiftsReceivedPage(totalGiftsReceivedPages);
+    }
+  }, [giftsReceivedPage, totalGiftsReceivedPages]);
+
+  useEffect(() => {
+    if (giftsSentPage > totalGiftsSentPages) {
+      setGiftsSentPage(totalGiftsSentPages);
+    }
+  }, [giftsSentPage, totalGiftsSentPages]);
 
   function goToPreviousPage() {
     setCurrentPage((previousPage) => Math.max(1, previousPage - 1));
@@ -384,6 +418,16 @@ export default function PurchaseHistoryPage() {
         </div>
       </section>
 
+      {filteredOrders.length > 0 && (
+        <PaginationNav
+          currentPage={currentPage}
+          totalPages={totalPages}
+          onPrevious={goToPreviousPage}
+          onNext={goToNextPage}
+          ariaLabel="Purchase history pages"
+        />
+      )}
+
       {giftsReceived.length > 0 && (
         <section className="gifts-panel-card dpmn-card dpmn-card-pink dpmn-card-playful card-2 scale-small">
           <header className="orders-card-heading">
@@ -398,11 +442,21 @@ export default function PurchaseHistoryPage() {
           </header>
 
           <div className="gifts-panel-list">
-            {giftsReceived.map((gift) => (
+            {visibleGiftsReceived.map((gift) => (
               <GiftRow key={gift.id} gift={gift} direction="received" />
             ))}
           </div>
         </section>
+      )}
+
+      {giftsReceived.length > 0 && (
+        <PaginationNav
+          currentPage={giftsReceivedPage}
+          totalPages={totalGiftsReceivedPages}
+          onPrevious={() => setGiftsReceivedPage((page) => Math.max(1, page - 1))}
+          onNext={() => setGiftsReceivedPage((page) => Math.min(totalGiftsReceivedPages, page + 1))}
+          ariaLabel="Gifts received pages"
+        />
       )}
 
       {giftsSent.length > 0 && (
@@ -419,46 +473,71 @@ export default function PurchaseHistoryPage() {
           </header>
 
           <div className="gifts-panel-list">
-            {giftsSent.map((gift) => (
+            {visibleGiftsSent.map((gift) => (
               <GiftRow key={gift.id} gift={gift} direction="sent" />
             ))}
           </div>
         </section>
       )}
 
-      {filteredOrders.length > 0 && totalPages > 1 && (
-        <nav
-          className="history-pagination"
-          aria-label="Purchase history pages"
-        >
-          <button
-            type="button"
-            className="pagination-button pagination-navigation-button"
-            disabled={currentPage === 1}
-            onClick={goToPreviousPage}
-          >
-            Previous
-          </button>
-
-          <span
-            className="pagination-page-status"
-            aria-live="polite"
-            aria-atomic="true"
-          >
-            Page {currentPage} of {totalPages}
-          </span>
-
-          <button
-            type="button"
-            className="pagination-button pagination-navigation-button"
-            disabled={currentPage === totalPages}
-            onClick={goToNextPage}
-          >
-            Next
-          </button>
-        </nav>
+      {giftsSent.length > 0 && (
+        <PaginationNav
+          currentPage={giftsSentPage}
+          totalPages={totalGiftsSentPages}
+          onPrevious={() => setGiftsSentPage((page) => Math.max(1, page - 1))}
+          onNext={() => setGiftsSentPage((page) => Math.min(totalGiftsSentPages, page + 1))}
+          ariaLabel="Gifts sent pages"
+        />
       )}
     </PurchaseHistoryPageFrame>
+  );
+}
+
+function PaginationNav({
+  currentPage,
+  totalPages,
+  onPrevious,
+  onNext,
+  ariaLabel,
+}: {
+  currentPage: number;
+  totalPages: number;
+  onPrevious: () => void;
+  onNext: () => void;
+  ariaLabel: string;
+}) {
+  if (totalPages <= 1) {
+    return null;
+  }
+
+  return (
+    <nav className="history-pagination" aria-label={ariaLabel}>
+      <button
+        type="button"
+        className="pagination-button pagination-navigation-button"
+        disabled={currentPage === 1}
+        onClick={onPrevious}
+      >
+        Previous
+      </button>
+
+      <span
+        className="pagination-page-status"
+        aria-live="polite"
+        aria-atomic="true"
+      >
+        Page {currentPage} of {totalPages}
+      </span>
+
+      <button
+        type="button"
+        className="pagination-button pagination-navigation-button"
+        disabled={currentPage === totalPages}
+        onClick={onNext}
+      >
+        Next
+      </button>
+    </nav>
   );
 }
 
