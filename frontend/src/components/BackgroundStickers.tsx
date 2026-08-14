@@ -264,23 +264,33 @@ function StickerEl({
 
 // Bundles the whole decorative backdrop so any page can get all three just by wrapping its content.
 // The sky and clouds are on by default; pages that manage their own background, can pass `showSky={false}` to opt out.
+//
+// `mode` controls how the cloud layer is positioned:
+//  - "fixed" (default): clouds are position:fixed, so they cover the whole
+//    viewport for as long as this component stays mounted — correct when a
+//    page wraps its entire body in BackgroundStickers (Profile, Games, Friends).
+//  - "scoped": clouds are position:absolute relative to this wrapper instead,
+//    so they scroll away with it and stay clipped to just this section —
+//    for wrapping a sub-section of an otherwise plain page (e.g. LandingPage).
 export function BackgroundStickers({
   isDark,
   showSky = true,
   hoverColor,
+  mode = "fixed",
   children,
 }: {
   isDark: boolean;
   showSky?: boolean;
   hoverColor?: string | null;
+  mode?: "fixed" | "scoped";
   children: ReactNode;
 }) {
   const skyStyle = showSky ? { background: skyBackground(SKY_BASE_COLOR) } : undefined;
   const cloudTint = hoverColor ?? CLOUD_TINT_DEFAULT;
 
   return (
-    <div className={styles.stickersWrap} style={skyStyle}>
-      <div className="pointer-events-none overflow-hidden" style={{ position: "fixed", inset: 0 }}>
+    <div className={`${styles.stickersWrap} ${mode === "scoped" ? styles.scoped : styles.fixedFill}`} style={skyStyle}>
+      <div className="pointer-events-none overflow-hidden" style={{ position: mode === "fixed" ? "fixed" : "absolute", inset: 0 }}>
         {CLOUDS.map((c, i) => (
           <motion.div
             key={i}
