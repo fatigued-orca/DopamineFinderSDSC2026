@@ -16,6 +16,7 @@ export interface RegisterUserInput {
     orders: string[];
     currencyBalance: number;
     experience: number;
+    level: number;
     createdAt: Date;
     updatedAt: Date;
   }

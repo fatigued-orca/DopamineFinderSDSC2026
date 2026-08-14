@@ -57,7 +57,7 @@ export async function recordScavengerHuntCompletion(userId: string, challengeId:
       ScavengerHuntId: new Types.ObjectId(challengeId)
     });
 
-    await addExperience(userId, expReward); // Add 100 XP to the user for completing the scavenger hunt challenge
+    await addExperience(userId, expReward, 'scavenger_hunt');
 
     //true return means the completion is not a duplicate and was successfully recorded
     return true;

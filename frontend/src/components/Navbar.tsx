@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { getCart } from "../api/cart";
 import { getCurrencyBalance } from "../api/currency";
+import { getLevelProgress, type LevelProgress } from "../api/leveling";
 import styles from "./Navbar.module.css";
 import { CartIcon, CloseIcon, HeartIcon, HomeIcon, JoystickIcon, MenuIcon, UsersIcon } from "./icons";
 import { useCurrentUser } from "../hooks/useCurrentUser";
@@ -37,6 +38,8 @@ export function Navbar({ activeItem = "Profile" }: NavbarProps) {
   const accountMenuRef = useRef<HTMLDivElement>(null);
   const [currencyBalance, setCurrencyBalance] = useState<number | null>(null);
   const [isCurrencyLoading, setIsCurrencyLoading] = useState(true);
+  const [levelProgress, setLevelProgress] = useState<LevelProgress | null>(null);
+  const [isLevelLoading, setIsLevelLoading] = useState(true);
 
   const location = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -90,6 +93,33 @@ export function Navbar({ activeItem = "Profile" }: NavbarProps) {
       })
       .finally(() => {
         if (!cancelled) setIsCurrencyLoading(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [user]);
+
+  // Level progress is per-account too, same fetch/clear pattern as currency.
+  useEffect(() => {
+    if (!user) {
+      setLevelProgress(null);
+      setIsLevelLoading(false);
+      return;
+    }
+
+    let cancelled = false;
+    setIsLevelLoading(true);
+
+    void getLevelProgress()
+      .then((progress) => {
+        if (!cancelled) setLevelProgress(progress);
+      })
+      .catch(() => {
+        if (!cancelled) setLevelProgress(null);
+      })
+      .finally(() => {
+        if (!cancelled) setIsLevelLoading(false);
       });
 
     return () => {
@@ -191,6 +221,24 @@ export function Navbar({ activeItem = "Profile" }: NavbarProps) {
         </button>
 
         <div className={styles.navRight}>
+          {user && (
+            <div className={styles.levelBadge} tabIndex={0} aria-label="Level">
+              <span className={styles.levelSymbol}>Lv</span>
+              {isLevelLoading ? (
+                <span className={styles.currencySkeleton} aria-hidden="true" />
+              ) : (
+                <span className={styles.levelValue}>{levelProgress?.level ?? 1}</span>
+              )}
+              {!isLevelLoading && levelProgress && (
+                <div className={styles.levelTooltip} role="tooltip">
+                  {levelProgress.currentLevelXp.toLocaleString()} / {levelProgress.xpToNextLevel.toLocaleString()} XP
+                  <br />
+                  to level {levelProgress.level + 1}
+                </div>
+              )}
+            </div>
+          )}
+
           {user && (
             <div className={styles.currencyBadge} aria-label="Currency balance">
               <span className={styles.currencySymbol}>$</span>

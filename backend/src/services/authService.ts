@@ -5,6 +5,7 @@ import type { RegisterUserInput, LoginUserInput, UserResponse } from '../types/u
 import { sendPasswordResetEmail } from './emailService';
 import { createFriendCode } from './friendService';
 import { HttpError } from '../utils/httpError';
+import { getLevelForExperience } from '../utils/leveling';
 
 const RESET_TOKEN_MINUTES = 30;
 
@@ -25,6 +26,7 @@ function toUserResponse(user: {
     orders: user.orders.map((orderId) => orderId.toString()),
     currencyBalance: user.currencyBalance,
     experience: user.experience,
+    level: getLevelForExperience(user.experience),
     createdAt: user.createdAt,
     updatedAt: user.updatedAt,
   };

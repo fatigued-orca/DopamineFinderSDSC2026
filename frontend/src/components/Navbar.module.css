@@ -255,6 +255,75 @@
   }
 }
 
+/* Level badge — sits left of the currency badge and shows the authenticated
+   user's level, fetched via GET /level. Hover/focus reveals a tooltip with
+   XP progress toward the next level. */
+.levelBadge {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  height: 38px;
+  padding: 0 var(--space-4, 16px);
+  border-radius: 999px;
+  background: rgba(125, 0, 245, 0.1);
+  border: 1.5px solid #7d00f5;
+  color: #5c00b8;
+  font-weight: 800;
+  font-size: 15px;
+  letter-spacing: -0.01em;
+  flex-shrink: 0;
+  white-space: nowrap;
+  cursor: default;
+}
+
+.levelSymbol {
+  opacity: 0.8;
+}
+
+.levelValue {
+  font-variant-numeric: tabular-nums;
+}
+
+.levelTooltip {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  min-width: 150px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: #1a1a1a;
+  color: #ffffff;
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0;
+  line-height: 1.4;
+  text-align: center;
+  box-shadow: 0 12px 28px -8px rgba(0, 0, 0, 0.35);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-4px);
+  transition: opacity 0.15s ease, transform 0.15s ease, visibility 0.15s;
+  pointer-events: none;
+  z-index: 60;
+}
+
+.levelTooltip::after {
+  content: "";
+  position: absolute;
+  bottom: 100%;
+  right: 16px;
+  border: 6px solid transparent;
+  border-bottom-color: #1a1a1a;
+}
+
+.levelBadge:hover .levelTooltip,
+.levelBadge:focus-visible .levelTooltip {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}
+
 .mobileMenu {
   display: none;
 }

@@ -24,6 +24,12 @@ const TIER_ORDER: LeagueTier[] = ["Bronze", "Silver", "Gold", "Platinum", "Emera
 const PROMOTION_ZONE_SHARE = 0.25;
 const DEMOTION_ZONE_SHARE = 0.25;
 
+// Flat lifetime-XP bonus for finishing a week in the promotion zone. Applied
+// directly via $inc (rather than through userCurrencyService.addExperience)
+// to avoid a circular import, since addExperience itself calls
+// recordWeeklyXP below.
+const PROMOTION_XP_BONUS = 200;
+
 async function assertUserExists(userId: string): Promise<UserDocument> {
   if (!Types.ObjectId.isValid(userId)) {
     throw new HttpError(400, "Invalid userId.");
@@ -156,10 +162,13 @@ async function processCohortIfStale(cohort: LeaderboardCohortDocument, currentWe
             : member.currentTier;
 
       return UserModel.findByIdAndUpdate(member._id, {
-        currentTier: nextTier,
-        weeklyXP: 0,
-        lastXPReset: new Date(),
-        currentCohortId: null,
+        $set: {
+          currentTier: nextTier,
+          weeklyXP: 0,
+          lastXPReset: new Date(),
+          currentCohortId: null,
+        },
+        ...(zone === "promotion" ? { $inc: { experience: PROMOTION_XP_BONUS } } : {}),
       }).exec();
     }),
   );

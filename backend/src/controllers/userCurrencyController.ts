@@ -1,7 +1,8 @@
 import type { Request, Response } from 'express';
 import {
   getUserCurrency as serviceGetUserCurrency,
-  getUserExperience as serviceGetUserExperience
+  getUserExperience as serviceGetUserExperience,
+  getUserLevelProgress,
 } from '../services/userCurrencyService';
 import { asyncHandler } from '../utils/asyncHandler';
 import type { AuthenticatedRequest } from '../middleware/requireAuth';
@@ -24,4 +25,11 @@ export const getUserExperiencePoints = asyncHandler(async (request: Request, res
   
   const experience = await serviceGetUserExperience(userId);
   response.json({ experience });
+});
+
+// Get the logged-in user's level and progress toward the next level
+export const getMyLevelProgress = asyncHandler(async (request: Request, response: Response) => {
+  const userId = (request as AuthenticatedRequest).userId;
+  const levelProgress = await getUserLevelProgress(userId);
+  response.json(levelProgress);
 });

@@ -30,7 +30,7 @@ describe('User Currency Service', () => {
     expect(updatedUser?.currencyBalance).toBe(100);
   });
 
-  it('should handle negative currency values (spending)', async () => {
+  it('should not allow negative currency amounts', async () => {
     // Create a test user with initial balance
     const user = await UserModel.create({
       email: 'test2@example.com',
@@ -39,17 +39,16 @@ describe('User Currency Service', () => {
       currencyBalance: 100
     });
 
-    // Spend currency (negative value)
-    const newBalance = await addCurrency(user.id, -50);
-    
-    expect(newBalance).toBe(50);
-    
-    // Verify the user has the updated balance
+    // addCurrency only ever grants; spending currency isn't wired up yet
+    // (no purchase flow calls it with a negative amount), so negative
+    // amounts are rejected rather than silently debited.
+    await expect(addCurrency(user.id, -50)).rejects.toThrow('Currency reward must be a non-negative number.');
+
     const updatedUser = await UserModel.findById(user.id);
-    expect(updatedUser?.currencyBalance).toBe(50);
+    expect(updatedUser?.currencyBalance).toBe(100);
   });
 
-  it('should add experience to user', async () => {
+  it('should add experience to user and report level progress', async () => {
     // Create a test user
     const user = await UserModel.create({
       email: 'test3@example.com',
@@ -58,13 +57,32 @@ describe('User Currency Service', () => {
     });
 
     // Add experience
-    const newExperience = await addExperience(user.id, 50);
-    
-    expect(newExperience).toBe(50);
-    
+    const result = await addExperience(user.id, 50);
+
+    expect(result.levelProgress.experience).toBe(50);
+    expect(result.levelProgress.level).toBe(1);
+    expect(result.leveledUp).toBe(false);
+
     // Verify the user has the updated experience
     const updatedUser = await UserModel.findById(user.id);
     expect(updatedUser?.experience).toBe(50);
+  });
+
+  it('should detect a level-up when enough experience is added', async () => {
+    // Create a test user
+    const user = await UserModel.create({
+      email: 'test3b@example.com',
+      passwordHash: 'hashedPassword3b',
+      name: 'Test User 3b'
+    });
+
+    // Level 1 -> 2 costs 100 XP
+    const result = await addExperience(user.id, 100);
+
+    expect(result.previousLevel).toBe(1);
+    expect(result.levelProgress.level).toBe(2);
+    expect(result.leveledUp).toBe(true);
+    expect(result.levelsGained).toBe(1);
   });
 
   it('should not allow negative experience values', async () => {
