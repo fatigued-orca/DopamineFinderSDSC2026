@@ -1,4 +1,4 @@
-import { useId, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { motion } from "framer-motion";
 import { DPMNcoloring } from "../lib/dpmncoloring";
 import cloudImg from "../assets/cloud.png";
@@ -265,13 +265,21 @@ function StickerEl({
 // Bundles the whole decorative backdrop so any page can get all three just by wrapping its content.
 // The sky and clouds are on by default; pages that manage their own background, can pass `showSky={false}` to opt out.
 //
-// `mode` controls how the cloud layer is positioned:
-//  - "fixed" (default): clouds are position:fixed, so they cover the whole
-//    viewport for as long as this component stays mounted — correct when a
-//    page wraps its entire body in BackgroundStickers (Profile, Games, Friends).
-//  - "scoped": clouds are position:absolute relative to this wrapper instead,
-//    so they scroll away with it and stay clipped to just this section —
-//    for wrapping a sub-section of an otherwise plain page (e.g. LandingPage).
+// The cloud layer is always position:fixed, so it never drifts vertically
+// while scrolling (same as it looks on Profile/Games/Friends) — it's pinned
+// to the viewport, not to the page. `mode` only controls when it's allowed
+// to render:
+//  - "fixed" (default): rendered for as long as this component stays
+//    mounted — correct when a page wraps its entire body in
+//    BackgroundStickers (Profile, Games, Friends), so there's nothing
+//    above/below it for the clouds to bleed onto.
+//  - "scoped": rendered only while this section is actually on screen
+//    (tracked via IntersectionObserver on the wrapper). Since position:fixed
+//    ignores an ancestor's `overflow: hidden` — only `absolute` content gets
+//    clipped that way — simply clipping wouldn't stop the clouds from
+//    covering whatever sits above/below this component, so visibility is
+//    toggled instead (e.g. LandingPage, where the clouds must stay off the
+//    hero/navbar above and the footer below).
 export function BackgroundStickers({
   isDark,
   showSky = true,
@@ -288,9 +296,56 @@ export function BackgroundStickers({
   const skyStyle = showSky ? { background: skyBackground(SKY_BASE_COLOR) } : undefined;
   const cloudTint = hoverColor ?? CLOUD_TINT_DEFAULT;
 
+  // In "scoped" mode the cloud layer is still position:fixed (so it never
+  // drifts vertically while scrolling), but it must only ever be visible
+  // through this section's own footprint — not bleed onto whatever's
+  // above/below it. A boolean "is this section in the viewport at all"
+  // isn't tight enough: during the scroll frames where this section only
+  // partially overlaps the viewport, the sibling content sharing that same
+  // frame (hero above, footer below) would still show clouds behind it.
+  // So instead we track this wrapper's live on-screen rect and clip-path
+  // the fixed cloud layer to exactly that rect every frame.
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const [clipPath, setClipPath] = useState<string | undefined>(mode === "scoped" ? "inset(100%)" : undefined);
+
+  useEffect(() => {
+    if (mode !== "scoped") return;
+    const el = wrapRef.current;
+    if (!el) return;
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const rect = el.getBoundingClientRect();
+      const top = Math.max(0, rect.top);
+      const right = Math.max(0, window.innerWidth - rect.right);
+      const bottom = Math.max(0, window.innerHeight - rect.bottom);
+      const left = Math.max(0, rect.left);
+      setClipPath(`inset(${top}px ${right}px ${bottom}px ${left}px)`);
+    };
+    const onScrollOrResize = () => {
+      if (raf) return;
+      raf = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener("scroll", onScrollOrResize, { passive: true });
+    window.addEventListener("resize", onScrollOrResize);
+    return () => {
+      if (raf) cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", onScrollOrResize);
+      window.removeEventListener("resize", onScrollOrResize);
+    };
+  }, [mode]);
+
   return (
-    <div className={`${styles.stickersWrap} ${mode === "scoped" ? styles.scoped : styles.fixedFill}`} style={skyStyle}>
-      <div className="pointer-events-none overflow-hidden" style={{ position: mode === "fixed" ? "fixed" : "absolute", inset: 0 }}>
+    <div
+      ref={wrapRef}
+      className={`${styles.stickersWrap} ${mode === "scoped" ? styles.scoped : styles.fixedFill}`}
+      style={skyStyle}
+    >
+      <div
+        className="pointer-events-none overflow-hidden"
+        style={{ position: "fixed", inset: 0, clipPath }}
+      >
         {CLOUDS.map((c, i) => (
           <motion.div
             key={i}
