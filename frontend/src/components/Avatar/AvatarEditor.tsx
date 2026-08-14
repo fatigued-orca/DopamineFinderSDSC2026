@@ -34,7 +34,6 @@ const categories: {
 
 export default function AvatarEditor({avatar, onClose, onSave}: AvatarEditorProps) {
   const [draftAvatar, setDraftAvatar] = useState<AvatarConfig>(avatar);
-
   const [activeCategory, setActiveCategory] = useState<AvatarCategory>("hair");
 
   useEffect(() => {
@@ -50,6 +49,15 @@ export default function AvatarEditor({avatar, onClose, onSave}: AvatarEditorProp
       document.removeEventListener("keydown", handleKeyDown);
     };
   }, [onClose]);
+
+  useEffect(() => {
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+    };
+  }, []);
 
   function selectOption(id: string) {
     setDraftAvatar((current) => {
