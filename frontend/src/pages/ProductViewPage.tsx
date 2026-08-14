@@ -10,7 +10,7 @@ import { useAuth } from '../hooks/useAuth';
 import { useWishlist } from '../hooks/useWishlist';
 import { useToast, ToastStack } from '../components/Toast';
 import { ReviewModule } from '../components/ReviewModule';
-import { getReviewsByProductId, submitReview } from '../api/reviews';
+import { getReviewsByProductId } from '../api/reviews';
 import { DPMNcoloring } from '../lib/dpmncoloring';
 // Removed AuthDebug import
 //imports below are for the add to cart star animation

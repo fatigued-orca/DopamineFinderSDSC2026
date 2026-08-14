@@ -10,6 +10,7 @@ import { BackgroundStickers } from "../components/BackgroundStickers";
 import { CloseIcon, HeartIcon, LinkIcon } from "../components/icons";
 import { useToast, ToastStack } from "../components/Toast";
 import { DPMNcoloring } from "../lib/dpmncoloring";
+import { LoginRequired } from "../components/LoginRequired";
 import { publishCartCount } from "../lib/cartEvents";
 import { animateStarToCart } from "../lib/animateStarToCart";
 import shootingStarGif from "../assets/shooting-star.gif";
@@ -185,7 +186,13 @@ export function WishlistPage() {
             )}
           </div>
 
-          {!userId && <CenteredMessage text="Log in to see your wishlist." />}
+          {!userId && (
+            <LoginRequired
+              title="Log in to view your wishlist"
+              description="Your wishlist boards and saved products are connected to your account."
+              redirectTo="/wishlist"
+            />
+          )}
           {userId && isLoading && <CenteredMessage text="Loading your wishlist…" />}
           {userId && !isLoading && error && <CenteredMessage text={error} />}
 
