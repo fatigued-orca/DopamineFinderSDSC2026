@@ -5,6 +5,7 @@ import ProfileHeader from "../../components/Profile/ProfileHeader";
 import ProfileInfoCard from "../../components/Profile/ProfileInfoCard";
 import ProfileStatsCard from "../../components/Profile/ProfileStatsCard";
 import PurchaseHistory, { type Purchase } from "../../components/Profile/PurchaseHistory";
+import OrderClaimTeaserCard from "../../components/Profile/OrderClaimTeaserCard";
 import { DPMNcoloring } from "../../lib/dpmncoloring";
 import { useCurrentUser } from "../../hooks/useCurrentUser";
 import { LoginRequiredCard } from "../../components/LoginRequiredCard";
@@ -244,7 +245,7 @@ useEffect(() => {
             onHoverChange={(isHovered) => setHoveredCardColor(isHovered ? DPMNcoloring.blue : null) }
         />
       </section>
-
+      <OrderClaimTeaserCard onHoverChange={(isHovered) => setHoveredCardColor(isHovered ? DPMNcoloring.orange : null)} />
       <PurchaseHistory 
         purchases={purchases} 
         onHoverChange={(isHovered) => setHoveredCardColor(isHovered ? DPMNcoloring.gold : null) }
