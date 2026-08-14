@@ -134,6 +134,23 @@
   flex-shrink: 0;
 }
 
+.order-claim-teaser-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  flex-wrap: wrap;
+  margin-bottom: var(--space-6);
+}
+
+.order-claim-teaser-text h3 {
+  margin-top: 4px;
+}
+
+.order-claim-teaser-button {
+  flex-shrink: 0;
+}
+
 .profile-top-grid {
   display: grid;
   grid-template-columns: minmax(17rem, 0.75fr) minmax(0, 1.65fr);

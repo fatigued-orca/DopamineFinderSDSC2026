@@ -23,10 +23,10 @@ body {
 .main {
   position: relative;
   z-index: 1;
-  max-width: 1200px;
+  max-width: 1180px;
   width: 100%;
   margin: 0 auto;
-  padding: var(--space-6) var(--space-7) var(--space-7);
+  padding: clamp(2rem, 5vw, 4.5rem) var(--space-7) var(--space-7);
 }
 
 .centeredMessage {
@@ -458,7 +458,7 @@ body {
 }
 
 /* ── Responsive ── */
-@media (max-width: 640px) {
+@media (max-width: 520px) {
   .main {
     padding: var(--space-5) var(--space-4) var(--space-7) !important;
   }
@@ -476,6 +476,6 @@ body {
 
 @media (min-width: 1096px) {
   .itemsGrid {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
