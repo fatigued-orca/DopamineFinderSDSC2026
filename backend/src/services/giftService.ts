@@ -1,13 +1,56 @@
 import { Types } from 'mongoose';
 import { GiftModel, type GiftDocument, type GiftItem } from '../models/gift';
+import { OrderModel } from '../models/orderModel';
 import { ProductModel } from '../models/productModel';
 import { UserModel } from '../models/user';
 import { listFriends } from './friendService';
+import { createShipmentsForOrder } from './shipmentService';
+import { generateOrderId } from './orderService';
 import type { CreateGiftInput, GiftActionResponse, GiftResponse } from '../types/gift';
+import type { Address } from '../types/address';
+import type { ShipmentItemInput } from '../types/shipment';
 import { HttpError } from '../utils/httpError';
 
 function round2(value: number): number {
 	return Math.round((value + Number.EPSILON) * 100) / 100;
+}
+
+// Gifting has no shipping-address step of its own (the sender never enters
+// one), so the recipient's gift order ships to a placeholder address —
+// consistent with how the rest of this app's delivery data (route, courier,
+// timing) is already simulated rather than real.
+const GIFT_FALLBACK_ADDRESS: Address = {
+	line1: '1 Surprise Lane',
+	city: 'Giftville',
+	state: 'CA',
+	zip: '90210',
+};
+
+// Wraps the gift's items in a real Order + Shipment(s) for the recipient,
+// tagged with giftId, so the gift shows up on the recipient's Order Claim
+// page (and Purchase History) like any other delivered order, with a "Gift"
+// tag. Mirrors orderService.createOrder's shipments-then-Order-then-user
+// sequence, but deliberately kept separate from checkout: gifting has no
+// shipping address or scavenger-hunt eligibility to fold in.
+async function materializeGiftOrder(gift: GiftDocument): Promise<void> {
+	const items: ShipmentItemInput[] = gift.items.map((item) => ({
+		productId: item.productId.toString(),
+		quantity: item.quantity,
+	}));
+
+	const shipments = await createShipmentsForOrder({
+		shippingAddress: GIFT_FALLBACK_ADDRESS,
+		items,
+		giftId: gift.id,
+	});
+
+	const order = await OrderModel.create({
+		orderId: generateOrderId(),
+		userId: gift.recipientId,
+		shipments: shipments.map((shipment) => new Types.ObjectId(shipment.id)),
+	});
+
+	await UserModel.findByIdAndUpdate(gift.recipientId, { $push: { orders: order._id } }).exec();
 }
 
 function toGiftResponse(gift: GiftDocument): GiftResponse {
@@ -111,12 +154,21 @@ async function buildGiftItems(inputItems: CreateGiftInput['items']): Promise<Gif
 // status is only ever brought up to date lazily, on read: anything whose
 // scheduledFor has passed flips to 'sent' here, using the promised time
 // (not "now") as sentAt so the displayed date matches what was scheduled.
+// Materializes the recipient's order per-gift (not a blind updateMany) so a
+// failure leaves that gift 'scheduled' — and thus retried on the next
+// read — instead of marked 'sent' with no shipments behind it.
 async function deliverDueGifts(): Promise<void> {
-	await GiftModel.updateMany(
-		{ status: 'scheduled', scheduledFor: { $lte: new Date() } },
-		[{ $set: { status: 'sent', sentAt: '$scheduledFor' } }],
-		{ updatePipeline: true },
-	).exec();
+	const dueGifts = await GiftModel.find({
+		status: 'scheduled',
+		scheduledFor: { $lte: new Date() },
+	}).exec();
+
+	for (const gift of dueGifts) {
+		await materializeGiftOrder(gift);
+		gift.status = 'sent';
+		gift.sentAt = gift.scheduledFor;
+		await gift.save();
+	}
 }
 
 export async function createGift(senderId: string, input: CreateGiftInput): Promise<GiftActionResponse> {
@@ -142,6 +194,12 @@ export async function createGift(senderId: string, input: CreateGiftInput): Prom
 		status: isScheduled ? 'scheduled' : 'sent',
 		sentAt: isScheduled ? undefined : now,
 	});
+
+	// "Schedule" stays pending — its recipient order is materialized later,
+	// lazily, by deliverDueGifts once scheduledFor passes.
+	if (!isScheduled) {
+		await materializeGiftOrder(gift);
+	}
 
 	return {
 		message: isScheduled ? 'Gift scheduled.' : 'Gift sent.',

@@ -62,6 +62,11 @@ export function OrderClaimCard({ order, onClaim, onHover }: OrderClaimCardProps)
             <div className={styles.titleRow}>
               <h4 className={order.status === "expired" ? styles.titleExpired : undefined}>{order.productName}</h4>
 
+              {order.isGift && (
+                <span className="dpmn-badge dpmn-badge-pink" aria-hidden="true">
+                  🎁 Gift
+                </span>
+              )}
               {order.status === "claimable" && (
                 <span className="dpmn-badge dpmn-badge-warning">
                   <ClockIcon color="currentColor" size={11} /> {urgent ? "Urgent" : "Ready"}
