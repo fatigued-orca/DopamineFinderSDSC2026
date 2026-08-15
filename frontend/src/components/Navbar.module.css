@@ -266,9 +266,12 @@
   height: 38px;
   padding: 0 var(--space-4, 16px);
   border-radius: 999px;
-  background: rgba(125, 0, 245, 0.1);
-  border: 1.5px solid #7d00f5;
-  color: #5c00b8;
+  border: 1.5px solid transparent;
+  background:
+    linear-gradient(var(--card, #fff), var(--card, #fff)) padding-box,
+    var(--dpmn-rainbow) border-box;
+  background-size: 300% 100%, 300% 100%;
+  animation: levelBadgeGradient 6s ease-in-out infinite alternate;
   font-weight: 800;
   font-size: 15px;
   letter-spacing: -0.01em;
@@ -277,12 +280,40 @@
   cursor: default;
 }
 
+.levelSymbol,
+.levelValue {
+  color: var(--dpmn-violet, #8f00ff);
+  background: var(--dpmn-rainbow);
+  background-size: 300% 100%;
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: levelBadgeGradient 6s ease-in-out infinite alternate;
+}
+
 .levelSymbol {
   opacity: 0.8;
 }
 
 .levelValue {
   font-variant-numeric: tabular-nums;
+}
+
+@keyframes levelBadgeGradient {
+  0% {
+    background-position: 0% 50%;
+  }
+  100% {
+    background-position: 100% 50%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .levelBadge,
+  .levelSymbol,
+  .levelValue {
+    animation: none;
+  }
 }
 
 .levelTooltip {
