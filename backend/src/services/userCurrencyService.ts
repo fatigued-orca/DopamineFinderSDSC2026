@@ -1,6 +1,7 @@
 import { UserModel } from '../models/user';
 import { HttpError } from '../utils/httpError';
 import type { ClientSession } from 'mongoose';
+import { recordWeeklyXP } from './leaderboardService';
 
 // Reaching level n requires 100 + 200 + ... + 100 * (n - 1) total XP.
 export function getLevelFromExperience(experience: number): number {
@@ -82,7 +83,10 @@ export async function addExperience(userId: string, amount: number): Promise<num
       { new: true },
     ).exec();
 
-    if (updatedUser) return updatedUser.experience;
+    if (updatedUser) {
+      await recordWeeklyXP(userId, amount);
+      return updatedUser.experience;
+    }
   }
 
   throw new HttpError(409, 'Experience changed while applying the level reward. Please try again.');

@@ -160,9 +160,9 @@ export function Navbar({ activeItem = "Profile" }: NavbarProps) {
           aria-expanded={isMobileMenuOpen}
         >
           {isMobileMenuOpen ? (
-            <CloseIcon color="currentColor" size={18} />
+            <CloseIcon color="currentColor" size={20} />
           ) : (
-            <MenuIcon color="currentColor" size={18} />
+            <MenuIcon color="currentColor" size={20} />
           )}
         </button>
 
@@ -190,7 +190,7 @@ export function Navbar({ activeItem = "Profile" }: NavbarProps) {
               aria-label="Account menu"
               aria-expanded={isAccountMenuOpen}
             >
-              {avatarInitial ?? <UsersIcon color="currentColor" size={14} />}
+              {avatarInitial ?? <UsersIcon color="currentColor" size={16} />}
             </button>
 
             {isAccountMenuOpen && (

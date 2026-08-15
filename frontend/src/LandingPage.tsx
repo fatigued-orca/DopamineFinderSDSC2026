@@ -1,4 +1,5 @@
 import { useRef } from 'react';
+import { Link } from 'react-router-dom';
 import { Navbar } from './components/Navbar';
 import { ProductCatalog } from './components/ProductCatalog';
 import styles from './LandingPage.module.css';
@@ -34,10 +35,43 @@ export default function LandingPage() {
             </div>
 
             <div className={styles.heroImagePlaceholder}>
-              <div style={{ position: 'relative', width: '80px', height: '60px' }}>
-                <div style={{ position: 'absolute', left: '-32px', top: '-32px', width: '64px', height: '64px', borderRadius: '50%', backgroundColor: '#d1d5dc' }} />
-                <div style={{ width: '80px', height: '60px', borderBottom: '60px solid rgba(0,0,0,0.05)', borderLeft: '40px solid transparent', borderRight: '40px solid transparent' }} />
-              </div>
+              <svg
+                className={styles.leaderboardIcon}
+                width="56"
+                height="56"
+                viewBox="0 0 24 24"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+                aria-hidden="true"
+              >
+                <path
+                  d="M7 4h10v6a5 5 0 0 1-10 0V4Z"
+                  stroke="currentColor"
+                  strokeWidth="1.6"
+                  strokeLinejoin="round"
+                />
+                <path
+                  d="M7 6H4a2 2 0 0 0 2 3.5M17 6h3a2 2 0 0 1-2 3.5"
+                  stroke="currentColor"
+                  strokeWidth="1.6"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+                <path d="M12 14v3" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+                <path
+                  d="M8.5 20.5h7l-1-3.5h-5l-1 3.5Z"
+                  stroke="currentColor"
+                  strokeWidth="1.6"
+                  strokeLinejoin="round"
+                />
+              </svg>
+              <h3 className={styles.leaderboardHeading}>Leaderboard Added!</h3>
+              <p className={styles.leaderboardSubtext}>
+                Compete with your friends and see where you stand
+              </p>
+              <Link to="/friends" className={styles.heroButton}>
+                View Rankings
+              </Link>
             </div>
           </section>
 

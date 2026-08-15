@@ -1,5 +1,8 @@
 import { Router } from 'express';
-import { getUserCurrencyBalance, getUserExperiencePoints } from '../controllers/userCurrencyController';
+import {
+  getUserCurrencyBalance,
+  getUserExperiencePoints
+} from '../controllers/userCurrencyController';
 import { requireAuth } from '../middleware/requireAuth';
 
 const userCurrencyRoutes = Router();

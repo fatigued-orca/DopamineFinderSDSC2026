@@ -14,6 +14,11 @@ function getRewardDopum(): number {
 }
 
 export async function createCardFlipGame(expiresAt: Date) {
+  await Promise.all([
+    CardFlipGameModel.deleteMany({}),
+    CardFlipGameCompletionModel.deleteMany({}),
+  ]);
+
   return CardFlipGameModel.create({
     jackpotIndex: Math.floor(Math.random() * 3),
     rewardDopum: getRewardDopum(),
@@ -78,7 +83,6 @@ export async function playCardFlip(userId: string, selectedIndex: number) {
   if (existing) return { ...completionView(game, existing), alreadyCompleted: true };
 
   const won = selectedIndex === game.jackpotIndex;
-
   try {
     const result = await mongoose.connection.transaction(async (session) => {
       const completedDuringRace = await CardFlipGameCompletionModel.findOne({
