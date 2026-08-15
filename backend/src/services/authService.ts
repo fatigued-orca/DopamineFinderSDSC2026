@@ -74,8 +74,15 @@ async function applyDailyLoginReward(userId: string, now = new Date()): Promise<
       return { ...toUserResponse(user), dailyLoginReward: 0 };
     }
 
-    const nextStreak = user.lastLoginRewardDate === yesterday ? (user.loginStreak || 0) + 1 : 1;
-    const reward = calculateDailyLoginReward(user.experience || 0, nextStreak);
+    const isConsecutiveDay = user.lastLoginRewardDate === yesterday;
+    const nextStreak = isConsecutiveDay
+      ? user.loginStreak >= 2
+        ? user.loginStreak + 1
+        : 2
+      : 0;
+    const reward = nextStreak >= 2
+      ? calculateDailyLoginReward(user.experience || 0, nextStreak)
+      : 0;
     const dateCondition = user.lastLoginRewardDate
       ? user.lastLoginRewardDate
       : { $in: [null, ''] };

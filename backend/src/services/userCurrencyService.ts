@@ -1,5 +1,6 @@
 import { UserModel } from '../models/user';
 import { HttpError } from '../utils/httpError';
+import type { ClientSession } from 'mongoose';
 
 // Reaching level n requires 100 + 200 + ... + 100 * (n - 1) total XP.
 export function getLevelFromExperience(experience: number): number {
@@ -17,7 +18,7 @@ export function getDopumRewardForExperienceGain(currentExperience: number, newEx
   return cumulativeLevelReward(newLevel) - cumulativeLevelReward(currentLevel);
 }
 
-export async function addCurrency(userId: string, amount: number): Promise<number> {
+export async function addCurrency(userId: string, amount: number, session?: ClientSession): Promise<number> {
   if (!Number.isFinite(amount) || amount < 0) {
     throw new HttpError(400, 'Currency reward must be a non-negative number.');
   }
@@ -25,7 +26,7 @@ export async function addCurrency(userId: string, amount: number): Promise<numbe
   const updatedUser = await UserModel.findByIdAndUpdate(
     userId,
     { $inc: { currencyBalance: amount } },
-    { new: true }
+    { new: true, session }
   ).exec();
   
   if (!updatedUser) {

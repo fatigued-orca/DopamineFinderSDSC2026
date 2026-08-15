@@ -43,6 +43,8 @@ function LoggedIn() {
                 🔥 {loginReward.streak}-day streak! You earned {loginReward.reward.toFixed(2)} Dopums today.
                 Taking you home...
               </p>
+            ) : loginReward && loginReward.streak < 2 ? (
+              <p className="subtitle">Welcome to DPMN. Log in tomorrow to start your streak. Taking you home...</p>
             ) : (
               <p className="subtitle">Welcome to DPMN. Your daily Dopums are already claimed. Taking you home...</p>
             )}
