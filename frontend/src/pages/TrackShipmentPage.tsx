@@ -1,5 +1,5 @@
 import { useState, useEffect, type ImgHTMLAttributes } from "react";
-import { useParams } from "react-router-dom";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { useShipment } from "../hooks/useShipment";
 import { catmullRomToBezierPath, scaleStop } from "../lib/routePath";
 import { buildTimeline, type TimelineStep } from "../lib/timeline";
@@ -52,12 +52,29 @@ const STATUS_LABELS: Record<ShipmentStatus, string> = {
 };
 
 // ── TrackShipmentPage ────────────────────────────────────────────────────────
+// Where the user clicked "Track" from — set as router location state by the
+// callers in Profile/PurchaseHistory.tsx and OrderSummaryPage.tsx — so the
+// back button here can return them to the right place instead of always
+// going to one fixed page.
+type TrackShipmentOrigin = { from: "profile" } | { from: "order-summary"; orderId?: string };
+
 export function TrackShipmentPage() {
   const { trackingNumber } = useParams<{ trackingNumber: string }>();
   const { shipment, isLoading, error } = useShipment(trackingNumber);
+  const location = useLocation();
+  const navigate = useNavigate();
 
   const [pulse, setPulse] = useState(0);
   const [hoveredCardColor, setHoveredCardColor] = useState<string | null>(null);
+
+  const origin = location.state as TrackShipmentOrigin | null;
+  const backTarget =
+    origin?.from === "profile"
+      ? "/profile"
+      : origin?.from === "order-summary" && origin.orderId
+        ? `/profile/purchase-history/${origin.orderId}`
+        : null;
+  const backLabel = origin?.from === "profile" ? "Back to profile" : "Back to order summary";
 
   // Purely decorative pulse-ring animation on the courier marker — unrelated
   // to real shipment data, so it keeps running regardless of loading state.
@@ -88,13 +105,20 @@ export function TrackShipmentPage() {
 
         {/* ── PAGE CONTENT ── */}
         <main className={`${styles.main} dpmn-section`}>
+          {backTarget && (
+            <button type="button" className={styles.backLink} onClick={() => navigate(backTarget)}>
+              <span aria-hidden="true">←</span>
+              {backLabel}
+            </button>
+          )}
+
           {isLoading && <CenteredMessage text="Loading shipment…" />}
           {!isLoading && (error || !shipment) && <CenteredMessage text={error ?? "Shipment not found."} />}
           {!isLoading && shipment && (
             <>
               {/* ── Header ── */}
               <div>
-                <h1 className={`${styles.title} dpmn-page-title`}>Track your package</h1>
+                <h1 className={`${styles.title} dpmn-page-title`}>Track Your Order</h1>
                 <div className={styles.hdrRow}>
                   {/* Product image + title */}
                   <div className={styles.productInfo}>

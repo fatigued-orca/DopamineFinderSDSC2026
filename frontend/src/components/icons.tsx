@@ -164,11 +164,11 @@ export function TruckMiniIcon({ color }: { color: string }) {
     </svg>
   );
 }
-export function ClockIcon({ color }: { color: string }) {
+export function ClockIcon({ color, size = 20 }: { color: string; size?: number }) {
   return (
     <svg
-      width="20"
-      height="20"
+      width={size}
+      height={size}
       viewBox="0 0 24 24"
       fill="none"
       stroke={color}
@@ -179,6 +179,55 @@ export function ClockIcon({ color }: { color: string }) {
     >
       <circle cx="12" cy="12" r="10" />
       <polyline points="12 6 12 12 16 14" />
+    </svg>
+  );
+}
+
+export function ZapIcon({ color, size = 16 }: { color: string; size?: number }) {
+  return (
+    <svg {...iconBase(size)} stroke={color}>
+      <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+    </svg>
+  );
+}
+
+export function GiftIcon({ color, size = 16 }: { color: string; size?: number }) {
+  return (
+    <svg {...iconBase(size)} stroke={color}>
+      <polyline points="20 12 20 22 4 22 4 12" />
+      <rect x="2" y="7" width="20" height="5" />
+      <line x1="12" y1="22" x2="12" y2="7" />
+      <path d="M12 7H7.5a2.5 2.5 0 010-5C11 2 12 7 12 7z" />
+      <path d="M12 7h4.5a2.5 2.5 0 000-5C13 2 12 7 12 7z" />
+    </svg>
+  );
+}
+
+export function SparklesIcon({ color, size = 16 }: { color: string; size?: number }) {
+  return (
+    <svg {...iconBase(size)} stroke={color}>
+      <path d="M12 3l1.5 4.5L18 9l-4.5 1.5L12 15l-1.5-4.5L6 9l4.5-1.5L12 3z" />
+      <path d="M4.5 15l.75 2.25L7.5 18l-2.25.75L4.5 21l-.75-2.25L1.5 18l2.25-.75L4.5 15z" />
+      <path d="M19.5 1l.75 2.25L22.5 4l-2.25.75L19.5 7l-.75-2.25L16.5 4l2.25-.75L19.5 1z" />
+    </svg>
+  );
+}
+
+export function CheckCircleIcon({ color, size = 16 }: { color: string; size?: number }) {
+  return (
+    <svg {...iconBase(size)} stroke={color}>
+      <path d="M22 11.08V12a10 10 0 11-5.93-9.14" />
+      <polyline points="22 4 12 14.01 9 11.01" />
+    </svg>
+  );
+}
+
+export function XCircleIcon({ color, size = 16 }: { color: string; size?: number }) {
+  return (
+    <svg {...iconBase(size)} stroke={color}>
+      <circle cx="12" cy="12" r="10" />
+      <line x1="15" y1="9" x2="9" y2="15" />
+      <line x1="9" y1="9" x2="15" y2="15" />
     </svg>
   );
 }

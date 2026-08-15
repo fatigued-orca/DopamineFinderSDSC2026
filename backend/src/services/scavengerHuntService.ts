@@ -3,6 +3,7 @@ import ScavengerHuntModel from '../models/scavengerHunt';
 import ScavengerHuntSession from '../models/scavengerHuntSession';
 import mongoose from 'mongoose';
 import { Types } from 'mongoose';
+import { createCardFlipGame } from './cardFlipGameService';
 
 const defaultRewardEXP = 500;
 
@@ -53,6 +54,8 @@ export async function createScavengerHuntChallenge() {
         rewardXP: defaultRewardEXP,
         expiresAt: expiresAt
     });
+
+    await createCardFlipGame(expiresAt);
     
     return challenge;
 }
