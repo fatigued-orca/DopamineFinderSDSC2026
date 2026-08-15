@@ -16,7 +16,7 @@ import { DPMNcoloring } from '../lib/dpmncoloring';
 //imports below are for the add to cart star animation
 import shootingStarGif from "../assets/shooting-star.gif";
 import { animateStarToCart } from "../lib/animateStarToCart";
-import { addCartItem } from '../api/cart';
+import { addCartItem, clearCart } from '../api/cart';
 import { publishCartCount } from '../lib/cartEvents';
 
 const DEFAULT_RATING = 'No ratings yet';
@@ -281,15 +281,19 @@ export function ProductViewPage() {
 	}
 
 	// Acts like Buy Now, but hands the item off to the gifting flow instead of
-	// checkout — the gifting page currently reads its items from the cart, so
-	// this puts the item there and sends the user straight on.
+	// checkout — the gifting page reads its item from the cart, so this puts
+	// the item there and sends the user straight on. Gifting is limited to a
+	// single product at a time (quantity is still adjustable), so the cart is
+	// cleared first — otherwise anything already sitting in the user's
+	// regular cart would tag along into the gift.
 	function handleAddAsGift(): void {
 		if (!product || !product.id) {
 			console.error('No product available to add as a gift');
 			return;
 		}
 
-		addCartItem(product.id, quantity)
+		clearCart()
+			.then(() => addCartItem(product.id, quantity))
 			.then(response => {
 				publishCartCount(response.cart.itemCount);
 				navigate('/gifting');

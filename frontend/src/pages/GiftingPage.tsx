@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { getCart, removeCartItem } from "../api/cart";
+import { getCart, removeCartItem, updateCartItem } from "../api/cart";
 import { ApiError } from "../api/client";
 import { listFriends } from "../api/friends";
 import { createGift } from "../api/gift";
@@ -32,6 +32,7 @@ export function GiftingPage() {
   const [requiresLogin, setRequiresLogin] = useState(false);
   const [giftMessage, setGiftMessage] = useState("");
   const [removingProductId, setRemovingProductId] = useState<string | null>(null);
+  const [isUpdatingQuantity, setIsUpdatingQuantity] = useState(false);
 
   const [friends, setFriends] = useState<FriendView[]>([]);
   const [recipientMode, setRecipientMode] = useState<RecipientMode>("friend");
@@ -102,7 +103,10 @@ export function GiftingPage() {
     };
   }, []);
 
-  const items = cart?.items ?? [];
+  // Gifting is limited to a single product at a time (quantity is still
+  // adjustable) — handleAddAsGift on the product page guarantees the cart
+  // holds exactly this one item, so only the first entry is ever used here.
+  const item = cart?.items[0] ?? null;
 
   async function handleRemoveItem(productId: string): Promise<void> {
     setRemovingProductId(productId);
@@ -118,20 +122,36 @@ export function GiftingPage() {
     }
   }
 
+  async function handleQuantityChange(productId: string, nextQuantity: number): Promise<void> {
+    if (nextQuantity < 1) return;
+
+    setIsUpdatingQuantity(true);
+
+    try {
+      const result = await updateCartItem(productId, nextQuantity);
+      setCart(result.cart);
+      publishCartCount(result.cart.itemCount);
+    } catch (requestError) {
+      setError(requestError instanceof ApiError ? requestError.message : "Could not update quantity.");
+    } finally {
+      setIsUpdatingQuantity(false);
+    }
+  }
+
   const hasRecipient =
     recipientMode === "friend" ? selectedFriendId !== "" : friendCodeInput.trim().length === 8;
   const hasValidDelivery = deliveryMode === "now" || (scheduledFor !== null && !deliveryError);
-  const canSubmitGift = items.length > 0 && hasRecipient && hasValidDelivery;
+  const canSubmitGift = item !== null && hasRecipient && hasValidDelivery;
 
   async function handleContinueToPayment(): Promise<void> {
-    if (!canSubmitGift || isSubmittingGift) return;
+    if (!canSubmitGift || !item || isSubmittingGift) return;
 
     setIsSubmittingGift(true);
     setSubmitError("");
 
     try {
       await createGift({
-        items: items.map((item) => ({ productId: item.productId, quantity: item.quantity })),
+        items: [{ productId: item.productId, quantity: item.quantity }],
         recipient:
           recipientMode === "friend"
             ? { mode: "friend", friendId: selectedFriendId }
@@ -163,7 +183,7 @@ export function GiftingPage() {
 
         <main className={styles.main}>
           <h1 className={styles.title}>Send a Gift</h1>
-          <p className={styles.subtitle}>Pick items, choose who it's for, and add a note — all in one place.</p>
+          <p className={styles.subtitle}>Set the quantity, choose who it's for, and add a note — all in one place.</p>
 
           {isLoading ? (
             <div className={styles.centeredMessage}>Loading your gift items…</div>
@@ -173,10 +193,10 @@ export function GiftingPage() {
               <p>Your cart and gift details are connected to your account.</p>
               <Link to="/login" className={styles.loginLink}>Log in</Link>
             </div>
-          ) : items.length === 0 ? (
+          ) : !item ? (
             <div className={styles.accessMessage}>
-              <h2>No items to gift yet</h2>
-              <p>Add something to your cart, then come back here to send it as a gift.</p>
+              <h2>No item selected yet</h2>
+              <p>Pick a product, then choose "Add as Gift" to send it here.</p>
               <Link to="/products" className={styles.loginLink}>Browse products</Link>
             </div>
           ) : (
@@ -186,48 +206,57 @@ export function GiftingPage() {
               <section className={`${styles.panel} ${styles.itemsPanel}`}>
                 <header className={styles.panelHeader}>
                   <h2 className={styles.eyebrow}>
-                    <span aria-hidden="true">🎁</span> Gift items
+                    <span aria-hidden="true">🎁</span> Gift item
                   </h2>
-                  <span className={styles.panelHint}>From your cart</span>
                 </header>
 
                 <ul className={styles.itemList}>
-                  {items.map((item) => (
-                    <li key={item.productId} className={styles.itemRow}>
-                      <div className={styles.itemImage}>
-                        {item.listingImageURL ? (
-                          <img src={item.listingImageURL} alt={item.name} />
-                        ) : (
-                          <span>{item.name.charAt(0).toUpperCase()}</span>
-                        )}
-                      </div>
+                  <li className={styles.itemRow}>
+                    <div className={styles.itemImage}>
+                      {item.listingImageURL ? (
+                        <img src={item.listingImageURL} alt={item.name} />
+                      ) : (
+                        <span>{item.name.charAt(0).toUpperCase()}</span>
+                      )}
+                    </div>
 
-                      <div className={styles.itemInfo}>
-                        <strong>{item.name}</strong>
-                        <span>
-                          ${item.price.toFixed(2)} · qty {item.quantity}
-                        </span>
-                      </div>
+                    <div className={styles.itemInfo}>
+                      <strong>{item.name}</strong>
+                      <span>${item.price.toFixed(2)} each</span>
+                    </div>
 
-                      <div className={styles.itemGiftActions}>
+                    <div className={styles.itemGiftActions}>
+                      <div className={styles.itemQuantity}>
                         <button
                           type="button"
-                          className={`${styles.ghostButton} ${styles.addGiftButton}`}
-                          onClick={() => navigate("/products")}
+                          className={styles.quantityButton}
+                          onClick={() => void handleQuantityChange(item.productId, item.quantity - 1)}
+                          disabled={isUpdatingQuantity || item.quantity <= 1}
+                          aria-label="Decrease quantity"
                         >
-                          + Add gift
+                          −
                         </button>
+                        <span className={styles.quantityValue}>{item.quantity}</span>
                         <button
                           type="button"
-                          className={`${styles.ghostButton} ${styles.removeGiftButton}`}
-                          onClick={() => void handleRemoveItem(item.productId)}
-                          disabled={removingProductId === item.productId}
+                          className={styles.quantityButton}
+                          onClick={() => void handleQuantityChange(item.productId, item.quantity + 1)}
+                          disabled={isUpdatingQuantity}
+                          aria-label="Increase quantity"
                         >
-                          {removingProductId === item.productId ? "Removing…" : "− Remove gift"}
+                          +
                         </button>
                       </div>
-                    </li>
-                  ))}
+                      <button
+                        type="button"
+                        className={`${styles.ghostButton} ${styles.removeGiftButton}`}
+                        onClick={() => void handleRemoveItem(item.productId)}
+                        disabled={removingProductId === item.productId}
+                      >
+                        {removingProductId === item.productId ? "Removing…" : "− Remove gift"}
+                      </button>
+                    </div>
+                  </li>
                 </ul>
               </section>
 

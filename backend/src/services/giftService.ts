@@ -123,6 +123,13 @@ async function resolveRecipient(
 // Snapshots name/price/image at send time, same reasoning as the cart: if the
 // product changes later, a gift already sent shouldn't silently reflow.
 async function buildGiftItems(inputItems: CreateGiftInput['items']): Promise<GiftItem[]> {
+	// Gifting is one product at a time (quantity is adjustable, but it's
+	// always a single line item) — enforced here, not just in the UI, since
+	// this is the actual request boundary.
+	if (inputItems.length !== 1) {
+		throw new HttpError(400, 'A gift can only include one item at a time.');
+	}
+
 	for (const item of inputItems) {
 		if (!Types.ObjectId.isValid(item.productId)) {
 			throw new HttpError(400, 'Invalid product id.');
