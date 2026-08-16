@@ -5,11 +5,6 @@
   background: transparent;
 }
 
-/* .profile-shell > * {
-  position: relative;
-  z-index: 1;
-} */
-
 .profile-shell > * {
   position: relative;
 }
@@ -125,10 +120,6 @@
 
   transform:translateX(-50%) rotate(3deg);
 }
-
-/* .avatar-header span {
-  transform: rotate(3deg);
-} */
 
 .avatar-button {
   flex-shrink: 0;
@@ -281,9 +272,6 @@
   margin-top: 0.75rem;
 }
 
-/* .total-amount {
-  margin-top: 0.35rem;
-} */
 
 .profile-stat-label {
   display: flex;
@@ -569,11 +557,6 @@
   .profile-stats-card {
     grid-template-columns: 1fr 1fr;
   }
-
-  /* .total-amount {
-    padding-left: 25%;
-    padding-bottom: 30%;
-  } */
 
   .purchase-row {
     grid-template-columns: 4rem minmax(0, 1fr) max-content;
