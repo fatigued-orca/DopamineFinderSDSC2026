@@ -47,7 +47,7 @@ type PurchaseApiData = {
   purchasedAt: string;
 };
 
-const API_BASE_URL = "http://localhost:4000/api/profile";
+const PROFILE_API_BASE_URL = import.meta.env.VITE_API_URL + "/api/profile";
 
 export default function Profile() {
   const { user: currentUser, isLoading: isUserLoading } = useCurrentUser();
@@ -96,7 +96,7 @@ export default function Profile() {
         setIsLoading(true);
         setError(null);
 
-        const response = await fetch(API_BASE_URL, {
+        const response = await fetch(PROFILE_API_BASE_URL, {
           credentials: "include",
         });
 
