@@ -1,13 +1,13 @@
 import type { AvatarConfig } from "../types/avatar";
 
-const API_BASE_URL = "http://localhost:4000/api/avatar";
+const AVATAR_API_BASE_URL = import.meta.env.VITE_API_URL + "/api/avatar";
 
 type UpdateAvatarResponse = {
     avatar: AvatarConfig;
 };
 
 export async function updateAvatar(avatar: AvatarConfig): Promise<AvatarConfig> {
-    const response = await fetch(`${API_BASE_URL}/me`, {
+    const response = await fetch(`${AVATAR_API_BASE_URL}/me`, {
         method: "PATCH",
         credentials: "include",
         headers: {

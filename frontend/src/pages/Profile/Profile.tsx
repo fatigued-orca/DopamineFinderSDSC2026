@@ -57,18 +57,6 @@ export default function Profile() {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [hoveredCardColor, setHoveredCardColor] = useState<string | null>(null);
-
-  //temporary: for frontend testing purposes
-  // const [avatar, setAvatar] = useState<AvatarConfig>({
-  // skinId: "base-pink",
-  // hairId: "hair-1",
-  // faceId: "happy",
-  // bottomId: "jeans",
-  // topId: "dpmn-shirt",
-  // itemId: "credit-card",
-  // });
-  //////////////////
-
   const [isAvatarEditorOpen, setIsAvatarEditorOpen] = useState(false);
   const [avatar, setAvatar] = useState<AvatarConfig | null>(null);
 
