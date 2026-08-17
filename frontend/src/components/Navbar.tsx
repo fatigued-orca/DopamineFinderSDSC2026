@@ -170,15 +170,14 @@ export function Navbar({ activeItem = "Profile" }: NavbarProps) {
           {user && dopumBalance !== null && (
             <div className={styles.playerStats}>
               <div className={styles.dopumBalance} aria-label={`${dopumBalance.toFixed(2)} Dopum available`}>
-                <span aria-hidden="true">D</span>
                 {dopumBalance.toFixed(2)} Dopum
               </div>
               <div
                 className={styles.streakBadge}
-                aria-label={user.loginStreak >= 2 ? `${user.loginStreak}-day login streak` : "No active login streak"}
+                aria-label={`${Math.max(0, user.loginStreak)}-day login streak`}
               >
                 <span aria-hidden="true">🔥</span>
-                {user.loginStreak >= 2 ? `${user.loginStreak} days` : "No streak"}
+                {Math.max(0, user.loginStreak)}
               </div>
             </div>
           )}
