@@ -11,7 +11,8 @@
     "update:user-currencies": "ts-node-dev --transpile-only src/scripts/updateUserCurrencies.ts",
     "update-hints": "ts-node-dev --transpile-only src/scripts/hintUpdater.ts",
     "test-hint-field": "ts-node-dev --transpile-only src/scripts/testHintField.ts",
-    "create:scavenger-hunt": "ts-node-dev --transpile-only src/scripts/createScavengerHuntChallenge.ts",
+    "create:scavenger-hunt": "ts-node-dev --transpile-only src/cronJobs/createScavengerHuntChallenge.ts",
+    "refresh:daily-challenges": "ts-node-dev --transpile-only src/cronJobs/refreshDailyChallenges.ts",
     "seed:delivered-order-claims": "ts-node-dev --transpile-only src/scripts/seedDeliveredOrderClaims.ts",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
