@@ -7,6 +7,9 @@ import { CartIcon, CloseIcon, HeartIcon, HomeIcon, JoystickIcon, MenuIcon, Users
 import { useCurrentUser } from "../hooks/useCurrentUser";
 import dpmnLogo from "../assets/dpmn_logo.svg";
 import { subscribeToCartCount } from "../lib/cartEvents";
+import Avatar from "./Avatar/Avatar";
+import type { AvatarConfig } from "../types/avatar";
+import { subscribeToAvatarUpdated } from "../lib/avatarEvents";
 
 const PRODUCT_LISTING_PATH = "/products";
 
@@ -30,6 +33,7 @@ interface NavbarProps {
 
 export function Navbar({ activeItem = "Profile" }: NavbarProps) {
   const { user, logout } = useCurrentUser();
+  const [navbarAvatar, setNavbarAvatar] = useState<AvatarConfig | null>(null);
   const navigate = useNavigate();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [cartCount, setCartCount] = useState(0);
@@ -46,6 +50,17 @@ export function Navbar({ activeItem = "Profile" }: NavbarProps) {
   // `search` param while on the PLP (e.g. back/forward navigation), and
   // resets to blank on any other page rather than showing a stale query.
   const [searchDraft, setSearchDraft] = useState(() => (isOnProductListing ? searchParams.get("search") ?? "" : ""));
+
+  useEffect(() => {
+    setNavbarAvatar(user?.avatar ?? null);
+  }, [user?.avatar]);
+
+  useEffect(() => {
+    const unsubscribe =
+      subscribeToAvatarUpdated(setNavbarAvatar);
+
+    return unsubscribe;
+  }, []);
 
   useEffect(() => {
     setSearchDraft(isOnProductListing ? searchParams.get("search") ?? "" : "");
@@ -210,7 +225,10 @@ export function Navbar({ activeItem = "Profile" }: NavbarProps) {
               aria-label="Account menu"
               aria-expanded={isAccountMenuOpen}
             >
-              {avatarInitial ?? <UsersIcon color="currentColor" size={16} />}
+              {user && navbarAvatar ? (
+                <Avatar avatar={navbarAvatar} className={styles.navAvatarRenderer}/>
+                ) : (avatarInitial ?? (<UsersIcon color="currentColor" size={16} />))
+              }
             </button>
 
             {isAccountMenuOpen && (

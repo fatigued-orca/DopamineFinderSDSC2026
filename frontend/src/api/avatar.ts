@@ -1,4 +1,5 @@
 import type { AvatarConfig } from "../types/avatar";
+import { notifyAvatarUpdated } from "../lib/avatarEvents";
 
 const AVATAR_API_BASE_URL = import.meta.env.VITE_API_URL + "/api/avatar";
 
@@ -23,5 +24,6 @@ export async function updateAvatar(avatar: AvatarConfig): Promise<AvatarConfig> 
     }
 
     const data = result as UpdateAvatarResponse;
+    notifyAvatarUpdated(data.avatar);
     return data.avatar;
 }
