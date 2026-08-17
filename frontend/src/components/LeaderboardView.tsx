@@ -143,7 +143,7 @@ export function LeaderboardView({ scope }: LeaderboardViewProps) {
               {row.name ?? "DPMN User"}
               {row.isCurrentUser && <span className="dpmn-badge dpmn-badge-pink">You</span>}
             </strong>
-            <span className={`dpmn-mono ${styles.xp}`}>{row.xp} XP</span>
+            <span className={styles.xp}>{row.xp} XP</span>
             {row.zone === "promotion" && <span className="dpmn-badge dpmn-badge-success">Promotion</span>}
             {row.zone === "demotion" && <span className="dpmn-badge dpmn-badge-warning">Demotion</span>}
           </li>

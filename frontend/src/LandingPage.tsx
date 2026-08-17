@@ -5,6 +5,7 @@ import { BackgroundStickers } from './components/BackgroundStickers';
 import { ProductCard } from './components/ProductCard';
 import { LeagueProgression } from './components/LeagueProgression';
 import { LeaderboardView } from './components/LeaderboardView';
+import { LoginRequired } from './components/LoginRequired';
 import { useCurrentUser } from './hooks/useCurrentUser';
 import { useProducts } from './hooks/useProducts';
 import { getCurrencyBalance } from './api/currency';
@@ -17,8 +18,8 @@ import { JoystickIcon, SparklesIcon, UsersIcon, ZapIcon } from './components/ico
 import styles from './LandingPage.module.css';
 
 const TICKER_ITEMS = [
-  'Shop everything using coins you earn — no card required.',
-  'Play a free game every day for more coins.',
+  'Shop everything using Dopums you earn — no card required.',
+  'Play a free game every day for more Dopums.',
   'Climb the weekly leaderboard to unlock new leagues.',
   'Add friends and compare your XP.',
 ];
@@ -136,15 +137,17 @@ export default function LandingPage() {
               <span className={styles.heroTitleAccent}>anything.</span>
             </h1>
             <p className={styles.heroSubtext}>
-              Coins in, cart out. Everything in the catalog is buyable with what you earn playing.
+              Dopums in, cart out. Everything in the catalog is buyable with what you earn playing.
             </p>
             <div className={styles.heroActions}>
               <button type="button" className="dpmn-button dpmn-button-primary dpmn-button-pill dpmn-button-large" onClick={scrollToShop}>
                 Start shopping
               </button>
-              <Link to="/games" className="dpmn-button dpmn-button-secondary dpmn-button-pill dpmn-button-large">
-                Play today&apos;s game
-              </Link>
+              {user && (
+                <Link to="/games" className="dpmn-button dpmn-button-secondary dpmn-button-pill dpmn-button-large">
+                  Play daily games
+                </Link>
+              )}
             </div>
           </div>
 
@@ -158,7 +161,7 @@ export default function LandingPage() {
         <div className={styles.banner}>
           <div className={styles.bannerText}>
             <span className={styles.bannerDot} aria-hidden="true" />
-            New products land in the catalog every week — coins you&apos;ve earned are ready to spend on them.
+            New products land in the catalog every week — Dopums you&apos;ve earned are ready to spend on them.
           </div>
           <Link to="/products" className={styles.bannerButton}>
             Browse the catalog
@@ -226,12 +229,11 @@ export default function LandingPage() {
                 onMouseEnter={() => setHoveredColor(DPMNcoloring.blue)}
                 onMouseLeave={() => setHoveredColor(null)}
               >
-                <span className="dpmn-mono dpmn-supporting-text">01 / DAILY</span>
                 <h3 className={styles.earnCardTitle}>
-                  <ZapIcon color={DPMNcoloring.blue} size={18} /> Flip a card, keep the coins
+                  <ZapIcon color={DPMNcoloring.blue} size={18} /> Flip a card, keep the Dopums
                 </h3>
                 <p className={styles.earnCardText}>
-                  One flip a day. Land on the jackpot card and the coins go straight into your balance.
+                  One flip a day. Land on the jackpot card and the Dopums go straight into your balance.
                 </p>
                 <Link to="/games" className={styles.earnCardLink}>
                   Play today&apos;s flip →
@@ -243,7 +245,6 @@ export default function LandingPage() {
                 onMouseEnter={() => setHoveredColor(DPMNcoloring.gold)}
                 onMouseLeave={() => setHoveredColor(null)}
               >
-                <span className="dpmn-mono dpmn-supporting-text">02 / WEEKLY</span>
                 <h3 className={styles.earnCardTitle}>
                   <UsersIcon color={DPMNcoloring.gold} size={18} /> Climb Bronze to Emerald
                 </h3>
@@ -264,12 +265,11 @@ export default function LandingPage() {
                 onMouseEnter={() => setHoveredColor(DPMNcoloring.orange)}
                 onMouseLeave={() => setHoveredColor(null)}
               >
-                <span className="dpmn-mono dpmn-supporting-text">03 / ANYTIME</span>
                 <h3 className={styles.earnCardTitle}>
                   <SparklesIcon color={DPMNcoloring.orange} size={18} /> Hunt hidden items
                 </h3>
                 <p className={styles.earnCardText}>
-                  A hidden item is dropped into the catalog. Find today&apos;s clue and it&apos;s yours for zero coins.
+                  A new item is hidden in the catalog every day. Find today&apos;s clue and buy it to earn bonus XP.
                 </p>
                 <Link to="/games" className={styles.earnCardLink}>
                   See today&apos;s clue →
@@ -289,12 +289,12 @@ export default function LandingPage() {
               {user ? (
                 <LeaderboardView scope="public" />
               ) : (
-                <div className={styles.boardLoggedOut}>
-                  <p className="dpmn-supporting-text">Log in to see where you rank in your league this week.</p>
-                  <Link to="/login" className="dpmn-button dpmn-button-primary dpmn-button-pill">
-                    Log in
-                  </Link>
-                </div>
+                <LoginRequired
+                  title="Log in to see the board"
+                  description="See where you rank in your league this week."
+                  redirectTo="/"
+                  embedded
+                />
               )}
             </div>
 
@@ -304,7 +304,6 @@ export default function LandingPage() {
                 onMouseEnter={() => setHoveredColor(DPMNcoloring.orange)}
                 onMouseLeave={() => setHoveredColor(null)}
               >
-                <span className="dpmn-mono dpmn-supporting-text">SCAVENGER HUNT</span>
                 <h3 className={styles.earnCardTitle}>
                   <JoystickIcon color={DPMNcoloring.orange} size={18} /> Find today&apos;s hidden item
                 </h3>
@@ -319,7 +318,6 @@ export default function LandingPage() {
                 onMouseEnter={() => setHoveredColor(DPMNcoloring.violet)}
                 onMouseLeave={() => setHoveredColor(null)}
               >
-                <span className="dpmn-mono dpmn-supporting-text">FRIENDS</span>
                 <h3 className={styles.earnCardTitle}>
                   <UsersIcon color={DPMNcoloring.violet} size={18} /> Compare XP with friends
                 </h3>
@@ -369,7 +367,7 @@ function HeroRunCard({ data, isLoading, onFlip }: { data: HeroData; isLoading: b
     <div className={styles.heroWidget}>
       <div className={styles.heroWidgetHeader}>
         <h3 className={styles.heroWidgetTitle}>Your run today</h3>
-        {tier && <span className="dpmn-mono dpmn-supporting-text">{tier} League</span>}
+        {tier && <span className="dpmn-supporting-text">{tier} League</span>}
       </div>
 
       {isLoading ? (
@@ -379,7 +377,7 @@ function HeroRunCard({ data, isLoading, onFlip }: { data: HeroData; isLoading: b
           <div className={styles.heroStats}>
             <div className={styles.heroStat} style={{ background: 'var(--dpmn-gold-soft)' }}>
               <span className={styles.heroStatValue}>${(currencyBalance ?? 0).toLocaleString()}</span>
-              <span className={styles.heroStatLabel}>coins</span>
+              <span className={styles.heroStatLabel}>Dopums</span>
             </div>
             <div className={styles.heroStat} style={{ background: 'var(--dpmn-blue-soft)' }}>
               <span className={styles.heroStatValue}>{entry ? entry.weeklyXP.toLocaleString() : '—'}</span>
@@ -398,9 +396,9 @@ function HeroRunCard({ data, isLoading, onFlip }: { data: HeroData; isLoading: b
               <span>
                 {flip?.completed
                   ? flip.won
-                    ? `You landed the jackpot — ${flip.awardedDopum} coins added.`
+                    ? `You landed the jackpot — ${flip.awardedDopum} Dopums added.`
                     : 'Come back tomorrow for another shot.'
-                  : 'Coins or XP are waiting on one of three cards.'}
+                  : 'Dopums or XP are waiting on one of three cards.'}
               </span>
             </span>
             <span className={styles.flipTeaserCta}>Flip now →</span>
@@ -419,7 +417,7 @@ function HeroPromoCard() {
       <span className="dpmn-eyebrow dpmn-eyebrow-pink">New here?</span>
       <h3 className={styles.heroWidgetTitle}>Start earning for free</h3>
       <ul className={styles.heroPromoList}>
-        <li>Play a free game every day for coins</li>
+        <li>Play a free game every day for Dopums</li>
         <li>Climb the weekly leaderboard leagues</li>
         <li>Spend what you earn on real products — no cost, no catch</li>
       </ul>
@@ -455,9 +453,7 @@ function CategoryTile({
       onMouseLeave={onMouseLeave}
     >
       <h3 className={styles.categoryTileName}>{department}</h3>
-      <span className={styles.categoryTileArrow} style={{ color }}>
-        Shop now →
-      </span>
+      <span className={styles.categoryTileArrow}>Shop now →</span>
     </Link>
   );
 }
