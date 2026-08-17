@@ -23,13 +23,8 @@ export default function Avatar({avatar, className = ""}: AvatarProps) {
     const face = findImage(faceOptions, avatar.faceId);
     const bottom = findImage(bottomOptions, avatar.bottomId);
     const top = findImage(topOptions, avatar.topId);
-
-    const item = avatar.itemId
-    ? findImage(itemOptions, avatar.itemId)
-    : null;
-
-    const hair =
-    hairOptions.find((option) => option.id === avatar.hairId) ?? null;
+    const item = avatar.itemId ? findImage(itemOptions, avatar.itemId) : null;
+    const hair = avatar.hairId ? hairOptions.find((option) => option.id === avatar.hairId) ?? null : null;
 
     return (
         <div className={`avatar-renderer ${className}`}>

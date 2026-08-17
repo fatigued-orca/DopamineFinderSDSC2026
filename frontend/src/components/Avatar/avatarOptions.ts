@@ -1,5 +1,9 @@
 import baseBlue from "../../assets/avatar/base/base-blue.png";
+import baseGold from "../../assets/avatar/base/base-gold.png";
+import baseLime from "../../assets/avatar/base/base-lime.png";
+import baseOrange from "../../assets/avatar/base/base-orange.png";
 import basePink from "../../assets/avatar/base/base-pink.png";
+import baseViolet from "../../assets/avatar/base/base-violet.png";
 
 import jeans from "../../assets/avatar/bottom/jeans.png";
 import pantsBlack from "../../assets/avatar/bottom/pants-black.png";
@@ -17,7 +21,9 @@ import worryFace from "../../assets/avatar/face/worry.png";
 
 import backHairOne from "../../assets/avatar/hair-back/back-hair-1.png";
 import backHairTwo from "../../assets/avatar/hair-back/back-hair-2.png";
+import backHairEmpty from "../../assets/avatar/hair-back/back-hair-empty.png";
 import frontHairOne from "../../assets/avatar/hair-front/front-hair-1.png";
+import frontHairTwo from "../../assets/avatar/hair-front/front-hair-2.png";
 
 import creditCard from "../../assets/avatar/item/credit-card.png";
 import dollarBill from "../../assets/avatar/item/dollar-bill.png";
@@ -32,17 +38,41 @@ import type { AvatarOption, HairOption, SkinOption } from "../../types/avatar";
 
 export const skinOptions: SkinOption[] = [
     {
-        id: "base-pink",
-        label: "Pink",
-        image: basePink,
-        color: "#d5a1f7"
-    },
-    {
         id: "base-blue",
         label: "Blue",
         image: baseBlue,
         color: "#9dd9ff"
-    }
+    },
+    {
+        id: "base-gold",
+        label: "Gold",
+        image: baseGold,
+        color: "#f7f1a1"
+    },
+    {
+        id: "base-lime",
+        label: "Lime",
+        image: baseLime,
+        color: "#d8f7a1"
+    },
+    {
+        id: "base-orange",
+        label: "Orange",
+        image: baseOrange,
+        color: "#f7c8a1"
+    },
+    {
+        id: "base-pink",
+        label: "Pink",
+        image: basePink,
+        color: "#f7a1da"
+    },
+    {
+        id: "base-violet",
+        label: "Violet",
+        image: baseViolet,
+        color: "#d5a1f7"
+    },
 ];
 
 export const hairOptions: HairOption[] = [
@@ -57,6 +87,12 @@ export const hairOptions: HairOption[] = [
         label: "Hair 2",
         backImage: backHairTwo,
         frontImage: frontHairOne
+    },
+    {
+        id: "hair-3",
+        label: "Hair 3",
+        backImage: backHairEmpty,
+        frontImage: frontHairTwo
     }
 ];
 

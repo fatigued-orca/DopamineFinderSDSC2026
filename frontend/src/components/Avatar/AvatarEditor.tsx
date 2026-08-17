@@ -230,18 +230,9 @@ export default function AvatarEditor({avatar, onClose, onSave}: AvatarEditorProp
                     >
                     {hair ? (
                         <div className="avatar-hair-thumbnail">
-                        <img
-                            src={hair.backImage}
-                            alt=""
-                            draggable={false}
-                        />
-
+                        <img src={hair.backImage} alt="" draggable={false}/>
                         {hair.frontImage && (
-                            <img
-                            src={hair.frontImage}
-                            alt=""
-                            draggable={false}
-                            />
+                            <img src={hair.frontImage} alt="" draggable={false}/>
                         )}
                         </div>
                     ) : (
@@ -255,6 +246,25 @@ export default function AvatarEditor({avatar, onClose, onSave}: AvatarEditorProp
                 );
                 })}
             </div>
+
+            {activeCategory === "hair" && (
+              <button
+                type="button"
+                className={`avatar-remove-item ${
+                  draftAvatar.hairId === null
+                    ? "avatar-remove-item-selected"
+                    : ""
+                }`}
+                onClick={() =>
+                  setDraftAvatar((current) => ({
+                    ...current,
+                    hairId: null,
+                  }))
+                }
+              >
+                No hair
+              </button>
+            )}
 
             {activeCategory === "item" && (
               <button

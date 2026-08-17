@@ -23,8 +23,8 @@ function validateAvatar(avatar: AvatarConfig): void {
         throw new HttpError(400, "Invalid avatar skin.");
     }
 
-    if (typeof avatar.hairId !== "string" || !includesId(VALID_HAIR_IDS, avatar.hairId)) {
-        throw new HttpError(400, "Invalid avatar hair.");
+    if (avatar.hairId !== null && !VALID_HAIR_IDS.includes(avatar.hairId as (typeof VALID_HAIR_IDS)[number])) {
+    throw new HttpError(400, "Invalid hair.");
     }
 
     if (typeof avatar.faceId !== "string" || !includesId(VALID_FACE_IDS, avatar.faceId)) {

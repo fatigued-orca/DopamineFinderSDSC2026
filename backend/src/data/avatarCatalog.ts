@@ -10,13 +10,18 @@ export const DEFAULT_AVATAR: AvatarConfig = {
 };
 
 export const VALID_SKIN_IDS = [
+    "base-blue",
+    "base-gold",
+    "base-lime",
+    "base-orange",
     "base-pink",
-    "base-blue"
+    "base-violet"
 ] as const;
 
 export const VALID_HAIR_IDS = [
     "hair-1",
-    "hair-2"
+    "hair-2",
+    "hair-3"
 ] as const;
 
 export const VALID_FACE_IDS = [

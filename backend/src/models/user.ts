@@ -34,7 +34,7 @@ const avatarSchema = new Schema<AvatarConfig>(
     },
     hairId: {
       type: String,
-      required: true,
+      default: null,
     },
     faceId: {
       type: String,
