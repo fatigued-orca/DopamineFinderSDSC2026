@@ -88,6 +88,36 @@
   gap: var(--space-3, 12px);
   margin-left: auto;
 }
+.playerStats {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.dopumBalance,
+.streakBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border: 1.5px solid #d9b6ff;
+  border-radius: 999px;
+  background: #faf5ff;
+  color: #7419ca;
+  font-size: 11px;
+  font-weight: 850;
+  white-space: nowrap;
+}
+
+.streakBadge {
+  border-color: #ffd2a8;
+  background: #fff7ed;
+  color: #c55700;
+}
+
+.streakBadge span {
+  font-size: 13px;
+}
 .menuToggle {
   display: none;
   align-items: center;
@@ -106,7 +136,7 @@
   width: 42px;
   height: 42px;
   border-radius: 50%;
-  background: var(--avatar-bg, #8f00ff);
+  background: var(--avatar-bg);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -115,9 +145,21 @@
   color: var(--avatar-text, #ffffff);
   letter-spacing: 0.04em;
   flex-shrink: 0;
-  border: 2px solid var(--avatar-ring, rgba(0, 0, 0, 0.1));
+  border: 2px solid var(--avatar-ring, rgba(130, 0, 205, 0.3));
   padding: 0;
   cursor: pointer;
+  overflow: hidden;
+  position: relative;
+}
+
+.navAvatar .navAvatarRenderer {
+  position: absolute;
+  width: 106px;
+  max-width: none;
+  flex-shrink: 0;
+  top: -20px;
+  left: 50%;
+  transform: translateX(-50%);
 }
 
 .accountMenuWrap {

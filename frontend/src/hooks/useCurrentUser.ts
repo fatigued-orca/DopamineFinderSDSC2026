@@ -1,11 +1,16 @@
 import { isAxiosError } from "axios";
 import { useCallback, useEffect, useState } from "react";
 import { api } from "../api/axios";
+import type { AvatarConfig } from "../types/avatar";
 
 export interface CurrentUser {
   id: string;
   email: string;
   name?: string;
+  avatar: AvatarConfig;
+  currencyBalance: number;
+  experience: number;
+  loginStreak: number;
 }
 
 // Shared across every useCurrentUser() call site so mounting several

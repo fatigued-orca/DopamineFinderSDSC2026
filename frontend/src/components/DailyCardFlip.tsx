@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { getCardFlipStatus, playCardFlip, type CardFlipStatus } from "../api/cardFlip";
+import { publishDopumBalance } from "../lib/dopumEvents";
 import styles from "./DailyCardFlip.module.css";
 
 const CARD_LABELS = ["Lucky Spark", "Mystery Bolt", "Golden Star"];
@@ -67,7 +68,9 @@ export function DailyCardFlip({ onMouseEnter, onMouseLeave }: DailyCardFlipHover
     setIsPlaying(true);
     setError("");
     try {
-      setGame(await playCardFlip(index));
+      const result = await playCardFlip(index);
+      setGame(result);
+      if (result.currencyBalance !== undefined) publishDopumBalance(result.currencyBalance);
     } catch (requestError) {
       setError(requestError instanceof Error ? requestError.message : "Could not submit your card choice.");
     } finally {

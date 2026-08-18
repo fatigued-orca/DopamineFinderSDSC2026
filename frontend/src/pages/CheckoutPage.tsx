@@ -6,6 +6,7 @@ import { getCart, removeCartItem, updateCartItem } from '../api/cart';
 import { placeCheckout } from '../api/checkout';
 import { useCurrentUser } from '../hooks/useCurrentUser';
 import { publishCartCount } from '../lib/cartEvents';
+import { publishDopumBalance } from '../lib/dopumEvents';
 import { useToast, ToastStack } from '../components/Toast';
 import { DPMNcoloring } from '../lib/dpmncoloring';
 import type { CartView } from '../types/cart';
@@ -139,6 +140,7 @@ export function CheckoutPage() {
       
       setPlacedOrder(result.order);
       setShipments(result.shipments);
+      publishDopumBalance(result.currencyBalance);
       publishCartCount(0);
     } catch (requestError) {
       console.error('Failed to place order.');
@@ -259,7 +261,7 @@ export function CheckoutPage() {
 
                       <div className={styles.itemInfo}>
                         <h3 className={styles.itemName}>{item.name}</h3>
-                        <p className={`dpmn-supporting-text ${styles.itemPrice}`}>${item.price.toFixed(2)} each</p>
+                        <p className={`dpmn-supporting-text ${styles.itemPrice}`}>{item.price.toFixed(2)} Dopum each</p>
                       </div>
 
                       <div className={styles.itemActions}>
@@ -283,7 +285,7 @@ export function CheckoutPage() {
                           </button>
                         </div>
                         <div className={styles.lineSubtotalWrap}>
-                          <span className={styles.lineSubtotal}>${item.lineTotal.toFixed(2)}</span>
+                          <span className={styles.lineSubtotal}>{item.lineTotal.toFixed(2)} Dopum</span>
                           <button
                             type="button"
                             className={styles.removeButton}
@@ -308,7 +310,15 @@ export function CheckoutPage() {
 
                 <div className={styles.summaryRow}>
                   <span>Subtotal</span>
-                  <span>${cart.subtotal.toFixed(2)}</span>
+                  <span>{cart.subtotal.toFixed(2)} Dopum</span>
+                </div>
+                <div className={styles.summaryRow}>
+                  <span>Your balance</span>
+                  <span>{(user?.currencyBalance ?? 0).toFixed(2)} Dopum</span>
+                </div>
+                <div className={styles.summaryRow}>
+                  <span>Balance after checkout</span>
+                  <span>{Math.max(0, (user?.currencyBalance ?? 0) - cart.subtotal).toFixed(2)} Dopum</span>
                 </div>
 
                 <form className={styles.addressForm} onSubmit={handlePlaceOrder}>
@@ -372,10 +382,21 @@ export function CheckoutPage() {
                     <button
                       className="dpmn-button dpmn-button-primary"
                       type="submit"
-                      disabled={isPlacingOrder || isLoadingUser}
+                      disabled={isPlacingOrder || isLoadingUser || (!!user && user.currencyBalance < cart.subtotal)}
                     >
-                      {isPlacingOrder ? 'Placing order...' : user ? 'Place order' : 'Log in to place order'}
+                      {isPlacingOrder
+                        ? 'Placing order...'
+                        : user && user.currencyBalance < cart.subtotal
+                          ? 'Not enough Dopum'
+                          : user
+                            ? 'Place order'
+                            : 'Log in to place order'}
                     </button>
+                    {user && user.currencyBalance < cart.subtotal && (
+                      <p className={`dpmn-supporting-text ${styles.loginHint}`}>
+                        You need {(cart.subtotal - user.currencyBalance).toFixed(2)} more Dopum to place this order.
+                      </p>
+                    )}
                     {!isLoadingUser && !user && (
                       <p className={`dpmn-supporting-text ${styles.loginHint}`}>
                         You'll need an account to complete checkout — your cart will be waiting for you after you{' '}

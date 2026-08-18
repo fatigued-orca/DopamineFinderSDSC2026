@@ -28,13 +28,14 @@ export const addOrderShipmentsController = asyncHandler(async (request: Request,
 });
 
 export const getOrderController = asyncHandler(async (request: Request, response: Response) => {
+    const userId = (request as AuthenticatedRequest).userId;
     const { orderId } = request.params;
 
     if (Array.isArray(orderId) || !orderId || orderId.trim().length === 0) {
         throw new HttpError(400, 'Invalid order id.');
     }
 
-    const result = await getOrderByOrderId(orderId);
+    const result = await getOrderByOrderId(orderId, userId);
 
     if (!result) {
         throw new HttpError(404, 'Order not found.');

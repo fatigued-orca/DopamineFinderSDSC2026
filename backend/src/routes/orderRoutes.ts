@@ -1,19 +1,13 @@
 import { Router } from 'express';
 import {
-    addOrderShipmentsController,
-    createOrderController,
     getOrderController,
-    listAllOrdersController,
 } from '../controllers/orderController';
 import { requireAuth } from '../middleware/requireAuth';
-import { validateAddOrderShipmentsBody, validateCreateOrderBody } from '../middleware/validateOrderBody';
 
 const orderRoutes = Router();
 
-// Dev convenience — lists every order in the DB (mirrors GET /api/shipments).
-orderRoutes.get('/', listAllOrdersController);
-orderRoutes.post('/', requireAuth, validateCreateOrderBody, createOrderController);
-orderRoutes.get('/:orderId', getOrderController);
-orderRoutes.patch('/:orderId/shipments', requireAuth, validateAddOrderShipmentsBody, addOrderShipmentsController);
+// Checkout is the only client-facing order creation path so Dopum payment
+// cannot be bypassed. Existing orders are visible only to their owner.
+orderRoutes.get('/:orderId', requireAuth, getOrderController);
 
 export { orderRoutes };
