@@ -3,6 +3,8 @@ import { getCohortLeaderboard, getFriendsLeaderboard } from "../api/leaderboard"
 import { useSundayResetCountdown } from "../hooks/useSundayResetCountdown";
 import { LeagueProgression } from "./LeagueProgression";
 import type { LeaderboardZone, LeagueTier } from "../types/leaderboard";
+import Avatar from "./Avatar/Avatar";
+import type { AvatarConfig } from "../types/avatar";
 import styles from "./LeaderboardView.module.css";
 
 const AVATAR_COLORS = ["#ff006d", "#7d00f5", "#13b5ea", "#82ed00", "#ff7d00", "#a236ff"];
@@ -21,6 +23,7 @@ interface LeaderboardRow {
   xp: number;
   rank: number;
   isCurrentUser: boolean;
+  avatar: AvatarConfig;
   zone?: LeaderboardZone;
 }
 
@@ -49,6 +52,7 @@ export function LeaderboardView({ scope }: LeaderboardViewProps) {
             result.entries.map((entry) => ({
               userId: entry.userId,
               name: entry.name,
+              avatar: entry.avatar,
               xp: entry.weeklyXP,
               rank: entry.rank,
               isCurrentUser: entry.isCurrentUser,
@@ -63,6 +67,7 @@ export function LeaderboardView({ scope }: LeaderboardViewProps) {
             result.entries.map((entry) => ({
               userId: entry.userId,
               name: entry.name,
+              avatar: entry.avatar,
               xp: entry.experience,
               rank: entry.rank,
               isCurrentUser: entry.isCurrentUser,
@@ -123,7 +128,7 @@ export function LeaderboardView({ scope }: LeaderboardViewProps) {
       </div>
 
       <ul className={styles.list}>
-        {rows.map((row, index) => (
+        {rows.map((row) => (
           <li
             key={row.userId}
             className={[
@@ -136,9 +141,9 @@ export function LeaderboardView({ scope }: LeaderboardViewProps) {
               .join(" ")}
           >
             <span className={styles.rank}>{row.rank}</span>
-            <span className={styles.avatar} style={{ backgroundColor: AVATAR_COLORS[index % AVATAR_COLORS.length] }}>
-              {(row.name ?? "D").charAt(0).toUpperCase()}
-            </span>
+            <div className={styles.avatar}>
+              <Avatar avatar={row.avatar} className={styles.avatarImage}/>
+            </div>
             <strong className={styles.name}>
               {row.name ?? "DPMN User"}
               {row.isCurrentUser && <span className="dpmn-badge dpmn-badge-pink">You</span>}

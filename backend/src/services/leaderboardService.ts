@@ -10,6 +10,7 @@ import type {
   FriendsLeaderboardView,
 } from "../types/leaderboard";
 import { getWeekIdentifier } from "../utils/week";
+import { DEFAULT_AVATAR } from "../data/avatarCatalog";
 import { HttpError } from "../utils/httpError";
 
 // Baseline cohort size. Real cohorts can end up larger than this — see
@@ -213,6 +214,7 @@ export async function getCohortLeaderboard(userId: string): Promise<LeaderboardC
     return {
       userId: member.id,
       name: member.name ?? null,
+      avatar: member.avatar ?? { ...DEFAULT_AVATAR },
       weeklyXP: member.weeklyXP || 0,
       rank,
       zone: zoneForRank(rank, ranked.length),
@@ -246,6 +248,7 @@ export async function getFriendsLeaderboard(userId: string): Promise<FriendsLead
   const entries = ranked.map((member, index) => ({
     userId: member.id,
     name: member.name ?? null,
+    avatar: member.avatar ?? { ...DEFAULT_AVATAR },
     experience: member.experience || 0,
     rank: index + 1,
     isCurrentUser: member.id === user.id,
