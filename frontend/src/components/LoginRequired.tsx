@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { buildLoginPath } from "../lib/authRedirect";
 import styles from "./LoginRequired.module.css";
 
 interface LoginRequiredProps {
@@ -8,7 +9,7 @@ interface LoginRequiredProps {
 }
 
 export function LoginRequired({ title, description, redirectTo }: LoginRequiredProps) {
-  const loginPath = redirectTo ? `/login?redirect=${encodeURIComponent(redirectTo)}` : "/login";
+  const loginPath = redirectTo ? buildLoginPath(redirectTo) : "/login";
 
   return (
     <section className={styles.card} aria-labelledby="login-required-title">

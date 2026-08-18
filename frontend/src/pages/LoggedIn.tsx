@@ -1,9 +1,12 @@
 import { useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { getSafeRedirect } from "../lib/authRedirect";
 import "./Login.css";
 
 function LoggedIn() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const redirectTo = getSafeRedirect(searchParams.get("redirect"));
   const [loginReward] = useState<{ reward: number; streak: number } | null>(() => {
     try {
       const saved = sessionStorage.getItem("dpmn_daily_login_reward");
@@ -15,10 +18,10 @@ function LoggedIn() {
   });
 
   useEffect(() => {
-    const redirectTimer = window.setTimeout(() => navigate("/", { replace: true }), 1500);
+    const redirectTimer = window.setTimeout(() => navigate(redirectTo || "/", { replace: true }), 1500);
 
     return () => window.clearTimeout(redirectTimer);
-  }, [navigate]);
+  }, [navigate, redirectTo]);
 
   return (
     <main className="login-page">

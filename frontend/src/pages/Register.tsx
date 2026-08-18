@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { isAxiosError } from "axios";
 import { api } from "../api/axios";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { getSafeRedirect } from "../lib/authRedirect";
 import "./Login.css";
 
 const LOGIN_REWARD_KEY = "dpmn_daily_login_reward";
@@ -16,6 +17,8 @@ function Register() {
   const [passwordError, setPasswordError] = useState("");
   const [isRegistering, setIsRegistering] = useState(false);
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const redirectTo = getSafeRedirect(searchParams.get("redirect"));
 
   const handleRegister = async () => {
     if (password !== confirmPassword) {
@@ -39,7 +42,7 @@ function Register() {
         reward: response.data.dailyLoginReward,
         streak: response.data.loginStreak,
       }));
-      navigate("/logged-in");
+      navigate(redirectTo ? `/logged-in?redirect=${encodeURIComponent(redirectTo)}` : "/logged-in");
     } catch (error) {
       console.error("Register failed.");
       console.error(error);
@@ -133,7 +136,7 @@ function Register() {
             </button>
 
             <p className="signup-text">
-              Already have an account? <Link to="/login">Login</Link>
+              Already have an account? <Link to={redirectTo ? `/login?redirect=${encodeURIComponent(redirectTo)}` : "/login"}>Login</Link>
             </p>
           </div>
         </div>

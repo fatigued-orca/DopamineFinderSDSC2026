@@ -2,6 +2,7 @@ import { useState } from "react";
 import { isAxiosError } from "axios";
 import { api } from "../api/axios";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { getSafeRedirect } from "../lib/authRedirect";
 import "./Login.css";
 
 const LOGIN_REWARD_KEY = "dpmn_daily_login_reward";
@@ -14,7 +15,7 @@ function Login() {
     const [isLoggingIn, setIsLoggingIn] = useState(false);
     const navigate = useNavigate();
     const [searchParams] = useSearchParams();
-    const redirectTo = searchParams.get("redirect");
+    const redirectTo = getSafeRedirect(searchParams.get("redirect"));
 
     const handleLogin = async () => {
         setLoginError("");
@@ -39,7 +40,7 @@ function Login() {
               console.log("Set-Cookie headers:", response.headers["set-cookie"]);
             }
             
-            navigate(redirectTo || "/logged-in");
+            navigate(redirectTo ? `/logged-in?redirect=${encodeURIComponent(redirectTo)}` : "/logged-in");
           } catch (error) {
             console.error("Login failed.");
             console.error(error);
@@ -120,7 +121,7 @@ function Login() {
       
                 <p className="signup-text">
                   Don't have an account?{" "}
-                  <Link to="/register">Sign up</Link>
+                  <Link to={redirectTo ? `/register?redirect=${encodeURIComponent(redirectTo)}` : "/register"}>Sign up</Link>
                 </p>
               </div>
             </div>
