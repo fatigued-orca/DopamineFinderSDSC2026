@@ -11,8 +11,6 @@ import type { FriendView } from "../types/friend";
 import Avatar from "../components/Avatar/Avatar";
 import styles from "./FriendsPage.module.css";
 
-const AVATAR_COLORS = ["#ff006d", "#7d00f5", "#13b5ea", "#82ed00", "#ff7d00", "#a236ff"];
-
 export function FriendsPage() {
   const { user, isLoading: isUserLoading } = useCurrentUser();
   const [friends, setFriends] = useState<FriendView[]>([]);
@@ -245,7 +243,7 @@ export function FriendsPage() {
               <span className={styles.count}>{friends.length}</span>
             </header>
             <ul className={styles.friendList}>
-              {friends.map((friend, index) => {
+              {friends.map((friend) => {
                 const isPreviewOpen = previewFriend?.id === friend.id;
                 return (
                   <li key={friend.id} className={ isPreviewOpen ? styles.friendRowPreviewOpen : undefined }>

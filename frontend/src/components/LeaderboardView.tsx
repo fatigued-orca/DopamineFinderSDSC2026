@@ -7,8 +7,6 @@ import Avatar from "./Avatar/Avatar";
 import type { AvatarConfig } from "../types/avatar";
 import styles from "./LeaderboardView.module.css";
 
-const AVATAR_COLORS = ["#ff006d", "#7d00f5", "#13b5ea", "#82ed00", "#ff7d00", "#a236ff"];
-
 const TIER_BADGE_CLASS: Record<LeagueTier, string> = {
   Bronze: "dpmn-badge-warning",
   Silver: "dpmn-badge-neutral",
