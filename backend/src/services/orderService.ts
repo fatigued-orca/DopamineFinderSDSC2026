@@ -141,8 +141,8 @@ export async function addShipmentsToOrder(
     return { order: toOrderSummary(order), shipments };
 }
 
-export async function getOrderByOrderId(orderId: string) {
-    const order = await OrderModel.findOne({ orderId })
+export async function getOrderByOrderId(orderId: string, requestingUserId: string) {
+    const order = await OrderModel.findOne({ orderId, userId: new Types.ObjectId(requestingUserId) })
         .populate<{ shipments: ShipmentDocument[] }>('shipments')
         .exec();
 

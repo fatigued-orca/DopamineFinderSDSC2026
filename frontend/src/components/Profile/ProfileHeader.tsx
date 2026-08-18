@@ -1,13 +1,20 @@
+import Avatar from "../Avatar/Avatar";
+import type { AvatarConfig } from "../../types/avatar";
+
 type ProfileHeaderProps = {
-  initials: string;
+  avatar: AvatarConfig;
+  onEditAvatar: () => void;
 };
 
-export default function ProfileHeader({ initials }: ProfileHeaderProps) {
+export default function ProfileHeader({ avatar, onEditAvatar }: ProfileHeaderProps) {
   return (
     <section className="profile-title-row">
       <div className="profile-heading">
-        <div className="avatar-header" aria-label={`Profile initials: ${initials}`}>
-          <span>{initials}</span>
+        <div className="avatar-header" aria-label="Profile avatar">
+          <Avatar
+            avatar={avatar}
+            className="profile-header-avatar"
+          />
         </div>
 
         <div className="profile-heading-text">
@@ -27,6 +34,7 @@ export default function ProfileHeader({ initials }: ProfileHeaderProps) {
       <button
         type="button"
         className="dpmn-button dpmn-button-outline-violet avatar-button"
+        onClick={onEditAvatar}
       >
         Edit Avatar
       </button>

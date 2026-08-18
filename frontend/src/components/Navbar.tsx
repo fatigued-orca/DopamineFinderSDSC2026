@@ -1,13 +1,15 @@
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { getCart } from "../api/cart";
-import { getCurrencyBalance } from "../api/currency";
-import { getLevelProgress, type LevelProgress } from "../api/leveling";
 import styles from "./Navbar.module.css";
 import { CartIcon, CloseIcon, HeartIcon, HomeIcon, JoystickIcon, MenuIcon, UsersIcon } from "./icons";
 import { useCurrentUser } from "../hooks/useCurrentUser";
 import dpmnLogo from "../assets/dpmn_logo.svg";
 import { subscribeToCartCount } from "../lib/cartEvents";
+import Avatar from "./Avatar/Avatar";
+import type { AvatarConfig } from "../types/avatar";
+import { subscribeToAvatarUpdated } from "../lib/avatarEvents";
+import { subscribeToDopumBalance } from "../lib/dopumEvents";
 
 const PRODUCT_LISTING_PATH = "/products";
 
@@ -31,15 +33,13 @@ interface NavbarProps {
 
 export function Navbar({ activeItem = "Profile" }: NavbarProps) {
   const { user, logout } = useCurrentUser();
+  const [navbarAvatar, setNavbarAvatar] = useState<AvatarConfig | null>(null);
   const navigate = useNavigate();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [cartCount, setCartCount] = useState(0);
   const [isAccountMenuOpen, setIsAccountMenuOpen] = useState(false);
+  const [dopumBalance, setDopumBalance] = useState<number | null>(null);
   const accountMenuRef = useRef<HTMLDivElement>(null);
-  const [currencyBalance, setCurrencyBalance] = useState<number | null>(null);
-  const [isCurrencyLoading, setIsCurrencyLoading] = useState(true);
-  const [levelProgress, setLevelProgress] = useState<LevelProgress | null>(null);
-  const [isLevelLoading, setIsLevelLoading] = useState(true);
 
   const location = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -49,6 +49,17 @@ export function Navbar({ activeItem = "Profile" }: NavbarProps) {
   // `search` param while on the PLP (e.g. back/forward navigation), and
   // resets to blank on any other page rather than showing a stale query.
   const [searchDraft, setSearchDraft] = useState(() => (isOnProductListing ? searchParams.get("search") ?? "" : ""));
+
+  useEffect(() => {
+    setNavbarAvatar(user?.avatar ?? null);
+  }, [user?.avatar]);
+
+  useEffect(() => {
+    const unsubscribe =
+      subscribeToAvatarUpdated(setNavbarAvatar);
+
+    return unsubscribe;
+  }, []);
 
   useEffect(() => {
     setSearchDraft(isOnProductListing ? searchParams.get("search") ?? "" : "");
@@ -72,61 +83,6 @@ export function Navbar({ activeItem = "Profile" }: NavbarProps) {
     };
   }, []);
 
-  // Currency balance is per-account, so only fetch it once a user is known,
-  // and clear it back out on logout rather than showing a stale amount.
-  useEffect(() => {
-    if (!user) {
-      setCurrencyBalance(null);
-      setIsCurrencyLoading(false);
-      return;
-    }
-
-    let cancelled = false;
-    setIsCurrencyLoading(true);
-
-    void getCurrencyBalance()
-      .then(({ currencyBalance }) => {
-        if (!cancelled) setCurrencyBalance(currencyBalance);
-      })
-      .catch(() => {
-        if (!cancelled) setCurrencyBalance(0);
-      })
-      .finally(() => {
-        if (!cancelled) setIsCurrencyLoading(false);
-      });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [user]);
-
-  // Level progress is per-account too, same fetch/clear pattern as currency.
-  useEffect(() => {
-    if (!user) {
-      setLevelProgress(null);
-      setIsLevelLoading(false);
-      return;
-    }
-
-    let cancelled = false;
-    setIsLevelLoading(true);
-
-    void getLevelProgress()
-      .then((progress) => {
-        if (!cancelled) setLevelProgress(progress);
-      })
-      .catch(() => {
-        if (!cancelled) setLevelProgress(null);
-      })
-      .finally(() => {
-        if (!cancelled) setIsLevelLoading(false);
-      });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [user]);
-
   const handleNavItemClick = (item: NavItemLabel) => {
     if (item === "Cart") navigate("/cart");
 
@@ -145,6 +101,11 @@ export function Navbar({ activeItem = "Profile" }: NavbarProps) {
   }, [isAccountMenuOpen]);
 
   const avatarInitial = user ? (user.name || user.email).charAt(0).toUpperCase() : null;
+
+  useEffect(() => {
+    setDopumBalance(user?.currencyBalance ?? null);
+    return subscribeToDopumBalance(setDopumBalance);
+  }, [user]);
 
   async function handleLogout() {
     await logout();
@@ -221,35 +182,20 @@ export function Navbar({ activeItem = "Profile" }: NavbarProps) {
         </button>
 
         <div className={styles.navRight}>
-          {user && (
-            <div className={styles.levelBadge} tabIndex={0} aria-label="Level">
-              <span className={styles.levelSymbol}>Lv</span>
-              {isLevelLoading ? (
-                <span className={styles.currencySkeleton} aria-hidden="true" />
-              ) : (
-                <span className={styles.levelValue}>{levelProgress?.level ?? 1}</span>
-              )}
-              {!isLevelLoading && levelProgress && (
-                <div className={styles.levelTooltip} role="tooltip">
-                  {levelProgress.currentLevelXp.toLocaleString()} / {levelProgress.xpToNextLevel.toLocaleString()} XP
-                  <br />
-                  to level {levelProgress.level + 1}
-                </div>
-              )}
+          {user && dopumBalance !== null && (
+            <div className={styles.playerStats}>
+              <div className={styles.dopumBalance} aria-label={`${dopumBalance.toFixed(2)} Dopum available`}>
+                {dopumBalance.toFixed(2)} Dopum
+              </div>
+              <div
+                className={styles.streakBadge}
+                aria-label={`${Math.max(0, user.loginStreak)}-day login streak`}
+              >
+                <span aria-hidden="true">🔥</span>
+                {Math.max(0, user.loginStreak)}
+              </div>
             </div>
           )}
-
-          {user && (
-            <div className={styles.currencyBadge} aria-label="Currency balance">
-              <span className={styles.currencySymbol}>$</span>
-              {isCurrencyLoading ? (
-                <span className={styles.currencySkeleton} aria-hidden="true" />
-              ) : (
-                <span className={styles.currencyAmount}>{(currencyBalance ?? 0).toLocaleString()}</span>
-              )}
-            </div>
-          )}
-
           <div className={styles.accountMenuWrap} ref={accountMenuRef}>
             <button
               type="button"
@@ -258,7 +204,10 @@ export function Navbar({ activeItem = "Profile" }: NavbarProps) {
               aria-label="Account menu"
               aria-expanded={isAccountMenuOpen}
             >
-              {avatarInitial ?? <UsersIcon color="currentColor" size={16} />}
+              {user && navbarAvatar ? (
+                <Avatar avatar={navbarAvatar} className={styles.navAvatarRenderer}/>
+                ) : (avatarInitial ?? (<UsersIcon color="currentColor" size={16} />))
+              }
             </button>
 
             {isAccountMenuOpen && (

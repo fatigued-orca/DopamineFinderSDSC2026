@@ -1,3 +1,5 @@
+import type { AvatarConfig } from "./avatar";
+
 export interface RegisterUserInput {
     email: string;
     password: string;
@@ -15,8 +17,15 @@ export interface RegisterUserInput {
     name?: string;
     orders: string[];
     currencyBalance: number;
+    hasReceivedDopumGrant: boolean;
     experience: number;
-    level: number;
+    avatar: AvatarConfig;
+    loginStreak: number;
+    lastLoginRewardDate?: string;
     createdAt: Date;
     updatedAt: Date;
+  }
+
+  export interface LoginRewardResponse extends UserResponse {
+    dailyLoginReward: number;
   }

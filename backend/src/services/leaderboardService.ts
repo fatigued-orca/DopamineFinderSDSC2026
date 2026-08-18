@@ -9,7 +9,7 @@ import type {
   LeaderboardZone,
   FriendsLeaderboardView,
 } from "../types/leaderboard";
-import { getWeekIdentifier } from "../utils/week";
+import { DEFAULT_AVATAR } from "../data/avatarCatalog";
 import { HttpError } from "../utils/httpError";
 
 // Baseline cohort size. Real cohorts can end up larger than this — see
@@ -23,12 +23,6 @@ const TIER_ORDER: LeagueTier[] = ["Bronze", "Silver", "Gold", "Platinum", "Emera
 
 const PROMOTION_ZONE_SHARE = 0.25;
 const DEMOTION_ZONE_SHARE = 0.25;
-
-// Flat lifetime-XP bonus for finishing a week in the promotion zone. Applied
-// directly via $inc (rather than through userCurrencyService.addExperience)
-// to avoid a circular import, since addExperience itself calls
-// recordWeeklyXP below.
-const PROMOTION_XP_BONUS = 200;
 
 async function assertUserExists(userId: string): Promise<UserDocument> {
   if (!Types.ObjectId.isValid(userId)) {
@@ -91,19 +85,11 @@ export function computeCohortTargetSizes(totalUsers: number): number[] {
   return sizes;
 }
 
-// Places the user into this tier/week's cohorts using the dynamic target
-// sizes for however many users now exist in that tier/week (including this
-// one). Cohorts are filled in creation order up to their (recomputed)
-// target size before a new one is opened, so overflow gets spread across
-// existing cohorts instead of spawning small "ghost" cohorts.
-async function assignUserToCohort(
-  userId: Types.ObjectId,
-  tier: LeagueTier,
-  weekIdentifier: string,
-): Promise<LeaderboardCohortDocument> {
-  const existingCohorts = await LeaderboardCohortModel.find({ tier, weekIdentifier })
-    .sort({ createdAt: 1 })
-    .exec();
+// Places the user into an existing cohort for `tier` or creates a new one
+// using the dynamic target sizes. Cohorts are filled in creation order up
+// to their recomputed target size.
+async function assignUserToCohort(userId: Types.ObjectId, tier: LeagueTier): Promise<LeaderboardCohortDocument> {
+  const existingCohorts = await LeaderboardCohortModel.find({ tier }).sort({ createdAt: 1 }).exec();
 
   const totalUsers = existingCohorts.reduce((sum, cohort) => sum + cohort.userIds.length, 0) + 1;
   const targetSizes = computeCohortTargetSizes(totalUsers);
@@ -123,81 +109,192 @@ async function assignUserToCohort(
     if (updated) {
       return updated;
     }
-    // Lost a race to another concurrent assignment for this cohort — fall
-    // through and try the next one instead of retrying blindly.
   }
 
-  return LeaderboardCohortModel.create({ tier, weekIdentifier, userIds: [userId], processed: false });
+  return LeaderboardCohortModel.create({ tier, userIds: [userId], expireDate: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000) });
 }
 
-// Ranks a just-finished cohort's members by weeklyXP and applies
-// promotion/demotion to each member's tier, then resets their weeklyXP for
-// the new week. Guarded by an atomic processed:false -> true claim so that
-// if several members trigger this at once, only one of them does the work.
-async function processCohortIfStale(cohort: LeaderboardCohortDocument, currentWeek: string): Promise<void> {
-  if (cohort.weekIdentifier === currentWeek || cohort.processed) {
-    return;
-  }
-
-  const claimed = await LeaderboardCohortModel.findOneAndUpdate(
-    { _id: cohort._id, processed: false },
-    { processed: true },
-  ).exec();
-  if (!claimed) {
-    return;
-  }
-
+// Given a cohort, compute the new tier for each member according to their
+// rank within the cohort. This function does not write to the DB; it only
+// returns pairings of userId -> newTier.
+async function computeNewTiersForCohort(cohort: LeaderboardCohortDocument) {
   const members = await UserModel.find({ _id: { $in: cohort.userIds } }).exec();
   const ranked = [...members].sort((a, b) => (b.weeklyXP || 0) - (a.weeklyXP || 0));
 
-  await Promise.all(
-    ranked.map((member, index) => {
-      const rank = index + 1;
-      const zone = zoneForRank(rank, ranked.length);
-      const nextTier =
-        zone === "promotion"
-          ? nextTierUp(member.currentTier)
-          : zone === "demotion"
-            ? nextTierDown(member.currentTier)
-            : member.currentTier;
+  return ranked.map((member, index) => {
+    const rank = index + 1;
+    const zone = zoneForRank(rank, ranked.length);
+    const nextTier =
+      zone === "promotion"
+        ? nextTierUp(member.currentTier)
+        : zone === "demotion"
+        ? nextTierDown(member.currentTier)
+        : member.currentTier;
 
-      return UserModel.findByIdAndUpdate(member._id, {
-        $set: {
-          currentTier: nextTier,
-          weeklyXP: 0,
-          lastXPReset: new Date(),
-          currentCohortId: null,
-        },
-        ...(zone === "promotion" ? { $inc: { experience: PROMOTION_XP_BONUS } } : {}),
-      }).exec();
-    }),
-  );
+    return { userId: member._id.toString(), nextTier, weeklyXP: member.weeklyXP || 0 };
+  });
 }
 
-// Makes sure `user` is a member of a cohort for the current week, rolling
-// last week's cohort forward into promotions/demotions first if needed. This
-// is the "first action of a new week" trigger: the first member of a stale
-// cohort to earn XP or view the leaderboard processes that whole cohort.
-async function ensureCurrentWeekCohort(user: UserDocument): Promise<LeaderboardCohortDocument> {
-  const currentWeek = getWeekIdentifier();
+async function assignUsersWithoutCohort(): Promise<number> {
+  const usersWithoutCohort = await UserModel.find({ currentCohortId: null }).sort({ createdAt: 1 }).exec();
 
-  if (user.currentCohortId) {
-    const cohort = await LeaderboardCohortModel.findById(user.currentCohortId).exec();
-    if (cohort) {
-      if (cohort.weekIdentifier === currentWeek) {
-        return cohort;
-      }
-      await processCohortIfStale(cohort, currentWeek);
+  let assignedUsers = 0;
+
+  for (const user of usersWithoutCohort) {
+    const latestUser = await UserModel.findById(user._id).exec();
+    if (!latestUser || latestUser.currentCohortId) {
+      continue;
+    }
+
+    const cohort = await assignUserToCohort(latestUser._id, latestUser.currentTier);
+    const updated = await UserModel.findOneAndUpdate(
+      { _id: latestUser._id, currentCohortId: null },
+      { currentCohortId: cohort._id },
+      { new: true },
+    ).exec();
+
+    if (updated) {
+      assignedUsers += 1;
+      continue;
+    }
+
+    await LeaderboardCohortModel.findByIdAndUpdate(cohort._id, {
+      $pull: { userIds: latestUser._id },
+    }).exec();
+  }
+
+  return assignedUsers;
+}
+
+export interface WeeklyRefreshResult {
+  processedCohorts: number;
+  assignedUsers: number;
+}
+
+export async function refreshWeeklyLeaderboard(): Promise<WeeklyRefreshResult> {
+  // 1) Compute new tier for every user by processing all cohorts deterministically
+  const allCohorts = await LeaderboardCohortModel.find({}).exec();
+
+  const userNewTierMap = new Map<string, { nextTier: LeagueTier; weeklyXP: number }>();
+
+  for (const cohort of allCohorts) {
+    const changes = await computeNewTiersForCohort(cohort);
+    for (const c of changes) {
+      userNewTierMap.set(c.userId, { nextTier: c.nextTier, weeklyXP: c.weeklyXP });
     }
   }
 
-  // Re-read the user in case processCohortIfStale just changed their tier.
+  // 2) Tally how many users will be in each tier
+  const countsByTier = new Map<LeagueTier, number>();
+  for (const tier of TIER_ORDER) countsByTier.set(tier, 0);
+  for (const { nextTier } of userNewTierMap.values()) {
+    countsByTier.set(nextTier, (countsByTier.get(nextTier) ?? 0) + 1);
+  }
+
+  // 3) Compute cohort target sizes for each tier and create empty cohorts
+  const newCohortDocs: { tier: LeagueTier; cohortIds: string[] }[] = [];
+  const tierToTargetSizes = new Map<LeagueTier, number[]>();
+
+  for (const tier of TIER_ORDER) {
+    const total = countsByTier.get(tier) ?? 0;
+    const sizes = computeCohortTargetSizes(total);
+    tierToTargetSizes.set(tier, sizes);
+  }
+
+  // 4) Group users by target tier and sort them by weeklyXP descending so
+  // higher performers are grouped earlier.
+  const usersByTier = new Map<LeagueTier, { userId: string; weeklyXP: number }[]>();
+  for (const tier of TIER_ORDER) usersByTier.set(tier, []);
+  for (const [userId, info] of userNewTierMap.entries()) {
+    usersByTier.get(info.nextTier)!.push({ userId, weeklyXP: info.weeklyXP });
+  }
+  for (const tier of TIER_ORDER) {
+    usersByTier.get(tier)!.sort((a, b) => b.weeklyXP - a.weeklyXP);
+  }
+
+  // 5) Create new cohorts per tier and assign user ids into them according
+  // to the computed sizes.
+  const createdCohortIdsByTier = new Map<LeagueTier, Types.ObjectId[]>();
+
+  for (const tier of TIER_ORDER) {
+    const sizes = tierToTargetSizes.get(tier) ?? [];
+    const users = usersByTier.get(tier) ?? [];
+    const cohortIds: Types.ObjectId[] = [];
+    let offset = 0;
+    for (const size of sizes) {
+      const slice = users.slice(offset, offset + size).map(u => new Types.ObjectId(u.userId));
+      offset += size;
+      if (slice.length === 0) continue;
+      const created = await LeaderboardCohortModel.create({ tier, userIds: slice, expireDate: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000) });
+      cohortIds.push(created._id);
+    }
+    createdCohortIdsByTier.set(tier, cohortIds);
+  }
+
+  // 6) Update users to their new tier and new cohort assignments.
+  const now = new Date();
+  const bulkOps: any[] = [];
+  for (const tier of TIER_ORDER) {
+    const cohortIds = createdCohortIdsByTier.get(tier) ?? [];
+    if (cohortIds.length === 0) continue;
+
+    const sizes = tierToTargetSizes.get(tier) ?? [];
+    const userList = usersByTier.get(tier) ?? [];
+    let offset = 0;
+    for (let i = 0; i < cohortIds.length; i++) {
+      const size = sizes[i] ?? BASE_COHORT_SIZE;
+      const slice = userList.slice(offset, offset + size);
+      offset += size;
+      for (const u of slice) {
+        bulkOps.push({
+          updateOne: {
+            filter: { _id: new Types.ObjectId(u.userId) },
+            update: { currentTier: tier, weeklyXP: 0, lastXPReset: now, currentCohortId: cohortIds[i] },
+          },
+        });
+      }
+    }
+  }
+
+  if (bulkOps.length > 0) {
+    // Perform in bulk for efficiency
+    await UserModel.bulkWrite(bulkOps);
+  }
+
+  // 7) Remove old cohorts
+  const oldCohortIds = allCohorts.map(c => c._id);
+  if (oldCohortIds.length > 0) {
+    await LeaderboardCohortModel.deleteMany({ _id: { $in: oldCohortIds } }).exec();
+  }
+
+  // 8) Assign any users who lack cohorts (e.g., new users)
+  const assignedUsers = await assignUsersWithoutCohort();
+
+  return {
+    processedCohorts: allCohorts.length,
+    assignedUsers,
+  };
+}
+
+// Makes sure `user` is a member of a cohort for the current week. Weekly
+// promotions/demotions are expected to be handled by the scheduled refresh
+// job, but this path keeps a fallback for any stale cohort that slipped past
+// scheduling (for example, if a cron run was delayed).
+async function ensureUserCohort(user: UserDocument): Promise<LeaderboardCohortDocument> {
+  if (user.currentCohortId) {
+    const cohort = await LeaderboardCohortModel.findById(user.currentCohortId).exec();
+    if (cohort) {
+      return cohort;
+    }
+  }
+
+  // Re-read the user in case a concurrent operation changed them.
   const refreshedUser = await UserModel.findById(user._id).exec();
   if (!refreshedUser) {
     throw new HttpError(404, "User not found.");
   }
 
-  const newCohort = await assignUserToCohort(refreshedUser._id, refreshedUser.currentTier, currentWeek);
+  const newCohort = await assignUserToCohort(refreshedUser._id, refreshedUser.currentTier);
   await UserModel.findByIdAndUpdate(refreshedUser._id, { currentCohortId: newCohort._id }).exec();
   return newCohort;
 }
@@ -206,13 +303,13 @@ async function ensureCurrentWeekCohort(user: UserDocument): Promise<LeaderboardC
 // stays in sync with the XP they just earned.
 export async function recordWeeklyXP(userId: string, amount: number): Promise<void> {
   const user = await assertUserExists(userId);
-  await ensureCurrentWeekCohort(user);
+  await ensureUserCohort(user);
   await UserModel.findByIdAndUpdate(userId, { $inc: { weeklyXP: amount } }).exec();
 }
 
 export async function getCohortLeaderboard(userId: string): Promise<LeaderboardCohortView> {
   const user = await assertUserExists(userId);
-  const cohort = await ensureCurrentWeekCohort(user);
+  const cohort = await ensureUserCohort(user);
 
   const members = await UserModel.find({ _id: { $in: cohort.userIds } }).exec();
   const ranked = [...members].sort((a, b) => (b.weeklyXP || 0) - (a.weeklyXP || 0));
@@ -222,6 +319,7 @@ export async function getCohortLeaderboard(userId: string): Promise<LeaderboardC
     return {
       userId: member.id,
       name: member.name ?? null,
+      avatar: member.avatar ?? { ...DEFAULT_AVATAR },
       weeklyXP: member.weeklyXP || 0,
       rank,
       zone: zoneForRank(rank, ranked.length),
@@ -231,7 +329,7 @@ export async function getCohortLeaderboard(userId: string): Promise<LeaderboardC
 
   return {
     tier: cohort.tier,
-    weekIdentifier: cohort.weekIdentifier,
+    expireDate: cohort.expireDate ?? new Date(cohort.createdAt.getTime() + 7 * 24 * 60 * 60 * 1000),
     entries,
   };
 }
@@ -255,6 +353,7 @@ export async function getFriendsLeaderboard(userId: string): Promise<FriendsLead
   const entries = ranked.map((member, index) => ({
     userId: member.id,
     name: member.name ?? null,
+    avatar: member.avatar ?? { ...DEFAULT_AVATAR },
     experience: member.experience || 0,
     rank: index + 1,
     isCurrentUser: member.id === user.id,

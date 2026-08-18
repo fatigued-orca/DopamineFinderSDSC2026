@@ -54,8 +54,6 @@ export async function createScavengerHuntChallenge() {
         rewardXP: defaultRewardEXP,
         expiresAt: expiresAt
     });
-
-    await createCardFlipGame(expiresAt);
     
     return challenge;
 }

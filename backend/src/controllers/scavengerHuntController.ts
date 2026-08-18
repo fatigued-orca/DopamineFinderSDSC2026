@@ -68,20 +68,6 @@ export const getHint = asyncHandler(async (request: Request, response: Response)
   }
 });
 
-// POST /scavenger-hunt - Create a new scavenger hunt challenge
-export const createChallenge = asyncHandler(async (request: Request, response: Response) => {
-  try {
-    const newChallenge = await createScavengerHuntChallenge();
-    if (newChallenge) {
-      response.status(201).json(newChallenge);
-    } else {
-      response.status(400).json({ message: 'Failed to create scavenger hunt challenge' });
-    }
-  } catch (error) {
-    response.status(500).json({ message: 'Error creating scavenger hunt challenge', error });
-  }
-});
-
 // GET /scavenger-hunt/started - Check if user has started the current scavenger hunt challenge (requires authentication)
 export const isScavengerHuntStarted = asyncHandler(async (request: Request, response: Response) => {
   try {

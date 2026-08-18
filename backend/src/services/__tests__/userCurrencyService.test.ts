@@ -48,7 +48,7 @@ describe('User Currency Service', () => {
     expect(updatedUser?.currencyBalance).toBe(100);
   });
 
-  it('should add experience to user and report level progress', async () => {
+  it('should add experience to user', async () => {
     // Create a test user
     const user = await UserModel.create({
       email: 'test3@example.com',
@@ -59,16 +59,14 @@ describe('User Currency Service', () => {
     // Add experience
     const result = await addExperience(user.id, 50);
 
-    expect(result.levelProgress.experience).toBe(50);
-    expect(result.levelProgress.level).toBe(1);
-    expect(result.leveledUp).toBe(false);
+    expect(result).toBe(50);
 
     // Verify the user has the updated experience
     const updatedUser = await UserModel.findById(user.id);
     expect(updatedUser?.experience).toBe(50);
   });
 
-  it('should detect a level-up when enough experience is added', async () => {
+  it('should grant a Dopum reward when a level-up is crossed', async () => {
     // Create a test user
     const user = await UserModel.create({
       email: 'test3b@example.com',
@@ -76,13 +74,13 @@ describe('User Currency Service', () => {
       name: 'Test User 3b'
     });
 
-    // Level 1 -> 2 costs 100 XP
+    // Level 1 -> 2 costs 100 XP, worth 100 Dopum
     const result = await addExperience(user.id, 100);
 
-    expect(result.previousLevel).toBe(1);
-    expect(result.levelProgress.level).toBe(2);
-    expect(result.leveledUp).toBe(true);
-    expect(result.levelsGained).toBe(1);
+    expect(result).toBe(100);
+
+    const updatedUser = await UserModel.findById(user.id);
+    expect(updatedUser?.currencyBalance).toBe(100);
   });
 
   it('should not allow negative experience values', async () => {

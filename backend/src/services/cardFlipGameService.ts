@@ -1,4 +1,4 @@
-import { Types } from 'mongoose';
+import mongoose, { Types } from 'mongoose';
 import { CardFlipGameModel } from '../models/cardFlipGame';
 import { CardFlipGameCompletionModel } from '../models/cardFlipGameCompletion';
 import { HttpError } from '../utils/httpError';
@@ -83,16 +83,35 @@ export async function playCardFlip(userId: string, selectedIndex: number) {
   if (existing) return { ...completionView(game, existing), alreadyCompleted: true };
 
   const won = selectedIndex === game.jackpotIndex;
-  let completion;
-
   try {
-    completion = await CardFlipGameCompletionModel.create({
-      userId: userObjectId,
-      gameId: game._id,
-      selectedIndex,
-      won,
-      rewardDopum: won ? game.rewardDopum : 0,
+    const result = await mongoose.connection.transaction(async (session) => {
+      const completedDuringRace = await CardFlipGameCompletionModel.findOne({
+        userId: userObjectId,
+        gameId: game._id,
+      }).session(session).exec();
+
+      if (completedDuringRace) {
+        return { completion: completedDuringRace, alreadyCompleted: true, currencyBalance: undefined };
+      }
+
+      const [completion] = await CardFlipGameCompletionModel.create([{
+        userId: userObjectId,
+        gameId: game._id,
+        selectedIndex,
+        won,
+        rewardDopum: won ? game.rewardDopum : 0,
+      }], { session });
+      const currencyBalance = won ? await addCurrency(userId, game.rewardDopum, session) : undefined;
+
+      return { completion, alreadyCompleted: false, currencyBalance };
     });
+
+    if (!result) throw new HttpError(500, 'Could not save Daily Card Flip completion.');
+    return {
+      ...completionView(game, result.completion),
+      alreadyCompleted: result.alreadyCompleted,
+      currencyBalance: result.currencyBalance,
+    };
   } catch (error: unknown) {
     if ((error as { code?: number }).code === 11000) {
       const concurrent = await CardFlipGameCompletionModel.findOne({ userId: userObjectId, gameId: game._id }).exec();
@@ -100,16 +119,4 @@ export async function playCardFlip(userId: string, selectedIndex: number) {
     }
     throw error;
   }
-
-  let currencyBalance: number | undefined;
-  if (won) {
-    try {
-      currencyBalance = await addCurrency(userId, game.rewardDopum);
-    } catch (error) {
-      await completion.deleteOne();
-      throw error;
-    }
-  }
-
-  return { ...completionView(game, completion), alreadyCompleted: false, currencyBalance };
 }
