@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { getSafeRedirect } from "../lib/authRedirect";
+import dpmnLogo from "../assets/dpmn_logo.png";
 import "./Login.css";
 
 function LoggedIn() {
@@ -27,9 +28,8 @@ function LoggedIn() {
     <main className="login-page">
       <Link className="auth-brand" to="/" aria-label="DPMN home">
         <span className="auth-logo">
-          <img src="/dpmn_logo.svg" alt="" />
+          <img src={dpmnLogo} alt="DPMN" />
         </span>
-        <span>DPMN</span>
       </Link>
 
       <section className="login-shell" aria-label="Logged in">

@@ -4,7 +4,7 @@ import { getCart } from "../api/cart";
 import styles from "./Navbar.module.css";
 import { CartIcon, CloseIcon, HeartIcon, HomeIcon, JoystickIcon, MenuIcon, UsersIcon } from "./icons";
 import { useCurrentUser } from "../hooks/useCurrentUser";
-import dpmnLogo from "../assets/dpmn_logo.svg";
+import dpmnLogo from "../assets/dpmn_logo.png";
 import { subscribeToCartCount } from "../lib/cartEvents";
 import Avatar from "./Avatar/Avatar";
 import type { AvatarConfig } from "../types/avatar";
@@ -140,7 +140,6 @@ export function Navbar({ activeItem = "Profile" }: NavbarProps) {
         {/* Logo */}
         <Link to="/" className={styles.logoWrap}>
           <img src={dpmnLogo} alt="DPMN" className={styles.logoImg} />
-          <span className={styles.logo}>DPMN</span>
         </Link>
 
         <form className={styles.searchWrap} onSubmit={handleSearchSubmit} role="search">

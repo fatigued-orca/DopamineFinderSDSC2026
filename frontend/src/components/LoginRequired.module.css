@@ -13,6 +13,19 @@
   text-align: center;
 }
 
+/* Used when this component is dropped into a card that's already part of
+   another page's layout (e.g. the landing page leaderboard) — the 90px
+   top margin and standalone border/shadow above are for full-page states
+   and would look out of place nested inside another card. */
+.embedded {
+  width: 100%;
+  margin: 0;
+  padding: 24px 16px;
+  border: none;
+  box-shadow: none;
+  background: transparent;
+}
+
 .icon {
   width: 44px;
   height: 44px;
