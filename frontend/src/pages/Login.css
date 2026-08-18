@@ -57,13 +57,11 @@
 }
 
 .auth-logo {
-  width: 44px;
-  height: 44px;
+  width: 150px;
+  height: 150px;
   display: inline-grid;
   place-items: center;
   box-sizing: border-box;
-  background: #f8f7f2;
-  border: 1px solid #1a1a1a;
 }
 
 .auth-logo img {
@@ -389,8 +387,8 @@
   }
 
   .auth-logo {
-    width: 36px;
-    height: 36px;
+    width: 150px;
+    height: 150px;
   }
 
   .login-shell {
