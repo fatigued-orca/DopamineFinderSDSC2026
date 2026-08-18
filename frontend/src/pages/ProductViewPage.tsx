@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { Navbar } from '../components/Navbar';
 import { BackgroundStickers } from '../components/BackgroundStickers';
 import { BoxIcon, HeartIcon, StarIcon } from '../components/icons';
@@ -21,9 +21,18 @@ import { publishCartCount } from '../lib/cartEvents';
 
 const DEFAULT_RATING = 'No ratings yet';
 
+// Where the user clicked into this product from — set as router location
+// state by the callers in Profile/ProfileStatsCard.tsx and
+// PurchaseHistory/OrderSummaryPage.tsx — so the back button here can return
+// them to the right place instead of always going to one fixed page (or not
+// rendering at all when reached via general catalog/home browsing, which has
+// no single origin to return to).
+type ProductViewOrigin = { from: 'profile' } | { from: 'order-summary'; orderId?: string };
+
 export function ProductViewPage() {
 	const { productId } = useParams<{ productId: string }>();
 	const navigate = useNavigate();
+	const location = useLocation();
 	const [product, setProduct] = useState<ProductView | null>(null);
 	const [isLoading, setIsLoading] = useState(true);
 	const [error, setError] = useState<string | null>(null);
@@ -280,6 +289,15 @@ export function ProductViewPage() {
 		setIsWishlistMenuOpen(false);
 	}
 
+	const origin = location.state as ProductViewOrigin | null;
+	const backTarget =
+		origin?.from === 'profile'
+			? '/profile'
+			: origin?.from === 'order-summary' && origin.orderId
+				? `/profile/purchase-history/${origin.orderId}`
+				: null;
+	const backLabel = origin?.from === 'profile' ? 'Back to profile' : 'Back to order summary';
+
 	return (
 		<div className={styles.page}>
 			<ToastStack toasts={toasts} />
@@ -287,6 +305,13 @@ export function ProductViewPage() {
 				<Navbar activeItem="Home" />
 
 				<main className={`${styles.main} dpmn-section`}>
+					{backTarget && (
+						<button type="button" className={styles.backLink} onClick={() => navigate(backTarget)}>
+							<span aria-hidden="true">←</span>
+							{backLabel}
+						</button>
+					)}
+
 					{!isLoading && error ? (
 						<section className={`${styles.notFoundCard} dpmn-card dpmn-card-padded`}>
 							<p className={`${styles.department} dpmn-eyebrow dpmn-eyebrow-pink`}>Product not found</p>

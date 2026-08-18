@@ -173,6 +173,11 @@ export function PublicWishlistPage() {
         <Navbar />
 
         <main className={`${styles.main} dpmn-section`}>
+          <button type="button" className={styles.backLink} onClick={() => navigate("/friends")}>
+            <span aria-hidden="true">←</span>
+            Back to friends
+          </button>
+
           <div className={styles.header}>
             <div>
               <h1 className={`${styles.title} dpmn-page-title`}>{ownerName ? `${ownerName}'s Wishlist` : "Wishlist"}</h1>

@@ -26,6 +26,7 @@ const SAVED_ADDRESS_KEY = 'dpmn_checkout_address';
 function loadSavedAddress(): Address {
   try {
     const raw = sessionStorage.getItem(SAVED_ADDRESS_KEY);
+    sessionStorage.removeItem(SAVED_ADDRESS_KEY);
     return raw ? { ...EMPTY_ADDRESS, ...JSON.parse(raw) } : EMPTY_ADDRESS;
   } catch {
     return EMPTY_ADDRESS;

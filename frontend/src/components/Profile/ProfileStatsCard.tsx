@@ -145,7 +145,7 @@ export default function ProfileStatsCard({
               disabled={!hasMostExpensiveItem}
               onClick={() => {
                 if (productId) {
-                  navigate(`/product/${productId}`);
+                  navigate(`/product/${productId}`, { state: { from: "profile" } });
                 }
               }}
             >

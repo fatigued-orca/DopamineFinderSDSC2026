@@ -29,6 +29,38 @@ body {
 	padding: var(--space-6) var(--space-7) var(--space-7);
 }
 
+.backLink {
+	display: inline-flex;
+	width: fit-content;
+	align-items: center;
+	gap: var(--space-2);
+	padding: 0;
+	margin-bottom: var(--space-5);
+	color: var(--dpmn-pink);
+	background: transparent;
+	border: 0;
+	font-family: var(--font-display);
+	font-size: 1.1rem;
+	font-weight: var(--font-weight-semibold);
+	letter-spacing: 0.12em;
+	text-transform: uppercase;
+	cursor: pointer;
+	transition:
+		color var(--transition-fast),
+		transform var(--transition-fast);
+}
+
+.backLink:hover {
+	color: #b0004b;
+	transform: translateX(-3px);
+}
+
+.backLink:focus-visible {
+	outline: 3px solid var(--ring);
+	outline-offset: 5px;
+	border-radius: var(--radius-sm);
+}
+
 .grid {
 	display: grid;
 	grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
