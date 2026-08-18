@@ -108,7 +108,7 @@
 
   --card-hover-x: -5px;
   --card-hover-y: -8px;
-  --card-hover-scale: 1.1;
+  --card-hover-scale: 1.07;
   --card-hover-rotate: 1.8deg;
 }
 
@@ -427,15 +427,6 @@
     transform: translate(-3px, -3px);
   }
 
-  /* .dpmn-card-playful {
-    transition: transform var(--transition-playful), box-shadow var(--transition-standard);
-  }
-
-  hover style 2
-  .dpmn-card-playful:hover {
-    transform: translateY(-7px) translateX(-5px) rotate(1.0deg);
-  } */
-
   /*more exaggerated box movement*/
   .dpmn-card-playful {
     transition:
@@ -447,7 +438,7 @@
   .dpmn-card-playful:hover {
     transform:
       translate(var(--card-hover-x), var(--card-hover-y))
-      rotate(var(--card-hover-rotate))
+      /* rotate(var(--card-hover-rotate)) */
       scale(var(--card-hover-scale));
 
     filter: brightness(1.02);

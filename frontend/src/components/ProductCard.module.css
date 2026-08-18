@@ -60,3 +60,23 @@
   color: #ff006d;
   margin: 0;
 }
+
+.affordable,
+.unaffordable {
+  width: fit-content;
+  margin-top: 4px;
+  border-radius: 999px;
+  padding: 4px 7px;
+  font-size: 0.67rem;
+  font-weight: 750;
+}
+
+.affordable {
+  background: #edffd6;
+  color: #397800;
+}
+
+.unaffordable {
+  background: #fff0f6;
+  color: #c00052;
+}
