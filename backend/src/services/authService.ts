@@ -4,6 +4,8 @@ import { UserModel } from '../models/user';
 import type { RegisterUserInput, LoginUserInput, LoginRewardResponse, UserResponse } from '../types/user';
 import { sendPasswordResetEmail } from './emailService';
 import { createFriendCode } from './friendService';
+import { DEFAULT_AVATAR } from "../data/avatarCatalog";
+import type { AvatarConfig } from "../types/avatar";
 import { HttpError } from '../utils/httpError';
 import { getLevelFromExperience } from './userCurrencyService';
 
@@ -27,6 +29,7 @@ function toUserResponse(user: {
   currencyBalance: number;
   hasReceivedDopumGrant: boolean;
   experience: number;
+  avatar?: AvatarConfig;
   loginStreak: number;
   lastLoginRewardDate?: string;
   createdAt: Date;
@@ -40,6 +43,7 @@ function toUserResponse(user: {
     currencyBalance: user.currencyBalance,
     hasReceivedDopumGrant: user.hasReceivedDopumGrant,
     experience: user.experience,
+    avatar: user.avatar ?? { ...DEFAULT_AVATAR },
     loginStreak: user.loginStreak,
     lastLoginRewardDate: user.lastLoginRewardDate,
     createdAt: user.createdAt,

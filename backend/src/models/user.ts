@@ -1,6 +1,8 @@
 import { Schema, model, Types, type HydratedDocument } from 'mongoose';
 import type { RegisterUserInput } from '../types/user';
 import type { LeagueTier } from '../types/leaderboard';
+import type { AvatarConfig } from "../types/avatar";
+import { DEFAULT_AVATAR } from "../data/avatarCatalog";
 
 export interface User extends Omit<RegisterUserInput, 'password'> {
   passwordHash: string;
@@ -20,11 +22,44 @@ export interface User extends Omit<RegisterUserInput, 'password'> {
   currentTier: LeagueTier;
   currentCohortId: Types.ObjectId | null;
   lastXPReset: Date | null;
+  avatar: AvatarConfig;
   createdAt: Date;
   updatedAt: Date;
 }
 
 export type UserDocument = HydratedDocument<User>;
+
+const avatarSchema = new Schema<AvatarConfig>(
+  {
+    skinId: {
+      type: String,
+      required: true,
+    },
+    hairId: {
+      type: String,
+      default: null,
+    },
+    faceId: {
+      type: String,
+      required: true,
+    },
+    bottomId: {
+      type: String,
+      required: true,
+    },
+    topId: {
+      type: String,
+      required: true,
+    },
+    itemId: {
+      type: String,
+      default: null,
+    },
+  },
+  {
+    _id: false,
+  }
+);
 
 const userSchema = new Schema<User>(
   {
@@ -101,6 +136,10 @@ const userSchema = new Schema<User>(
       type: Date,
       default: null,
     },
+    avatar: {
+      type: avatarSchema,
+      default: () => ({ ...DEFAULT_AVATAR }),
+    }
   },
   {
     timestamps: true,
