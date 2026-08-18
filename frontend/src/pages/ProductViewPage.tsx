@@ -21,14 +21,6 @@ import { publishCartCount } from '../lib/cartEvents';
 
 const DEFAULT_RATING = 'No ratings yet';
 
-// Where the user clicked into this product from — set as router location
-// state by the callers in Profile/ProfileStatsCard.tsx and
-// PurchaseHistory/OrderSummaryPage.tsx — so the back button here can return
-// them to the right place instead of always going to one fixed page (or not
-// rendering at all when reached via general catalog/home browsing, which has
-// no single origin to return to).
-type ProductViewOrigin = { from: 'profile' } | { from: 'order-summary'; orderId?: string };
-
 export function ProductViewPage() {
 	const { productId } = useParams<{ productId: string }>();
 	const navigate = useNavigate();
@@ -289,14 +281,11 @@ export function ProductViewPage() {
 		setIsWishlistMenuOpen(false);
 	}
 
-	const origin = location.state as ProductViewOrigin | null;
-	const backTarget =
-		origin?.from === 'profile'
-			? '/profile'
-			: origin?.from === 'order-summary' && origin.orderId
-				? `/profile/purchase-history/${origin.orderId}`
-				: null;
-	const backLabel = origin?.from === 'profile' ? 'Back to profile' : 'Back to order summary';
+	// React Router gives the initial history entry (a fresh page load or a
+	// typed/shared URL) the key "default" — any other key means the user
+	// navigated here from somewhere else in the app, so going back one step
+	// in history returns them to wherever that was.
+	const canGoBack = location.key !== 'default';
 
 	return (
 		<div className={styles.page}>
@@ -305,10 +294,10 @@ export function ProductViewPage() {
 				<Navbar activeItem="Home" />
 
 				<main className={`${styles.main} dpmn-section`}>
-					{backTarget && (
-						<button type="button" className={styles.backLink} onClick={() => navigate(backTarget)}>
+					{canGoBack && (
+						<button type="button" className={styles.backLink} onClick={() => navigate(-1)}>
 							<span aria-hidden="true">←</span>
-							{backLabel}
+							Back
 						</button>
 					)}
 

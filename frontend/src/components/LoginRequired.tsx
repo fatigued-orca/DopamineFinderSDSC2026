@@ -11,7 +11,7 @@ interface LoginRequiredProps {
   embedded?: boolean;
 }
 
-export function LoginRequired({ title, description, redirectTo }: LoginRequiredProps) {
+export function LoginRequired({ title, description, redirectTo, embedded }: LoginRequiredProps) {
   const loginPath = redirectTo ? buildLoginPath(redirectTo) : "/login";
 
   return (
