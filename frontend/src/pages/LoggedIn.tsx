@@ -1,9 +1,18 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import "./Login.css";
 
 function LoggedIn() {
   const navigate = useNavigate();
+  const [loginReward] = useState<{ reward: number; streak: number } | null>(() => {
+    try {
+      const saved = sessionStorage.getItem("dpmn_daily_login_reward");
+      sessionStorage.removeItem("dpmn_daily_login_reward");
+      return saved ? JSON.parse(saved) : null;
+    } catch {
+      return null;
+    }
+  });
 
   useEffect(() => {
     const redirectTimer = window.setTimeout(() => navigate("/", { replace: true }), 1500);
@@ -29,7 +38,16 @@ function LoggedIn() {
           <div className="login-card success-card">
             <div className="sparkle">✦</div>
             <h2>you&apos;ve logged in!</h2>
-            <p className="subtitle">Welcome to DPMN. Taking you home...</p>
+            {loginReward && loginReward.reward > 0 ? (
+              <p className="subtitle">
+                🔥 {loginReward.streak}-day streak! You earned {loginReward.reward.toFixed(2)} Dopums today.
+                Taking you home...
+              </p>
+            ) : loginReward && loginReward.streak < 2 ? (
+              <p className="subtitle">Welcome to DPMN. Log in tomorrow to start your streak. Taking you home...</p>
+            ) : (
+              <p className="subtitle">Welcome to DPMN. Your daily Dopums are already claimed. Taking you home...</p>
+            )}
           </div>
         </div>
       </section>

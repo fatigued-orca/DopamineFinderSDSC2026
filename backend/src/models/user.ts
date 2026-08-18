@@ -11,6 +11,9 @@ export interface User extends Omit<RegisterUserInput, 'password'> {
   orders: Types.ObjectId[];
   friendCode?: string;
   currencyBalance: number;
+  hasReceivedDopumGrant: boolean;
+  loginStreak: number;
+  lastLoginRewardDate?: string;
   experience: number;
   // Weekly League fields: `experience` above is the all-time total, while
   // `weeklyXP` is the value ranked within the current league cohort and is
@@ -97,6 +100,19 @@ const userSchema = new Schema<User>(
     currencyBalance: {
       type: Number,
       default: 0,
+      min: 0,
+    },
+    hasReceivedDopumGrant: {
+      type: Boolean,
+      default: false,
+    },
+    loginStreak: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
+    lastLoginRewardDate: {
+      type: String,
     },
     experience: {
       type: Number,

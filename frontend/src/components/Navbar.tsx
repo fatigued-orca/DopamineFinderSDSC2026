@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { getCart } from "../api/cart";
-import { getCurrencyBalance } from "../api/currency";
 import styles from "./Navbar.module.css";
 import { CartIcon, CloseIcon, HeartIcon, HomeIcon, JoystickIcon, MenuIcon, UsersIcon } from "./icons";
 import { useCurrentUser } from "../hooks/useCurrentUser";
@@ -10,6 +9,7 @@ import { subscribeToCartCount } from "../lib/cartEvents";
 import Avatar from "./Avatar/Avatar";
 import type { AvatarConfig } from "../types/avatar";
 import { subscribeToAvatarUpdated } from "../lib/avatarEvents";
+import { subscribeToDopumBalance } from "../lib/dopumEvents";
 
 const PRODUCT_LISTING_PATH = "/products";
 
@@ -38,9 +38,8 @@ export function Navbar({ activeItem = "Profile" }: NavbarProps) {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [cartCount, setCartCount] = useState(0);
   const [isAccountMenuOpen, setIsAccountMenuOpen] = useState(false);
+  const [dopumBalance, setDopumBalance] = useState<number | null>(null);
   const accountMenuRef = useRef<HTMLDivElement>(null);
-  const [currencyBalance, setCurrencyBalance] = useState<number | null>(null);
-  const [isCurrencyLoading, setIsCurrencyLoading] = useState(true);
 
   const location = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -84,34 +83,6 @@ export function Navbar({ activeItem = "Profile" }: NavbarProps) {
     };
   }, []);
 
-  // Currency balance is per-account, so only fetch it once a user is known,
-  // and clear it back out on logout rather than showing a stale amount.
-  useEffect(() => {
-    if (!user) {
-      setCurrencyBalance(null);
-      setIsCurrencyLoading(false);
-      return;
-    }
-
-    let cancelled = false;
-    setIsCurrencyLoading(true);
-
-    void getCurrencyBalance()
-      .then(({ currencyBalance }) => {
-        if (!cancelled) setCurrencyBalance(currencyBalance);
-      })
-      .catch(() => {
-        if (!cancelled) setCurrencyBalance(0);
-      })
-      .finally(() => {
-        if (!cancelled) setIsCurrencyLoading(false);
-      });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [user]);
-
   const handleNavItemClick = (item: NavItemLabel) => {
     if (item === "Cart") navigate("/cart");
 
@@ -130,6 +101,11 @@ export function Navbar({ activeItem = "Profile" }: NavbarProps) {
   }, [isAccountMenuOpen]);
 
   const avatarInitial = user ? (user.name || user.email).charAt(0).toUpperCase() : null;
+
+  useEffect(() => {
+    setDopumBalance(user?.currencyBalance ?? null);
+    return subscribeToDopumBalance(setDopumBalance);
+  }, [user]);
 
   async function handleLogout() {
     await logout();
@@ -206,17 +182,20 @@ export function Navbar({ activeItem = "Profile" }: NavbarProps) {
         </button>
 
         <div className={styles.navRight}>
-          {user && (
-            <div className={styles.currencyBadge} aria-label="Currency balance">
-              <span className={styles.currencySymbol}>$</span>
-              {isCurrencyLoading ? (
-                <span className={styles.currencySkeleton} aria-hidden="true" />
-              ) : (
-                <span className={styles.currencyAmount}>{(currencyBalance ?? 0).toLocaleString()}</span>
-              )}
+          {user && dopumBalance !== null && (
+            <div className={styles.playerStats}>
+              <div className={styles.dopumBalance} aria-label={`${dopumBalance.toFixed(2)} Dopum available`}>
+                {dopumBalance.toFixed(2)} Dopum
+              </div>
+              <div
+                className={styles.streakBadge}
+                aria-label={`${Math.max(0, user.loginStreak)}-day login streak`}
+              >
+                <span aria-hidden="true">🔥</span>
+                {Math.max(0, user.loginStreak)}
+              </div>
             </div>
           )}
-
           <div className={styles.accountMenuWrap} ref={accountMenuRef}>
             <button
               type="button"

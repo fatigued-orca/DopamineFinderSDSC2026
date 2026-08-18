@@ -8,6 +8,9 @@ export interface CurrentUser {
   email: string;
   name?: string;
   avatar: AvatarConfig;
+  currencyBalance: number;
+  experience: number;
+  loginStreak: number;
 }
 
 // Shared across every useCurrentUser() call site so mounting several

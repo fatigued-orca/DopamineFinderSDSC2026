@@ -7,7 +7,8 @@ import { requireAuth } from '../middleware/requireAuth';
 
 const userCurrencyRoutes = Router();
 
-// All currency and experience operations require authentication
+// Balance mutations are intentionally service-only. Clients may read their
+// balance, but only verified backend workflows can grant or spend Dopums.
 userCurrencyRoutes.get('/currency', requireAuth, getUserCurrencyBalance);
 userCurrencyRoutes.get('/experience/:userId', getUserExperiencePoints);
 

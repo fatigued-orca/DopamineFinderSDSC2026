@@ -2,7 +2,6 @@ import { Router } from 'express';
 import {
   getAllChallenges,
   getHint,
-  createChallenge,
   getAllCompletions,
   getCompletionCountByUser,
   getActiveCompletionForUser,
@@ -18,8 +17,6 @@ const scavengerHuntRoutes = Router();
 scavengerHuntRoutes.get('/', getAllChallenges);
 // GET route to fetch the hint and time remaining of the current scavenger hunt
 scavengerHuntRoutes.get('/hint', getHint);
-// POST route to create a new scavenger hunt challenge
-scavengerHuntRoutes.post('/', createChallenge);
 // POST route to start a new scavenger hunt session for a user (requires authentication)
 scavengerHuntRoutes.post('/start', requireAuth, startScavengerHuntSession);
 // GET /scavenger-hunt/started - Check if user has started the current scavenger hunt challenge (requires authentication)
