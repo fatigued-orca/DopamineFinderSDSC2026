@@ -137,7 +137,7 @@ export default function LandingPage() {
               <span className={styles.heroTitleAccent}>anything.</span>
             </h1>
             <p className={styles.heroSubtext}>
-              Dopums in, cart out. Everything in the catalog is buyable with what you earn playing.
+              Fun ways to shop risk free.
             </p>
             <div className={styles.heroActions}>
               <button type="button" className="dpmn-button dpmn-button-primary dpmn-button-pill dpmn-button-large" onClick={scrollToShop}>
@@ -161,7 +161,7 @@ export default function LandingPage() {
         <div className={styles.banner}>
           <div className={styles.bannerText}>
             <span className={styles.bannerDot} aria-hidden="true" />
-            New products land in the catalog every week — Dopums you&apos;ve earned are ready to spend on them.
+            Shop product categories that interest you. See what kinds of things you can spend your Dopums on.
           </div>
           <Link to="/products" className={styles.bannerButton}>
             Browse the catalog
@@ -233,7 +233,7 @@ export default function LandingPage() {
                   <ZapIcon color={DPMNcoloring.blue} size={18} /> Flip a card, keep the Dopums
                 </h3>
                 <p className={styles.earnCardText}>
-                  One flip a day. Land on the jackpot card and the Dopums go straight into your balance.
+                  One flip a day. Test your luck to see what rewards you earn.
                 </p>
                 <Link to="/games" className={styles.earnCardLink}>
                   Play today&apos;s flip →
@@ -269,7 +269,7 @@ export default function LandingPage() {
                   <SparklesIcon color={DPMNcoloring.orange} size={18} /> Hunt hidden items
                 </h3>
                 <p className={styles.earnCardText}>
-                  A new item is hidden in the catalog every day. Find today&apos;s clue and buy it to earn bonus XP.
+                  Given the clue, find the mystery item.
                 </p>
                 <Link to="/games" className={styles.earnCardLink}>
                   See today&apos;s clue →
@@ -334,7 +334,7 @@ export default function LandingPage() {
       <footer className={styles.footer}>
         <div>
           <div className={styles.footerLogo}>DPMN</div>
-          <p className={styles.footerTagline}>Shop everything without paying anything — earn, play, repeat.</p>
+          <p className={styles.footerTagline}>Shop everything without paying anything. Earn, play, repeat.</p>
         </div>
         <div className={styles.footerColumn}>
           <div className={styles.footerHeading}>Shop</div>
@@ -417,9 +417,9 @@ function HeroPromoCard() {
       <span className="dpmn-eyebrow dpmn-eyebrow-pink">New here?</span>
       <h3 className={styles.heroWidgetTitle}>Start earning for free</h3>
       <ul className={styles.heroPromoList}>
-        <li>Play a free game every day for Dopums</li>
-        <li>Climb the weekly leaderboard leagues</li>
-        <li>Spend what you earn on real products — no cost, no catch</li>
+        <li>Play a free game every day for Dopums.</li>
+        <li>Climb the weekly leaderboard leagues.</li>
+        <li>Spend the Dopums on whatever you like.</li>
       </ul>
       <div className={styles.heroPromoActions}>
         <Link to="/register" className="dpmn-button dpmn-button-primary dpmn-button-pill dpmn-button-large">
