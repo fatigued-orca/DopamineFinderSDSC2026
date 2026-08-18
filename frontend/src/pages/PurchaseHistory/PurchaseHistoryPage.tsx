@@ -10,7 +10,7 @@ import { useCurrentUser } from "../../hooks/useCurrentUser";
 import { LoginRequiredCard } from "../../components/LoginRequiredCard";
 import "./PurchaseHistoryPage.css";
 
-const API_BASE_URL = "http://localhost:4000/api/purchase-history";
+const PURCHASE_HISTORY_API_BASE_URL = import.meta.env.VITE_API_URL + "/api/purchase-history";
 
 const ITEMS_PER_PAGE = 5;
 
@@ -58,7 +58,7 @@ export default function PurchaseHistoryPage() {
                 setIsLoading(true);
                 setError(null);
 
-                const response = await fetch(API_BASE_URL, {method: "GET", credentials: "include"});
+                const response = await fetch(PURCHASE_HISTORY_API_BASE_URL, {method: "GET", credentials: "include"});
                 const result = (await response.json()) as | PurchaseHistoryResponse | { message?: string };
 
                 if (!response.ok) {

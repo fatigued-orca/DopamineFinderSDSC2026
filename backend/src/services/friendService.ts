@@ -2,6 +2,7 @@ import { Types } from "mongoose";
 import { UserModel, type UserDocument } from "../models/user";
 import { FriendshipModel, type FriendshipDocument } from "../models/friendship";
 import type { AddFriendInput } from "../types/friend";
+import { DEFAULT_AVATAR } from "../data/avatarCatalog";
 import { HttpError } from "../utils/httpError";
 
 const FRIEND_CODE_CHARS = "0123456789"; 
@@ -76,6 +77,7 @@ function toFriendView(friendship: FriendshipDocument, friend: UserDocument) {
     id: friend.id,
     name: friend.name ?? null,
     friendedAt: friendship.createdAt,
+    avatar: friend.avatar ?? { ...DEFAULT_AVATAR }
   };
 }
 
