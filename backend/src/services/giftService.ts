@@ -161,9 +161,16 @@ async function buildGiftItems(inputItems: CreateGiftInput['items']): Promise<Gif
 // status is only ever brought up to date lazily, on read: anything whose
 // scheduledFor has passed flips to 'sent' here, using the promised time
 // (not "now") as sentAt so the displayed date matches what was scheduled.
-// Materializes the recipient's order per-gift (not a blind updateMany) so a
-// failure leaves that gift 'scheduled' — and thus retried on the next
-// read — instead of marked 'sent' with no shipments behind it.
+//
+// This runs on every gift read (listSentGifts, listReceivedGifts,
+// findGiftForUser), and a single page load can easily fire more than one of
+// those concurrently — e.g. PurchaseHistoryPage calls listReceivedGifts and
+// listSentGifts in parallel. Two concurrent calls both doing a find() then
+// materializing would double-materialize the same due gift (two Orders/
+// Shipments for one Gift). The findOneAndUpdate below is the fix: it atomically
+// flips scheduled -> sent, so only the caller that actually performs that
+// flip goes on to materialize; a second concurrent caller sees the gift is
+// already 'sent' and gets null back, and skips it.
 async function deliverDueGifts(): Promise<void> {
 	const dueGifts = await GiftModel.find({
 		status: 'scheduled',
@@ -171,10 +178,30 @@ async function deliverDueGifts(): Promise<void> {
 	}).exec();
 
 	for (const gift of dueGifts) {
-		await materializeGiftOrder(gift);
-		gift.status = 'sent';
-		gift.sentAt = gift.scheduledFor;
-		await gift.save();
+		const claimed = await GiftModel.findOneAndUpdate(
+			{ _id: gift._id, status: 'scheduled' },
+			{ status: 'sent', sentAt: gift.scheduledFor },
+			{ returnDocument: 'after' },
+		).exec();
+
+		if (!claimed) {
+			// Another concurrent call already claimed (and is materializing)
+			// this gift.
+			continue;
+		}
+
+		try {
+			await materializeGiftOrder(claimed);
+		} catch (error) {
+			// Materialization failed after the status flip already
+			// committed — roll it back to 'scheduled' so it's retried on the
+			// next read instead of staying 'sent' with nothing behind it.
+			await GiftModel.updateOne(
+				{ _id: claimed._id, status: 'sent' },
+				{ status: 'scheduled', sentAt: null },
+			).exec();
+			throw error;
+		}
 	}
 }
 

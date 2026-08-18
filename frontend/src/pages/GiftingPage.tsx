@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { getCart, removeCartItem, updateCartItem } from "../api/cart";
 import { ApiError } from "../api/client";
@@ -32,7 +32,11 @@ export function GiftingPage() {
   const [requiresLogin, setRequiresLogin] = useState(false);
   const [giftMessage, setGiftMessage] = useState("");
   const [removingProductId, setRemovingProductId] = useState<string | null>(null);
-  const [isUpdatingQuantity, setIsUpdatingQuantity] = useState(false);
+  // A ref, not state: guards against double-submitting an overlapping
+  // request without disabling the buttons, since toggling `disabled` on
+  // every click flickered the cursor between pointer and not-allowed for
+  // the (usually sub-second) duration of the request.
+  const isUpdatingQuantityRef = useRef(false);
 
   const [friends, setFriends] = useState<FriendView[]>([]);
   const [recipientMode, setRecipientMode] = useState<RecipientMode>("friend");
@@ -123,9 +127,9 @@ export function GiftingPage() {
   }
 
   async function handleQuantityChange(productId: string, nextQuantity: number): Promise<void> {
-    if (nextQuantity < 1) return;
+    if (nextQuantity < 1 || isUpdatingQuantityRef.current) return;
 
-    setIsUpdatingQuantity(true);
+    isUpdatingQuantityRef.current = true;
 
     try {
       const result = await updateCartItem(productId, nextQuantity);
@@ -134,7 +138,7 @@ export function GiftingPage() {
     } catch (requestError) {
       setError(requestError instanceof ApiError ? requestError.message : "Could not update quantity.");
     } finally {
-      setIsUpdatingQuantity(false);
+      isUpdatingQuantityRef.current = false;
     }
   }
 
@@ -231,7 +235,7 @@ export function GiftingPage() {
                           type="button"
                           className={styles.quantityButton}
                           onClick={() => void handleQuantityChange(item.productId, item.quantity - 1)}
-                          disabled={isUpdatingQuantity || item.quantity <= 1}
+                          disabled={item.quantity <= 1}
                           aria-label="Decrease quantity"
                         >
                           −
@@ -241,7 +245,6 @@ export function GiftingPage() {
                           type="button"
                           className={styles.quantityButton}
                           onClick={() => void handleQuantityChange(item.productId, item.quantity + 1)}
-                          disabled={isUpdatingQuantity}
                           aria-label="Increase quantity"
                         >
                           +

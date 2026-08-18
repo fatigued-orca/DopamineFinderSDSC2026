@@ -615,7 +615,11 @@ function GiftRow({ gift, direction }: { gift: GiftView; direction: "received" | 
           {direction === "sent" && <GiftStatusBadge status={gift.status} />}
         </div>
         <span className="gift-row-from">{personLabel}</span>
-        {gift.message && <p className="gift-row-message">&ldquo;{gift.message}&rdquo;</p>}
+        {gift.message && (
+          <p className="gift-row-message" title={gift.message}>
+            &ldquo;{gift.message}&rdquo;
+          </p>
+        )}
       </div>
 
       <div className="order-row-field">
