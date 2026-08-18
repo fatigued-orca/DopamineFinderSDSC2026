@@ -9,6 +9,9 @@ import OrderClaimTeaserCard from "../../components/Profile/OrderClaimTeaserCard"
 import { DPMNcoloring } from "../../lib/dpmncoloring";
 import { useCurrentUser } from "../../hooks/useCurrentUser";
 import { LoginRequiredCard } from "../../components/LoginRequiredCard";
+import AvatarEditor from "../../components/Avatar/AvatarEditor";
+import type { AvatarConfig } from "../../types/avatar";
+import { updateAvatar } from "../../api/avatar";
 import "./Profile.css";
 
 type ProfileApiData = {
@@ -47,15 +50,23 @@ type PurchaseApiData = {
 const PROFILE_API_BASE_URL = import.meta.env.VITE_API_URL + "/api/profile";
 
 export default function Profile() {
-    const { user: currentUser, isLoading: isUserLoading } = useCurrentUser();
-    const [profile, setProfile] = useState<ProfileApiData | null>(null);
-    const [stats, setStats] = useState<StatsApiData | null>(null);
-    const [purchases, setPurchases] = useState<Purchase[]>([]);
-    const [isLoading, setIsLoading] = useState(true);
-    const [error, setError] = useState<string | null>(null);
-    const [hoveredCardColor, setHoveredCardColor] = useState<string | null>(null);
+  const { user: currentUser, isLoading: isUserLoading } = useCurrentUser();
+  const [profile, setProfile] = useState<ProfileApiData | null>(null);
+  const [stats, setStats] = useState<StatsApiData | null>(null);
+  const [purchases, setPurchases] = useState<Purchase[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [hoveredCardColor, setHoveredCardColor] = useState<string | null>(null);
+  const [isAvatarEditorOpen, setIsAvatarEditorOpen] = useState(false);
+  const [avatar, setAvatar] = useState<AvatarConfig | null>(null);
 
-useEffect(() => {
+  useEffect(() => {
+    if (currentUser?.avatar) {
+      setAvatar(currentUser.avatar);
+    }
+  }, [currentUser?.avatar]);
+
+  useEffect(() => {
     if (isUserLoading) {
         return;
     }
@@ -214,8 +225,6 @@ useEffect(() => {
     );  
   }
 
-  const initials = getInitials(profile.name);
-
   const user = {
     name: profile.name || "Unnamed user",
     email: profile.email,
@@ -226,9 +235,20 @@ useEffect(() => {
     }),
   };
 
+  async function handleAvatarSave(updatedAvatar: AvatarConfig) {
+    try {
+      const savedAvatar = await updateAvatar(updatedAvatar);
+      setAvatar(savedAvatar);
+      setIsAvatarEditorOpen(false);
+
+    } catch (error) {
+      console.error("Avatar update failed:", error);
+    }
+  }
+
   return (
     <ProfilePageFrame hoverColor={hoveredCardColor}>
-      <ProfileHeader initials={initials} />
+      { avatar && (<ProfileHeader avatar={avatar} onEditAvatar={() => setIsAvatarEditorOpen(true)} />) }
 
       <section className="profile-top-grid">
         <ProfileInfoCard 
@@ -249,7 +269,14 @@ useEffect(() => {
       <PurchaseHistory 
         purchases={purchases} 
         onHoverChange={(isHovered) => setHoveredCardColor(isHovered ? DPMNcoloring.gold : null) }
-    />
+      />
+      {isAvatarEditorOpen && avatar && (
+        <AvatarEditor
+          avatar={avatar}
+          onClose={() => setIsAvatarEditorOpen(false)}
+          onSave={handleAvatarSave}
+        />
+      )}
     </ProfilePageFrame>
   );
 }
@@ -266,20 +293,6 @@ function ProfilePageFrame({ children, hoverColor = null }: {
             </div>
         </BackgroundStickers>
     );
-}
-
-function getInitials(name: string): string {
-  const parts = name.trim().split(/\s+/).filter(Boolean);
-
-  if (parts.length === 0) {
-    return "?";
-  }
-
-  if (parts.length === 1) {
-    return parts[0].charAt(0).toUpperCase();
-  }
-
-  return `${parts[0].charAt(0)}${parts[parts.length - 1].charAt(0)}`.toUpperCase();
 }
 
 function formatPurchaseStatus(status: string): Purchase["status"] {
