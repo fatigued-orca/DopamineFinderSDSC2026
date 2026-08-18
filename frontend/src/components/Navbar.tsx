@@ -6,6 +6,9 @@ import { CartIcon, CloseIcon, HeartIcon, HomeIcon, JoystickIcon, MenuIcon, Users
 import { useCurrentUser } from "../hooks/useCurrentUser";
 import dpmnLogo from "../assets/dpmn_logo.svg";
 import { subscribeToCartCount } from "../lib/cartEvents";
+import Avatar from "./Avatar/Avatar";
+import type { AvatarConfig } from "../types/avatar";
+import { subscribeToAvatarUpdated } from "../lib/avatarEvents";
 import { subscribeToDopumBalance } from "../lib/dopumEvents";
 
 const PRODUCT_LISTING_PATH = "/products";
@@ -30,6 +33,7 @@ interface NavbarProps {
 
 export function Navbar({ activeItem = "Profile" }: NavbarProps) {
   const { user, logout } = useCurrentUser();
+  const [navbarAvatar, setNavbarAvatar] = useState<AvatarConfig | null>(null);
   const navigate = useNavigate();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [cartCount, setCartCount] = useState(0);
@@ -45,6 +49,17 @@ export function Navbar({ activeItem = "Profile" }: NavbarProps) {
   // `search` param while on the PLP (e.g. back/forward navigation), and
   // resets to blank on any other page rather than showing a stale query.
   const [searchDraft, setSearchDraft] = useState(() => (isOnProductListing ? searchParams.get("search") ?? "" : ""));
+
+  useEffect(() => {
+    setNavbarAvatar(user?.avatar ?? null);
+  }, [user?.avatar]);
+
+  useEffect(() => {
+    const unsubscribe =
+      subscribeToAvatarUpdated(setNavbarAvatar);
+
+    return unsubscribe;
+  }, []);
 
   useEffect(() => {
     setSearchDraft(isOnProductListing ? searchParams.get("search") ?? "" : "");
@@ -170,15 +185,14 @@ export function Navbar({ activeItem = "Profile" }: NavbarProps) {
           {user && dopumBalance !== null && (
             <div className={styles.playerStats}>
               <div className={styles.dopumBalance} aria-label={`${dopumBalance.toFixed(2)} Dopum available`}>
-                <span aria-hidden="true">D</span>
                 {dopumBalance.toFixed(2)} Dopum
               </div>
               <div
                 className={styles.streakBadge}
-                aria-label={user.loginStreak >= 2 ? `${user.loginStreak}-day login streak` : "No active login streak"}
+                aria-label={`${Math.max(0, user.loginStreak)}-day login streak`}
               >
                 <span aria-hidden="true">🔥</span>
-                {user.loginStreak >= 2 ? `${user.loginStreak} days` : "No streak"}
+                {Math.max(0, user.loginStreak)}
               </div>
             </div>
           )}
@@ -190,7 +204,10 @@ export function Navbar({ activeItem = "Profile" }: NavbarProps) {
               aria-label="Account menu"
               aria-expanded={isAccountMenuOpen}
             >
-              {avatarInitial ?? <UsersIcon color="currentColor" size={16} />}
+              {user && navbarAvatar ? (
+                <Avatar avatar={navbarAvatar} className={styles.navAvatarRenderer}/>
+                ) : (avatarInitial ?? (<UsersIcon color="currentColor" size={16} />))
+              }
             </button>
 
             {isAccountMenuOpen && (
