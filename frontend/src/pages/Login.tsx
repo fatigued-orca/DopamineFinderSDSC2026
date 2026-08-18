@@ -4,6 +4,8 @@ import { api } from "../api/axios";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import "./Login.css";
 
+const LOGIN_REWARD_KEY = "dpmn_daily_login_reward";
+
 function Login() {
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
@@ -19,7 +21,7 @@ function Login() {
         setIsLoggingIn(true);
 
         try {
-            const response = await api.post("/auth/login", {
+            const response = await api.post<{ dailyLoginReward: number; loginStreak: number }>("/auth/login", {
               email,
               password,
             });
@@ -27,6 +29,10 @@ function Login() {
             console.log("Login successful!");
             console.log("Response headers:", response.headers);
             console.log("Response data:", response.data);
+            sessionStorage.setItem(LOGIN_REWARD_KEY, JSON.stringify({
+              reward: response.data.dailyLoginReward,
+              streak: response.data.loginStreak,
+            }));
             
             // Log cookies that were set (if any)
             if (response.headers && response.headers["set-cookie"]) {

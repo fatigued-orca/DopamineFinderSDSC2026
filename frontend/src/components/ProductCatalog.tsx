@@ -6,6 +6,7 @@ import { DepartmentFilter } from "./DepartmentFilter";
 import { PaginationControls } from "./PaginationControls";
 import { ProductGrid } from "./ProductGrid";
 import styles from "./ProductCatalog.module.css";
+import { useCurrentUser } from "../hooks/useCurrentUser";
 
 const DEFAULT_LIMIT = 20;
 
@@ -38,6 +39,7 @@ export function ProductCatalog({ showDepartmentFilter = false }: ProductCatalogP
   const [searchParams, setSearchParams] = useSearchParams();
   const query = useMemo(() => parseQuery(searchParams), [searchParams]);
   const { result, isLoading, error } = useProducts(query);
+  const { user } = useCurrentUser();
 
   function updateParams(updates: Record<string, string | undefined>) {
     setSearchParams((prev) => {
@@ -61,7 +63,12 @@ export function ProductCatalog({ showDepartmentFilter = false }: ProductCatalogP
         </div>
       )}
 
-      <ProductGrid products={result?.data ?? []} isLoading={isLoading} error={error} />
+      <ProductGrid
+        products={result?.data ?? []}
+        isLoading={isLoading}
+        error={error}
+        dopumBalance={user?.currencyBalance}
+      />
 
       <PaginationControls
         currentPage={result?.currentPage ?? query.page}

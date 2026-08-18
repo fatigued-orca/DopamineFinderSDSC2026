@@ -6,6 +6,9 @@ export interface CurrentUser {
   id: string;
   email: string;
   name?: string;
+  currencyBalance: number;
+  experience: number;
+  loginStreak: number;
 }
 
 // Shared across every useCurrentUser() call site so mounting several
