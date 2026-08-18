@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { getCohortLeaderboard, getFriendsLeaderboard } from "../api/leaderboard";
-import { useSundayResetCountdown } from "../hooks/useSundayResetCountdown";
+// We display the cohort-provided refresh countdown (seconds)
 import { LeagueProgression } from "./LeagueProgression";
 import type { LeaderboardZone, LeagueTier } from "../types/leaderboard";
 import styles from "./LeaderboardView.module.css";
@@ -31,9 +31,20 @@ interface LeaderboardViewProps {
 export function LeaderboardView({ scope }: LeaderboardViewProps) {
   const [rows, setRows] = useState<LeaderboardRow[] | null>(null);
   const [tier, setTier] = useState<LeagueTier | null>(null);
+  const [refreshSeconds, setRefreshSeconds] = useState<number | null>(null);
+  const [expireDate, setExpireDate] = useState<string | null>(null);
   const [message, setMessage] = useState("");
   const [isLoading, setIsLoading] = useState(true);
-  const resetCountdown = useSundayResetCountdown();
+  
+  function formatSeconds(s: number) {
+    const days = Math.floor(s / 86400);
+    s %= 86400;
+    const hours = Math.floor(s / 3600);
+    s %= 3600;
+    const minutes = Math.floor(s / 60);
+    if (days > 0) return `${days}d ${String(hours).padStart(2, '0')} hr ${String(minutes).padStart(2,'0')} min`;
+    return `${String(hours).padStart(2, '0')} hr ${String(minutes).padStart(2,'0')} min`;
+  }
 
   useEffect(() => {
     let cancelled = false;
@@ -45,6 +56,7 @@ export function LeaderboardView({ scope }: LeaderboardViewProps) {
           const result = await getCohortLeaderboard();
           if (cancelled) return;
           setTier(result.tier);
+          setExpireDate(result.expireDate ?? null);
           setRows(
             result.entries.map((entry) => ({
               userId: entry.userId,
@@ -85,6 +97,24 @@ export function LeaderboardView({ scope }: LeaderboardViewProps) {
     };
   }, [scope]);
 
+  // Live countdown updater based on expireDate
+  useEffect(() => {
+    const exp = expireDate;
+    if (!exp) {
+      setRefreshSeconds(null);
+      return;
+    }
+
+    function update() {
+      const ms = new Date(exp as string).getTime() - Date.now();
+      setRefreshSeconds(Math.max(0, Math.floor(ms / 1000)));
+    }
+
+    update();
+    const id = setInterval(update, 1000);
+    return () => clearInterval(id);
+  }, [expireDate]);
+
   if (isLoading) {
     return (
       <p className={`dpmn-supporting-text ${styles.centeredMessage}`}>
@@ -112,10 +142,10 @@ export function LeaderboardView({ scope }: LeaderboardViewProps) {
       {scope === "public" && tier && <LeagueProgression currentTier={tier} />}
 
       <div className={styles.tierRow}>
-        {scope === "public" && tier ? (
+            {scope === "public" && tier ? (
           <>
             <span className={`dpmn-badge ${TIER_BADGE_CLASS[tier]}`}>{tier} League</span>
-            <span className="dpmn-supporting-text">Resets in: {resetCountdown}</span>
+                <span className="dpmn-supporting-text">Resets in: {refreshSeconds ? formatSeconds(refreshSeconds) : '—'}</span>
           </>
         ) : (
           <span className="dpmn-eyebrow dpmn-eyebrow-pink">Lifetime XP</span>
