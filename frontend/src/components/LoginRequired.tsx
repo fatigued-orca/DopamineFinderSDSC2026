@@ -5,13 +5,19 @@ interface LoginRequiredProps {
   title: string;
   description: string;
   redirectTo?: string;
+  /** Drops the page-level top margin/border/shadow so this fits flush inside
+   *  a card that's already part of another layout (e.g. the landing page). */
+  embedded?: boolean;
 }
 
-export function LoginRequired({ title, description, redirectTo }: LoginRequiredProps) {
+export function LoginRequired({ title, description, redirectTo, embedded }: LoginRequiredProps) {
   const loginPath = redirectTo ? `/login?redirect=${encodeURIComponent(redirectTo)}` : "/login";
 
   return (
-    <section className={styles.card} aria-labelledby="login-required-title">
+    <section
+      className={embedded ? `${styles.card} ${styles.embedded}` : styles.card}
+      aria-labelledby="login-required-title"
+    >
       <div className={styles.icon} aria-hidden="true">
         <svg viewBox="0 0 24 24">
           <circle cx="12" cy="8" r="4" />
