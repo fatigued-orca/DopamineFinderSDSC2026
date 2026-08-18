@@ -13,7 +13,7 @@ export interface LeaderboardEntryView {
 
 export interface LeaderboardCohortView {
   tier: LeagueTier;
-  weekIdentifier: string;
+  expireDate: Date;
   entries: LeaderboardEntryView[];
 }
 
