@@ -3,6 +3,8 @@ import { isAxiosError } from "axios";
 import { api } from "../api/axios";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { getSafeRedirect } from "../lib/authRedirect";
+import { BackgroundStickers } from "../components/BackgroundStickers";
+import { DPMNcoloring } from "../lib/dpmncoloring";
 import dpmnLogo from "../assets/dpmn_logo.png";
 import "./Login.css";
 
@@ -17,6 +19,7 @@ function Register() {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [passwordError, setPasswordError] = useState("");
   const [isRegistering, setIsRegistering] = useState(false);
+  const [hoveredCardColor, setHoveredCardColor] = useState<string | null>(null);
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const redirectTo = getSafeRedirect(searchParams.get("redirect"));
@@ -60,7 +63,8 @@ function Register() {
   };
 
   return (
-    <main className="login-page">
+    <BackgroundStickers isDark={false} hoverColor={hoveredCardColor}>
+    <main className="login-page login-page--sky">
       <Link className="auth-brand" to="/" aria-label="DPMN home">
         <span className="auth-logo">
           <img src={dpmnLogo} alt="DPMN" />
@@ -69,42 +73,43 @@ function Register() {
 
       <section className="login-shell" aria-label="DPMN sign up">
         <div className="login-stage">
-          <span className="decor decor-star">✦</span>
-          <span className="decor decor-bolt">ϟ</span>
-          <span className="decor decor-spark">✦</span>
+          <div
+            className="login-card dpmn-card dpmn-card-multicolor"
+            onMouseEnter={() => setHoveredCardColor(DPMNcoloring.pink)}
+            onMouseLeave={() => setHoveredCardColor(null)}
+          >
+            <h2 className="dpmn-section-title">Create Account</h2>
+            <p className="subtitle dpmn-supporting-text">Sign up to get started</p>
 
-          <div className="login-card">
-            <div className="sparkle">✦</div>
-
-            <h2>Create Account</h2>
-            <p className="subtitle">Sign up to get started</p>
-
-            <label>Full Name</label>
+            <label className="dpmn-label">Full Name</label>
             <input
+              className="dpmn-input"
               type="text"
               placeholder="Full Name"
               value={name}
               onChange={(e) => setName(e.target.value)}
             />
 
-            <label>Email</label>
+            <label className="dpmn-label">Email</label>
             <input
+              className="dpmn-input"
               type="email"
               placeholder="Email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
             />
 
-            <label>Password</label>
+            <label className="dpmn-label">Password</label>
             <div className="password-field">
               <input
+                className="dpmn-input"
                 type={showPassword ? "text" : "password"}
                 placeholder="Password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
               />
               <button
-                className="password-toggle"
+                className="password-toggle dpmn-button dpmn-button-outline-pink dpmn-button-small"
                 type="button"
                 onClick={() => setShowPassword((isVisible) => !isVisible)}
               >
@@ -112,16 +117,17 @@ function Register() {
               </button>
             </div>
 
-            <label>Re-enter Password</label>
+            <label className="dpmn-label">Re-enter Password</label>
             <div className="password-field">
               <input
+                className="dpmn-input"
                 type={showConfirmPassword ? "text" : "password"}
                 placeholder="Re-enter Password"
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
               />
               <button
-                className="password-toggle"
+                className="password-toggle dpmn-button dpmn-button-outline-pink dpmn-button-small"
                 type="button"
                 onClick={() => setShowConfirmPassword((isVisible) => !isVisible)}
               >
@@ -131,7 +137,7 @@ function Register() {
 
             {passwordError && <p className="form-error">{passwordError}</p>}
 
-            <button type="button" onClick={handleRegister} disabled={isRegistering}>
+            <button className="dpmn-button dpmn-button-lime" type="button" onClick={handleRegister} disabled={isRegistering}>
               {isRegistering ? "Creating account..." : "Sign up"}
             </button>
 
@@ -142,6 +148,7 @@ function Register() {
         </div>
       </section>
     </main>
+    </BackgroundStickers>
   );
 }
 
