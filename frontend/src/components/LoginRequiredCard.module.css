@@ -1,0 +1,25 @@
+.accessMessage {
+  position: relative;
+  z-index: 1;
+  width: min(34rem, 100%);
+  margin: 6rem auto 0;
+  text-align: center;
+  --card-hover-rotate: 0deg;
+  /* background: #f8f2ff; */
+}
+
+.title {
+  margin-top: var(--space-4);
+  margin-bottom: var(--space-4);
+}
+
+.description {
+  max-width: 24.5rem;
+  margin: 0 auto var(--space-5);
+}
+
+@media (max-width: 640px) {
+  .accessMessage {
+    margin-top: var(--space-7);
+  }
+}

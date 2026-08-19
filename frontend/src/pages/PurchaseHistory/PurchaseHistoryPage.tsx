@@ -3,50 +3,66 @@ import { useNavigate } from "react-router-dom";
 import { Navbar } from "../../components/Navbar";
 import { BackgroundStickers } from "../../components/BackgroundStickers";
 import type { PurchaseHistoryOrder, PurchaseHistoryResponse } from "../../types/purchaseHistory";
+import { DPMNcoloring } from "../../lib/dpmncoloring";
+import { useCurrentUser } from "../../hooks/useCurrentUser";
+import { LoginRequiredCard } from "../../components/LoginRequiredCard";
 import "./PurchaseHistoryPage.css";
 
-const API_BASE_URL = "http://localhost:4000/api/purchase-history";
+const PURCHASE_HISTORY_API_BASE_URL = import.meta.env.VITE_API_URL + "/api/purchase-history";
 
 const ORDERS_PER_PAGE = 5;
 
 export default function PurchaseHistoryPage() {
-  const navigate = useNavigate();
-  const [orders, setOrders] = useState<PurchaseHistoryOrder[]>([]);
-  const [searchTerm, setSearchTerm] = useState("");
-  const [currentPage, setCurrentPage] = useState(1);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+    const navigate = useNavigate();
+    const { user: currentUser, isLoading: isUserLoading } = useCurrentUser();
+    const [orders, setOrders] = useState<PurchaseHistoryOrder[]>([]);
+    const [searchTerm, setSearchTerm] = useState("");
+    const [currentPage, setCurrentPage] = useState(1);
+    const [isLoading, setIsLoading] = useState(true);
+    const [error, setError] = useState<string | null>(null);
+    const [hoveredCardColor, setHoveredCardColor] = useState<string | null>(null);
 
-  useEffect(() => {
-    async function fetchOrders() {
-
-      try {
-        setIsLoading(true);
-        setError(null);
-
-        const response = await fetch(API_BASE_URL, {method: "GET", credentials: "include"});
-        const result = (await response.json()) as | PurchaseHistoryResponse | { message?: string };
-
-        if (!response.ok) {
-          if (response.status === 401) {
-            throw new Error("Please log in to view your purchase history.");
-          }
-
-          throw new Error("message" in result && result.message ? result.message : "Failed to load purchase history.");
+    useEffect(() => {
+        if (isUserLoading) {
+            return;
         }
-        setOrders((result as PurchaseHistoryResponse).orders);
 
-      } catch (error: unknown) {
-        console.error("Purchase history fetch failed:", error);
-        setError(error instanceof Error ? error.message : "An unexpected error occurred.");
+        if (!currentUser) {
+            setOrders([]);
+            setIsLoading(false);
+            setError(null);
+            return;
+        }
 
-      } finally {
-        setIsLoading(false);
-      }
-    }
+        async function fetchOrders() {
+
+            try {
+                setIsLoading(true);
+                setError(null);
+
+                const response = await fetch(PURCHASE_HISTORY_API_BASE_URL, {method: "GET", credentials: "include"});
+                const result = (await response.json()) as | PurchaseHistoryResponse | { message?: string };
+
+                if (!response.ok) {
+                    if (response.status === 401) {
+                        throw new Error("Please log in to view your purchase history.");
+                    }
+
+                    throw new Error("message" in result && result.message ? result.message : "Failed to load purchase history.");
+                }
+                setOrders((result as PurchaseHistoryResponse).orders);
+
+            } catch (error: unknown) {
+                console.error("Purchase history fetch failed:", error);
+                setError(error instanceof Error ? error.message : "An unexpected error occurred.");
+
+            } finally {
+                setIsLoading(false);
+            }
+        }
 
     void fetchOrders();
-  }, []);
+    }, [isUserLoading, currentUser]);
 
   const filteredOrders = useMemo(() => {
     const normalizedSearch = searchTerm.trim().toLowerCase();
@@ -100,46 +116,84 @@ export default function PurchaseHistoryPage() {
     );
   }
 
-  if (isLoading) {
+  if (isUserLoading) {
     return (
-      <PurchaseHistoryPageFrame>
-        <div className="purchase-page-message-wrapper">
-          <section className="purchase-page-message dpmn-card dpmn-card-multicolor">
-            <span className="purchase-message-icon" aria-hidden="true">
-              ✦
-            </span>
+        <PurchaseHistoryPageFrame>
+            <div className="purchase-access-message">
+                Checking your purchase history...
+            </div>
+        </PurchaseHistoryPageFrame>
+    );
+  }
 
-            <h1 className="dpmn-page-title">Loading purchase history</h1>
+  if (!currentUser) {
+    return (
+        <PurchaseHistoryPageFrame>
+            <LoginRequiredCard
+                title="Log in to view Purchase History"
+                description="Your previous orders, purchased items, and order details are connected to your account."
+            />
+        </PurchaseHistoryPageFrame>
+    );
+  }
 
-            <p className="dpmn-supporting-text">
-              Gathering your previous orders...
-            </p>
-          </section>
-        </div>
-      </PurchaseHistoryPageFrame>
+  if (isLoading) {
+    // return (
+    //   <PurchaseHistoryPageFrame hoverColor={hoveredCardColor}>
+    //     <div className="purchase-page-message-wrapper">
+    //       <section className="purchase-page-message dpmn-card dpmn-card-multicolor">
+    //         <span className="purchase-message-icon" aria-hidden="true">
+    //           ✦
+    //         </span>
+
+    //         <h1 className="dpmn-page-title">Loading purchase history</h1>
+
+    //         <p className="dpmn-supporting-text">
+    //           Gathering your previous orders...
+    //         </p>
+    //       </section>
+    //     </div>
+    //   </PurchaseHistoryPageFrame>
+    // );
+    return (
+        <PurchaseHistoryPageFrame>
+            <div className="purchase-access-message">
+                Gathering your previous orders...
+            </div>
+        </PurchaseHistoryPageFrame>
     );
   }
 
   if (error) {
+    // return (
+    //   <PurchaseHistoryPageFrame hoverColor={hoveredCardColor}>
+    //     <div className="purchase-page-message-wrapper">
+    //       <section className="purchase-page-message dpmn-card dpmn-card-pink">
+    //         <span className="purchase-message-icon purchase-message-icon-error" aria-hidden="true">
+    //           !
+    //         </span>
+
+    //         <h1 className="dpmn-page-title">Purchase history unavailable</h1>
+
+    //         <p className="dpmn-supporting-text">{error}</p>
+    //       </section>
+    //     </div>
+    //   </PurchaseHistoryPageFrame>
+    // );
     return (
-      <PurchaseHistoryPageFrame>
-        <div className="purchase-page-message-wrapper">
-          <section className="purchase-page-message dpmn-card dpmn-card-pink">
-            <span className="purchase-message-icon purchase-message-icon-error" aria-hidden="true">
-              !
-            </span>
-
-            <h1 className="dpmn-page-title">Purchase history unavailable</h1>
-
-            <p className="dpmn-supporting-text">{error}</p>
-          </section>
-        </div>
-      </PurchaseHistoryPageFrame>
+        <PurchaseHistoryPageFrame>
+            <div className="profile-access-message">
+                <span aria-hidden="true">?</span>
+                <h4>No purchase history</h4>
+                <p className="dpmn-supporting-text">Purchase history data is currently unavailable.</p>
+            </div>
+        </PurchaseHistoryPageFrame>
     );
+
   }
 
   return (
-    <PurchaseHistoryPageFrame>
+    <PurchaseHistoryPageFrame hoverColor={hoveredCardColor}>
       <button
         type="button"
         className="history-back-link"
@@ -169,7 +223,10 @@ export default function PurchaseHistoryPage() {
         </span>
       </header>
 
-      <section className="history-search-card dpmn-card dpmn-card-violet dpmn-card-playful card-4 scale-small">
+      <section className="history-search-card dpmn-card dpmn-card-violet dpmn-card-playful card-4 scale-small"
+        onMouseEnter={() => setHoveredCardColor(DPMNcoloring.violet)}
+        onMouseLeave={() => setHoveredCardColor(null)}
+      >
         <div className="history-search-copy">
           <span className="history-search-icon" aria-hidden="true">
            ⌕
@@ -196,7 +253,9 @@ export default function PurchaseHistoryPage() {
         </div>
       </section>
 
-      <section className="orders-card dpmn-card dpmn-card-blue dpmn-card-playful card-3 scale-small">
+      <section className="orders-card dpmn-card dpmn-card-blue dpmn-card-playful card-3 scale-small"
+        onMouseEnter={() => setHoveredCardColor(DPMNcoloring.blue)}
+        onMouseLeave={() => setHoveredCardColor(null)}>
         <header className="orders-card-heading">
           <div>
             <span className="dpmn-eyebrow dpmn-eyebrow-blue">
@@ -345,25 +404,24 @@ export default function PurchaseHistoryPage() {
   );
 }
 
-function PurchaseHistoryPageFrame({
-  children,
-}: {
-  children: React.ReactNode;
+function PurchaseHistoryPageFrame({ children, hoverColor = null }: {
+    children: React.ReactNode;
+    hoverColor?: string | null;
 }) {
-  return (
-    <BackgroundStickers isDark={false}>
-      <div className="purchase-history-shell">
-        <Navbar activeItem="Profile" />
-        <main className="purchase-history-page">{children}</main>
-      </div>
-    </BackgroundStickers>
-  );
+    return (
+        <BackgroundStickers isDark={false} hoverColor={hoverColor}>
+            <div className="purchase-history-shell">
+            <Navbar activeItem="Profile" />
+            <main className="purchase-history-page">{children}</main>
+            </div>
+        </BackgroundStickers>
+    );
 }
 
 function formatDate(date: string): string {
-  return new Date(date).toLocaleDateString("en-US", {
-    month: "long",
-    day: "numeric",
-    year: "numeric",
-  });
+    return new Date(date).toLocaleDateString("en-US", {
+        month: "long",
+        day: "numeric",
+        year: "numeric",
+    });
 }

@@ -21,8 +21,11 @@ import { userCurrencyRoutes } from "./routes/userCurrencyRoutes";
 import { scavengerHuntRoutes } from "./routes/scavengerHuntRoutes";
 import { checkoutRoutes } from "./routes/checkoutRoutes";
 import { orderRoutes } from "./routes/orderRoutes";
+import { orderClaimRoutes } from "./routes/orderClaimRoutes";
+import { leaderboardRoutes } from "./routes/leaderboardRoutes";
 import { purchaseHistoryRoutes } from "./routes/purchaseHistoryRoutes";
 import { profileRoutes } from './routes/profileRoutes';
+import { avatarRoutes } from "./routes/avatarRoutes";
 import { cardFlipGameRoutes } from './routes/cardFlipGameRoutes';
 
 async function startServer(): Promise<void> {
@@ -58,6 +61,7 @@ async function startServer(): Promise<void> {
   app.use("/api/products", productRoutes);
   app.use("/api/checkout", checkoutRoutes);
   app.use("/api/orders", orderRoutes);
+  app.use("/api/order-claims", orderClaimRoutes);
   app.use("/api/reviews", reviewRoutes);
   app.use("/api/training-notes", trainingNoteRoutes);
   app.use("/api/shipments", shipmentRoutes);
@@ -68,10 +72,12 @@ async function startServer(): Promise<void> {
   app.use("/api/friends", friendRoutes);
   app.use("/api/dev", devUserRoutes);
   app.use("/api/user", userCurrencyRoutes);
+  app.use("/api/leaderboard", leaderboardRoutes);
   app.use("/api/scavenger-hunt", scavengerHuntRoutes);
   app.use("/api/card-flip", cardFlipGameRoutes);
   app.use("/api/purchase-history", purchaseHistoryRoutes);
   app.use('/api/profile', profileRoutes);
+  app.use("/api/avatar", avatarRoutes);
   app.use(notFoundHandler);
   app.use(errorHandler);
 

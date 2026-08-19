@@ -2,7 +2,10 @@ import { useState } from "react";
 import { isAxiosError } from "axios";
 import { api } from "../api/axios";
 import { Link, useNavigate } from "react-router-dom";
+import dpmnLogo from "../assets/dpmn_logo.png";
 import "./Login.css";
+
+const LOGIN_REWARD_KEY = "dpmn_daily_login_reward";
 
 function Register() {
   const [name, setName] = useState("");
@@ -25,7 +28,7 @@ function Register() {
     setIsRegistering(true);
 
     try {
-      const response = await api.post("/auth/register", {
+      const response = await api.post<{ dailyLoginReward: number; loginStreak: number }>("/auth/register", {
         name,
         email,
         password,
@@ -33,6 +36,10 @@ function Register() {
 
       console.log("Register successful!");
       console.log(response.data);
+      sessionStorage.setItem(LOGIN_REWARD_KEY, JSON.stringify({
+        reward: response.data.dailyLoginReward,
+        streak: response.data.loginStreak,
+      }));
       navigate("/logged-in");
     } catch (error) {
       console.error("Register failed.");
@@ -53,9 +60,8 @@ function Register() {
     <main className="login-page">
       <Link className="auth-brand" to="/" aria-label="DPMN home">
         <span className="auth-logo">
-          <img src="/dpmn_logo.svg" alt="" />
+          <img src={dpmnLogo} alt="DPMN" />
         </span>
-        <span>DPMN</span>
       </Link>
 
       <section className="login-shell" aria-label="DPMN sign up">

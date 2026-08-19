@@ -76,6 +76,7 @@ type ProfileStatsCardProps = {
   itemPrice: number | null;
   itemImageURL?: string;
   productId?: string;
+  onHoverChange?: (isHovered: boolean) => void;
 };
 
 export default function ProfileStatsCard({
@@ -84,6 +85,7 @@ export default function ProfileStatsCard({
   itemPrice,
   itemImageURL,
   productId,
+  onHoverChange
 }: ProfileStatsCardProps) {
   const navigate = useNavigate();
 
@@ -95,8 +97,10 @@ export default function ProfileStatsCard({
   const hasMostExpensiveItem = Boolean(productId && itemPrice !== null);
 
   return (
-    <article className="dpmn-card dpmn-card-padded dpmn-card-blue dpmn-card-playful 
-      card-2 profile-stats-card">
+    <article className="dpmn-card dpmn-card-padded dpmn-card-blue dpmn-card-playful card-2 profile-stats-card"
+      onMouseEnter={() => onHoverChange?.(true)}
+      onMouseLeave={() => onHoverChange?.(false)}
+    >
       <section className="total-spent-panel">
         <div className="profile-stat-label">
           <span className="profile-stat-icon profile-stat-icon-lime" aria-hidden="true">
