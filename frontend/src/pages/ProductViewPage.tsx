@@ -16,7 +16,8 @@ import { DPMNcoloring } from '../lib/dpmncoloring';
 //imports below are for the add to cart star animation
 import shootingStarGif from "../assets/shooting-star.gif";
 import { animateStarToCart } from "../lib/animateStarToCart";
-import { addCartItem, clearCart } from '../api/cart';
+import { addCartItem, clearCart, getCart } from '../api/cart';
+import { stashCartItemsIfAbsent } from '../lib/cartStash';
 import { publishCartCount } from '../lib/cartEvents';
 
 const DEFAULT_RATING = 'No ratings yet';
@@ -285,14 +286,21 @@ export function ProductViewPage() {
 	// the item there and sends the user straight on. Gifting is limited to a
 	// single product at a time (quantity is still adjustable), so the cart is
 	// cleared first — otherwise anything already sitting in the user's
-	// regular cart would tag along into the gift.
+	// regular cart would tag along into the gift. Whatever was there gets
+	// stashed first and restored once the gift flow is done (see
+	// CheckoutPage's post-checkout restore, and CartPage's on-visit fallback
+	// for an abandoned gift flow).
 	function handleAddAsGift(): void {
 		if (!product || !product.id) {
 			console.error('No product available to add as a gift');
 			return;
 		}
 
-		clearCart()
+		getCart()
+			.then((cart) => {
+				stashCartItemsIfAbsent(cart.items.map((item) => ({ productId: item.productId, quantity: item.quantity })));
+				return clearCart();
+			})
 			.then(() => addCartItem(product.id, quantity))
 			.then(response => {
 				publishCartCount(response.cart.itemCount);

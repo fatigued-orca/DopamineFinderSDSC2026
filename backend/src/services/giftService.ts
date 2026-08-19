@@ -2,13 +2,15 @@ import { Types } from 'mongoose';
 import { GiftModel, type GiftDocument, type GiftItem } from '../models/gift';
 import { OrderModel } from '../models/orderModel';
 import { ProductModel } from '../models/productModel';
+import { ShipmentModel } from '../models/shipment';
 import { UserModel } from '../models/user';
 import { listFriends } from './friendService';
 import { createShipmentsForOrder } from './shipmentService';
 import { generateOrderId } from './orderService';
+import { computeShipmentProgress } from '../utils/shipmentStatus';
 import type { CreateGiftInput, GiftActionResponse, GiftResponse } from '../types/gift';
 import type { Address } from '../types/address';
-import type { ShipmentItemInput } from '../types/shipment';
+import type { ShipmentItemInput, ShipmentStatus } from '../types/shipment';
 import { HttpError } from '../utils/httpError';
 
 function round2(value: number): number {
@@ -53,7 +55,7 @@ async function materializeGiftOrder(gift: GiftDocument): Promise<void> {
 	await UserModel.findByIdAndUpdate(gift.recipientId, { $push: { orders: order._id } }).exec();
 }
 
-function toGiftResponse(gift: GiftDocument): GiftResponse {
+function toGiftResponse(gift: GiftDocument, deliveryStatus?: ShipmentStatus): GiftResponse {
 	const items = gift.items.map((item) => ({
 		productId: item.productId.toString(),
 		name: item.name,
@@ -77,9 +79,32 @@ function toGiftResponse(gift: GiftDocument): GiftResponse {
 		timeZone: gift.timeZone,
 		status: gift.status,
 		sentAt: gift.sentAt,
+		deliveryStatus,
 		createdAt: gift.createdAt,
 		updatedAt: gift.updatedAt,
 	};
+}
+
+// Batch-loads each sent gift's shipment (matched by giftId) and computes its
+// live tracking status — a gift being 'sent' only means the sender handed
+// it off, not that the package has arrived, so this is what lets the UI
+// show the recipient the real delivery state instead of implying it's
+// already there. Gifts without a shipment yet (still 'scheduled') are
+// simply absent from the returned map.
+async function getDeliveryStatuses(gifts: GiftDocument[]): Promise<Map<string, ShipmentStatus>> {
+	const sentGiftIds = gifts.filter((gift) => gift.status === 'sent').map((gift) => gift._id);
+	if (sentGiftIds.length === 0) {
+		return new Map();
+	}
+
+	const shipments = await ShipmentModel.find({ giftId: { $in: sentGiftIds } }).exec();
+	const now = new Date();
+
+	return new Map(
+		shipments
+			.filter((shipment) => shipment.giftId)
+			.map((shipment) => [shipment.giftId!.toString(), computeShipmentProgress(shipment.route, now).status]),
+	);
 }
 
 // Resolves whichever recipient shape the client sent down to a concrete user,
@@ -246,7 +271,8 @@ export async function listSentGifts(senderId: string): Promise<GiftResponse[]> {
 	const gifts = await GiftModel.find({ senderId: new Types.ObjectId(senderId) })
 		.sort({ createdAt: -1 })
 		.exec();
-	return gifts.map(toGiftResponse);
+	const deliveryStatuses = await getDeliveryStatuses(gifts);
+	return gifts.map((gift) => toGiftResponse(gift, deliveryStatuses.get(gift.id)));
 }
 
 export async function listReceivedGifts(recipientId: string): Promise<GiftResponse[]> {
@@ -254,7 +280,8 @@ export async function listReceivedGifts(recipientId: string): Promise<GiftRespon
 	const gifts = await GiftModel.find({ recipientId: new Types.ObjectId(recipientId), status: 'sent' })
 		.sort({ createdAt: -1 })
 		.exec();
-	return gifts.map(toGiftResponse);
+	const deliveryStatuses = await getDeliveryStatuses(gifts);
+	return gifts.map((gift) => toGiftResponse(gift, deliveryStatuses.get(gift.id)));
 }
 
 async function findGiftForUser(userId: string, giftId: string): Promise<GiftDocument> {

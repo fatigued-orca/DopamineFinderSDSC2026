@@ -1,3 +1,5 @@
+import type { ShipmentStatus } from "./shipment";
+
 export type GiftDeliveryMode = "now" | "schedule";
 export type GiftStatus = "scheduled" | "sent" | "cancelled";
 export type GiftRecipientMode = "friend" | "code";
@@ -25,6 +27,10 @@ export interface GiftView {
   timeZone?: string;
   status: GiftStatus;
   sentAt?: string;
+  // Only present once status is "sent" — that's when the underlying
+  // Shipment exists. "Sent" means the sender handed it off, not that the
+  // package has arrived yet.
+  deliveryStatus?: ShipmentStatus;
   createdAt: string;
   updatedAt: string;
 }

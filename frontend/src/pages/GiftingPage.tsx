@@ -183,7 +183,7 @@ export function GiftingPage() {
   return (
     <div className={styles.page}>
       <BackgroundStickers isDark={false}>
-        <Navbar />
+        <Navbar activeItem="Cart" />
 
         <main className={styles.main}>
           <h1 className={styles.title}>Send a Gift</h1>

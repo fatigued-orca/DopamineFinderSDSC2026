@@ -5,6 +5,7 @@ import { BackgroundStickers } from "../../components/BackgroundStickers";
 import { listReceivedGifts, listSentGifts } from "../../api/gift";
 import type { GiftView } from "../../types/gift";
 import type { PurchaseHistoryOrder, PurchaseHistoryResponse } from "../../types/purchaseHistory";
+import type { ShipmentStatus } from "../../types/shipment";
 import { DPMNcoloring } from "../../lib/dpmncoloring";
 import { useCurrentUser } from "../../hooks/useCurrentUser";
 import { LoginRequiredCard } from "../../components/LoginRequiredCard";
@@ -567,9 +568,22 @@ function GiftStatusBadge({ status }: { status: GiftView["status"] }) {
   return <span className="dpmn-badge dpmn-badge-success">Sent</span>;
 }
 
+function DeliveryStatusBadge({ status }: { status: ShipmentStatus }) {
+  switch (status) {
+    case "order_placed":
+      return <span className="dpmn-badge dpmn-badge-neutral">Order placed</span>;
+    case "shipped":
+      return <span className="dpmn-badge dpmn-badge-info">Shipped</span>;
+    case "out_for_delivery":
+      return <span className="dpmn-badge dpmn-badge-warning">Out for delivery</span>;
+    case "delivered":
+      return <span className="dpmn-badge dpmn-badge-success">Delivered</span>;
+  }
+}
+
 function getGiftTimeline(gift: GiftView): { iso: string; label: string } {
   if (gift.status === "scheduled" && gift.scheduledFor) {
-    return { iso: gift.scheduledFor, label: `Arrives ${formatDate(gift.scheduledFor)}` };
+    return { iso: gift.scheduledFor, label: `Arrives ${formatDateTime(gift.scheduledFor)}` };
   }
 
   if (gift.status === "sent" && gift.sentAt) {
@@ -613,6 +627,9 @@ function GiftRow({ gift, direction }: { gift: GiftView; direction: "received" | 
             🎁 Gift
           </span>
           {direction === "sent" && <GiftStatusBadge status={gift.status} />}
+          {direction === "received" && gift.deliveryStatus && (
+            <DeliveryStatusBadge status={gift.deliveryStatus} />
+          )}
         </div>
         <span className="gift-row-from">{personLabel}</span>
         {gift.message && (
@@ -635,5 +652,15 @@ function formatDate(date: string): string {
         month: "long",
         day: "numeric",
         year: "numeric",
+    });
+}
+
+function formatDateTime(date: string): string {
+    return new Date(date).toLocaleString("en-US", {
+        month: "long",
+        day: "numeric",
+        year: "numeric",
+        hour: "numeric",
+        minute: "2-digit",
     });
 }

@@ -1,4 +1,5 @@
 import type { GiftDeliveryMode, GiftStatus } from '../models/gift';
+import type { ShipmentStatus } from './shipment';
 
 export type { GiftDeliveryMode, GiftStatus };
 
@@ -55,6 +56,12 @@ export interface GiftResponse {
 	timeZone?: string;
 	status: GiftStatus;
 	sentAt?: Date;
+	// The underlying shipment's tracking status — only present once the gift
+	// is 'sent' (that's when its Shipment exists). A gift being 'sent' means
+	// the sender has handed it off, not that the package has arrived yet;
+	// this lets the UI show the recipient the real delivery state instead of
+	// implying it's already there.
+	deliveryStatus?: ShipmentStatus;
 	createdAt: Date;
 	updatedAt: Date;
 }
