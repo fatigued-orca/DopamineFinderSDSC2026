@@ -1,7 +1,14 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { connectMongoose, disconnectMongoose } from '../testUtils';
 import { UserModel } from '../../models/user';
-import { addCurrency, addExperience, getUserCurrency, getUserExperience } from '../userCurrencyService';
+import {
+  addCurrency,
+  addExperience,
+  applyDopumMultiplier,
+  getDopumMultiplier,
+  getUserCurrency,
+  getUserExperience,
+} from '../userCurrencyService';
 
 describe('User Currency Service', () => {
   beforeEach(async () => {
@@ -123,5 +130,26 @@ describe('User Currency Service', () => {
     const experience = await getUserExperience(user.id);
     
     expect(experience).toBe(150);
+  });
+});
+
+describe('Dopum level multiplier', () => {
+  it('is 1x at level 1', () => {
+    expect(getDopumMultiplier(1)).toBe(1);
+  });
+
+  it('increases with level', () => {
+    // Default rate is 5% per level above 1.
+    expect(getDopumMultiplier(10)).toBeCloseTo(1.45);
+  });
+
+  it('never drops below 1x for invalid or sub-1 levels', () => {
+    expect(getDopumMultiplier(0)).toBe(1);
+    expect(getDopumMultiplier(NaN)).toBe(1);
+  });
+
+  it('scales a base reward and rounds to the nearest cent', () => {
+    expect(applyDopumMultiplier(500, 1)).toBe(500);
+    expect(applyDopumMultiplier(500, 10)).toBe(725);
   });
 });

@@ -248,7 +248,13 @@ export default function Profile() {
 
   return (
     <ProfilePageFrame hoverColor={hoveredCardColor}>
-      { avatar && (<ProfileHeader avatar={avatar} onEditAvatar={() => setIsAvatarEditorOpen(true)} />) }
+      { avatar && (
+        <ProfileHeader
+          avatar={avatar}
+          experience={currentUser?.experience ?? 0}
+          onEditAvatar={() => setIsAvatarEditorOpen(true)}
+        />
+      ) }
 
       <section className="profile-top-grid">
         <ProfileInfoCard 

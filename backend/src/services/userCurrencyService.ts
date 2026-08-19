@@ -19,6 +19,25 @@ export function getDopumRewardForExperienceGain(currentExperience: number, newEx
   return cumulativeLevelReward(newLevel) - cumulativeLevelReward(currentLevel);
 }
 
+const DEFAULT_DOPUM_LEVEL_BONUS_RATE = 0.05;
+
+function getDopumLevelBonusRate(): number {
+  const configured = Number(process.env.DOPUM_LEVEL_BONUS_RATE);
+  return Number.isFinite(configured) && configured >= 0 ? configured : DEFAULT_DOPUM_LEVEL_BONUS_RATE;
+}
+
+// Higher-level players earn more Dopum from the same base reward. At the
+// default 5%/level rate, a level-10 player's rewards are multiplied 1.45x;
+// level 1 is always 1x so nobody earns less than the base reward.
+export function getDopumMultiplier(level: number): number {
+  const safeLevel = Number.isFinite(level) && level > 1 ? level : 1;
+  return 1 + (safeLevel - 1) * getDopumLevelBonusRate();
+}
+
+export function applyDopumMultiplier(baseAmount: number, level: number): number {
+  return Math.round(baseAmount * getDopumMultiplier(level) * 100) / 100;
+}
+
 export async function addCurrency(userId: string, amount: number, session?: ClientSession): Promise<number> {
   if (!Number.isFinite(amount) || amount < 0) {
     throw new HttpError(400, 'Currency reward must be a non-negative number.');
