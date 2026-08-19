@@ -51,7 +51,10 @@ async function getShipmentMap( orders: OrderDocument[] ): Promise<Map<string, Sh
         return new Map();
     }
 
-    const shipments = await ShipmentModel.find({ _id: { $in: shipmentIds } }).exec();
+    // Excludes gift-received shipments (giftId set) — a gift recipient didn't
+    // buy these, so they shouldn't appear in "Your Orders" or count toward
+    // its totals. They're shown separately, in the Gifts received card.
+    const shipments = await ShipmentModel.find({ _id: { $in: shipmentIds }, giftId: null }).exec();
 
     return new Map(shipments.map((shipment) => [shipment.id, shipment]));
 }
@@ -115,7 +118,12 @@ async function formatOrders(orders: OrderDocument[]): Promise<PurchaseHistoryOrd
     const shipments = Array.from(shipmentMap.values());
     const productMap = await getProductMap(shipments);
 
-    return orders.map((order) => formatOrder(order, shipmentMap, productMap));
+    // A gift-recipient's order is always entirely gift shipments (each gift
+    // materializes its own dedicated Order), so once those are filtered out
+    // above, it has nothing left — drop it rather than showing an empty row.
+    return orders
+        .map((order) => formatOrder(order, shipmentMap, productMap))
+        .filter((order) => order.items.length > 0);
 }
 
 export async function getOrdersForPurchaseHistory(userId: string): Promise<PurchaseHistoryOrder[]> {
@@ -143,6 +151,13 @@ export async function getOrderSummaryForUser(userId: string, orderId: string):
     }
 
     const [formattedOrder] = await formatOrders([order]);
+
+    // formatOrders drops orders left with no items after excluding gift
+    // shipments — a gift recipient's order is always entirely gift
+    // shipments, so this is what "not visible to this user" looks like here.
+    if (!formattedOrder) {
+        throw new HttpError(404, "Order not found for this user.");
+    }
 
     return formattedOrder;
 }

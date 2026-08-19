@@ -191,18 +191,6 @@ export function ZapIcon({ color, size = 16 }: { color: string; size?: number }) 
   );
 }
 
-export function GiftIcon({ color, size = 16 }: { color: string; size?: number }) {
-  return (
-    <svg {...iconBase(size)} stroke={color}>
-      <polyline points="20 12 20 22 4 22 4 12" />
-      <rect x="2" y="7" width="20" height="5" />
-      <line x1="12" y1="22" x2="12" y2="7" />
-      <path d="M12 7H7.5a2.5 2.5 0 010-5C11 2 12 7 12 7z" />
-      <path d="M12 7h4.5a2.5 2.5 0 000-5C13 2 12 7 12 7z" />
-    </svg>
-  );
-}
-
 export function SparklesIcon({ color, size = 16 }: { color: string; size?: number }) {
   return (
     <svg {...iconBase(size)} stroke={color}>
@@ -255,6 +243,19 @@ export function LinkIcon({ color, size = 16 }: { color: string; size?: number })
     <svg {...iconBase(size)} stroke={color}>
       <path d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71" />
       <path d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71" />
+    </svg>
+  );
+}
+
+// Placeholder icon for the gifting feature — swap for a final design later.
+export function GiftIcon({ color, size = 16 }: { color: string; size?: number }) {
+  return (
+    <svg {...iconBase(size)} stroke={color}>
+      <rect x="3" y="8" width="18" height="4" rx="1" />
+      <rect x="5" y="12" width="14" height="9" rx="1" />
+      <line x1="12" y1="8" x2="12" y2="21" />
+      <path d="M12 8C10.5 4.5 8.5 3.5 7 3.5A2.25 2.25 0 004.75 5.75 2.25 2.25 0 007 8h5z" />
+      <path d="M12 8c1.5-3.5 3.5-4.5 5-4.5a2.25 2.25 0 012.25 2.25A2.25 2.25 0 0117 8h-5z" />
     </svg>
   );
 }
