@@ -31,6 +31,8 @@ const EMPTY_STATE_COPY: Record<FilterTab, string> = {
   all: "No delivered orders yet.",
 };
 
+const ITEMS_PER_PAGE = 24;
+
 export function OrderClaimPage() {
   const navigate = useNavigate();
   const { user, isLoading: isUserLoading } = useCurrentUser();
@@ -40,6 +42,7 @@ export function OrderClaimPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [filter, setFilter] = useState<FilterTab>("claimable");
+  const [currentPage, setCurrentPage] = useState(1);
   const [claimingShipmentId, setClaimingShipmentId] = useState<string | null>(null);
   const [isClaimingAll, setIsClaimingAll] = useState(false);
   const [hoveredCardColor, setHoveredCardColor] = useState<string | null>(null);
@@ -67,6 +70,8 @@ export function OrderClaimPage() {
   const claimable = useMemo(() => orderClaims.filter((o) => o.status === "claimable"), [orderClaims]);
   const expired = useMemo(() => orderClaims.filter((o) => o.status === "expired"), [orderClaims]);
   const filtered = filter === "all" ? orderClaims : orderClaims.filter((o) => o.status === filter);
+  const totalPages = Math.max(1, Math.ceil(filtered.length / ITEMS_PER_PAGE));
+  const visibleOrders = filtered.slice((currentPage - 1) * ITEMS_PER_PAGE, currentPage * ITEMS_PER_PAGE);
   const claimingOrder = orderClaims.find((o) => o.shipmentId === claimingShipmentId) ?? null;
 
   const xpAvailable = claimable.reduce((sum, o) => sum + o.rewardXp, 0);
@@ -114,6 +119,20 @@ export function OrderClaimPage() {
     setIsClaimingAll(false);
     showToast(message);
     void loadClaims();
+  }
+
+  useEffect(() => {
+    if (currentPage > totalPages) {
+      setCurrentPage(totalPages);
+    }
+  }, [currentPage, totalPages]);
+
+  function goToPreviousPage() {
+    setCurrentPage((previousPage) => Math.max(1, previousPage - 1));
+  }
+
+  function goToNextPage() {
+    setCurrentPage((previousPage) => Math.min(totalPages, previousPage + 1));
   }
 
   if (isUserLoading) {
@@ -226,7 +245,7 @@ export function OrderClaimPage() {
                   key={tab.key}
                   type="button"
                   className={`${styles.tab} ${isActive ? styles.tabActive : ""}`}
-                  onClick={() => setFilter(tab.key)}
+                  onClick={() => {setFilter(tab.key); setCurrentPage(1);}}
                 >
                   {tab.icon(14)}
                   {tab.label}
@@ -257,12 +276,28 @@ export function OrderClaimPage() {
 
           {!isLoading && !error && filtered.length > 0 && (
             <div className={styles.grid}>
-              {filtered.map((order, index) => (
+              {visibleOrders.map((order, index) => (
                 <div key={order.shipmentId} className={styles.gridItem} style={{ animationDelay: `${index * 55}ms` }}>
                   <OrderClaimCard order={order} onClaim={setClaimingShipmentId} onHover={setHoveredCardColor} />
                 </div>
               ))}
             </div>
+          )}
+
+          {!isLoading && !error && filtered.length > 0 && totalPages > 1 && (
+            <nav className={styles.pagination} aria-label={`${filter} claim pages`}>
+              <button type="button" className={styles.paginationButton} disabled={currentPage === 1} onClick={goToPreviousPage}>
+                Previous
+              </button>
+
+              <span className={styles.paginationStatus} aria-live="polite" aria-atomic="true">
+                Page {currentPage} of {totalPages}
+              </span>
+
+              <button type="button" className={styles.paginationButton} disabled={currentPage === totalPages} onClick={goToNextPage}>
+                Next
+              </button>
+            </nav>
           )}
 
           {filter !== "claimable" && expired.length > 0 && (
