@@ -27,4 +27,7 @@ export interface ShipmentItemInput {
 export interface CreateShipmentsInput {
   shippingAddress: Address;
   items: ShipmentItemInput[];
+  // Set by the gifting feature when materializing the recipient's shipments;
+  // absent for a normal checkout.
+  giftId?: string;
 }

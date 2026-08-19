@@ -28,6 +28,10 @@ export interface Shipment {
   claimWindowExpiresAt: Date | null;
   claimedAt: Date | null;
   claimRewardXp: number | null;
+  // Set when this shipment was materialized by the gifting feature rather
+  // than a real checkout, so Order Claim (and anywhere else that cares) can
+  // show a "Gift" tag without joining back to the Gift collection.
+  giftId: Types.ObjectId | null;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -78,6 +82,7 @@ const shipmentSchema = new Schema<Shipment>(
     claimWindowExpiresAt: { type: Date, default: null },
     claimedAt: { type: Date, default: null },
     claimRewardXp: { type: Number, default: null, min: 0 },
+    giftId: { type: Schema.Types.ObjectId, ref: "Gift", default: null },
   },
   {
     timestamps: true,

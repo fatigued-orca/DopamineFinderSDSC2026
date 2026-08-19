@@ -7,6 +7,7 @@ import { LoginRequired } from "../components/LoginRequired";
 import { ToastStack, useToast } from "../components/Toast";
 import { useCurrentUser } from "../hooks/useCurrentUser";
 import { publishCartCount } from "../lib/cartEvents";
+import { restoreStashedCartItems } from "../lib/cartStash";
 import type { CartView } from "../types/cart";
 import styles from "./CartPage.module.css";
 
@@ -48,6 +49,20 @@ export default function CartPage() {
 
     void loadCart();
   }, [isUserLoading, user, loadCart]);
+
+  // Safety net for an abandoned gift flow: if "Add as Gift" stashed the
+  // user's real cart and they never made it back through checkout to
+  // restore it, put it back the next time they land on their actual cart.
+  useEffect(() => {
+    if (isUserLoading || !user) return;
+
+    restoreStashedCartItems().then((restoredCart) => {
+      if (restoredCart) {
+        setCart(restoredCart);
+        publishCartCount(restoredCart.itemCount);
+      }
+    });
+  }, [isUserLoading, user]);
 
   const handleQuantityChange = async (productId: string, quantity: number) => {
     setIsUpdating(true);

@@ -7,6 +7,7 @@ import { placeCheckout } from '../api/checkout';
 import { useCurrentUser } from '../hooks/useCurrentUser';
 import { publishCartCount } from '../lib/cartEvents';
 import { publishDopumBalance } from '../lib/dopumEvents';
+import { restoreStashedCartItems } from '../lib/cartStash';
 import { useToast, ToastStack } from '../components/Toast';
 import { DPMNcoloring } from '../lib/dpmncoloring';
 import { buildLoginPath } from '../lib/authRedirect';
@@ -145,6 +146,14 @@ export function CheckoutPage() {
       setShipments(result.shipments);
       publishDopumBalance(result.currencyBalance);
       publishCartCount(0);
+
+      // If this checkout was for a gift, whatever was in the cart before
+      // "Add as Gift" cleared it is waiting in the stash — put it back now
+      // that the gift itself has been paid for.
+      const restoredCart = await restoreStashedCartItems();
+      if (restoredCart) {
+        publishCartCount(restoredCart.itemCount);
+      }
     } catch (requestError) {
       console.error('Failed to place order.');
       console.error(requestError);

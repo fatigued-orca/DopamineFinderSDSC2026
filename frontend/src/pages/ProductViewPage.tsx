@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { Navbar } from '../components/Navbar';
 import { BackgroundStickers } from '../components/BackgroundStickers';
-import { BoxIcon, HeartIcon, StarIcon } from '../components/icons';
+import { BoxIcon, GiftIcon, HeartIcon, StarIcon } from '../components/icons';
 import { ApiError, getProductById } from '../api/products';
 import type { ProductView } from '../types/product';
 import styles from './ProductViewPage.module.css';
@@ -16,7 +16,8 @@ import { DPMNcoloring } from '../lib/dpmncoloring';
 //imports below are for the add to cart star animation
 import shootingStarGif from "../assets/shooting-star.gif";
 import { animateStarToCart } from "../lib/animateStarToCart";
-import { addCartItem } from '../api/cart';
+import { addCartItem, clearCart, getCart } from '../api/cart';
+import { stashCartItemsIfAbsent } from '../lib/cartStash';
 import { publishCartCount } from '../lib/cartEvents';
 
 const DEFAULT_RATING = 'No ratings yet';
@@ -286,6 +287,35 @@ export function ProductViewPage() {
 	// navigated here from somewhere else in the app, so going back one step
 	// in history returns them to wherever that was.
 	const canGoBack = location.key !== 'default';
+	// Acts like Buy Now, but hands the item off to the gifting flow instead of
+	// checkout — the gifting page reads its item from the cart, so this puts
+	// the item there and sends the user straight on. Gifting is limited to a
+	// single product at a time (quantity is still adjustable), so the cart is
+	// cleared first — otherwise anything already sitting in the user's
+	// regular cart would tag along into the gift. Whatever was there gets
+	// stashed first and restored once the gift flow is done (see
+	// CheckoutPage's post-checkout restore, and CartPage's on-visit fallback
+	// for an abandoned gift flow).
+	function handleAddAsGift(): void {
+		if (!product || !product.id) {
+			console.error('No product available to add as a gift');
+			return;
+		}
+
+		getCart()
+			.then((cart) => {
+				stashCartItemsIfAbsent(cart.items.map((item) => ({ productId: item.productId, quantity: item.quantity })));
+				return clearCart();
+			})
+			.then(() => addCartItem(product.id, quantity))
+			.then(response => {
+				publishCartCount(response.cart.itemCount);
+				navigate('/gifting');
+			})
+			.catch(error => {
+				console.error('Failed to add item as a gift:', error);
+			});
+	}
 
 	return (
 		<div className={styles.page}>
@@ -393,6 +423,14 @@ export function ProductViewPage() {
 										onClick={handleAddToCart}
 									>
 										Add to Cart
+									</button>
+									<button
+										type="button"
+										className={`${styles.giftButton} dpmn-button dpmn-button-pill`}
+										onClick={handleAddAsGift}
+									>
+										<GiftIcon color="#ffffff" size={16} />
+										Add as Gift
 									</button>
 								</div>
 							</div>
