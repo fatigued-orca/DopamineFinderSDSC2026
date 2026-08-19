@@ -128,7 +128,11 @@ async function getShipmentsForOrders(orders: OrderDocument[]): Promise<Map<strin
 		return new Map();
 	}
 
-	const shipments = await ShipmentModel.find({ _id: { $in: shipmentIds } }).exec();
+	// Excludes gift-received shipments (giftId set) — those weren't paid for
+	// by this user, so they shouldn't count toward their totalSpent, most
+	// expensive item, or recent purchases. They're shown separately, in the
+	// Gifts received card.
+	const shipments = await ShipmentModel.find({ _id: { $in: shipmentIds }, giftId: null }).exec();
 
 	return new Map(shipments.map((shipment) => [shipment.id, shipment]));
 }

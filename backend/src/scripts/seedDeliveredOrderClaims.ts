@@ -1,9 +1,11 @@
-import mongoose from 'mongoose';
+import mongoose, { Types } from 'mongoose';
+import dns from 'node:dns/promises';
 import { DATABASE_URL } from '../config';
 import { UserModel } from '../models/user';
 import { OrderModel } from '../models/orderModel';
 import { ProductModel } from '../models/productModel';
 import { ShipmentModel } from '../models/shipment';
+import { GiftModel } from '../models/gift';
 import { generateRoute, generateTrackingNumber, pickCourier } from '../utils/routeGenerator';
 import { generateOrderId } from '../services/orderService';
 import type { Address } from '../types/address';
@@ -19,7 +21,10 @@ if (!targetEmailArg) {
 const TARGET_USER_EMAIL = targetEmailArg;
 const CLAIMABLE_COUNT = 5;
 const EXPIRED_COUNT = 3;
-const ORDER_COUNT = CLAIMABLE_COUNT + EXPIRED_COUNT;
+// Claimable and tagged with a giftId, so the Order Claim page's "🎁 Gift"
+// badge has something to render during dev testing.
+const GIFT_CLAIMABLE_COUNT = 2;
+const ORDER_COUNT = CLAIMABLE_COUNT + EXPIRED_COUNT + GIFT_CLAIMABLE_COUNT;
 // How far before "today" the expired batch is delivered — comfortably past
 // deliveredAt + CLAIM_WINDOW_MS so the claim window has already closed.
 const EXPIRED_DELIVERY_LOOKBACK_DAYS = 5;
@@ -99,6 +104,11 @@ const FALLBACK_ADDRESS: Address = {
 };
 
 async function seedDeliveredOrderClaims(): Promise<void> {
+	// Mirrors server.ts's startup: on some Windows setups Node's own DNS
+	// resolver (used for the mongodb+srv:// lookup) reads a stale OS network
+	// snapshot and defaults to 127.0.0.1 instead of the system's real
+	// resolvers, independent of what ipconfig/nslookup report.
+	dns.setServers(['1.1.1.1', '8.8.8.8']);
 	await mongoose.connect(DATABASE_URL);
 
 	try {
@@ -116,8 +126,20 @@ async function seedDeliveredOrderClaims(): Promise<void> {
 		const shuffledProducts = [...allProducts].sort(() => Math.random() - 0.5);
 		const claimableProducts = shuffledProducts.slice(0, CLAIMABLE_COUNT);
 		const expiredProducts = shuffledProducts.slice(CLAIMABLE_COUNT, CLAIMABLE_COUNT + EXPIRED_COUNT);
+		const giftProducts = shuffledProducts.slice(
+			CLAIMABLE_COUNT + EXPIRED_COUNT,
+			CLAIMABLE_COUNT + EXPIRED_COUNT + GIFT_CLAIMABLE_COUNT,
+		);
 
 		const userId = user._id;
+		const targetUserName = user.name;
+
+		// Any other user stands in as the gift sender. Falls back to the
+		// target user themself if they're the only account in the DB — a
+		// self-gift is a little odd but harmless for a dev seed.
+		const senderCandidate = await UserModel.findOne({ _id: { $ne: userId } }).exec();
+		const giftSenderId = senderCandidate?._id ?? userId;
+		const giftSenderName = senderCandidate?.name ?? targetUserName;
 
 		const today = todayInPacific();
 		const claimableDeliveredAt = pacificWallClockToInstant(today.year, today.month, today.day, 12, 30);
@@ -125,7 +147,12 @@ async function seedDeliveredOrderClaims(): Promise<void> {
 			claimableDeliveredAt.getTime() - EXPIRED_DELIVERY_LOOKBACK_DAYS * 24 * 60 * 60 * 1000,
 		);
 
-		async function seedOrder(product: (typeof allProducts)[number], deliveredAt: Date, label: string): Promise<void> {
+		async function seedOrder(
+			product: (typeof allProducts)[number],
+			deliveredAt: Date,
+			label: string,
+			giftId: InstanceType<typeof Types.ObjectId> | null = null,
+		): Promise<void> {
 			const quantity = 1;
 			const claimRewardXp = computeClaimReward(product.price, quantity);
 			const estimatedDeliveryAt = new Date(deliveredAt.getTime() - 10 * 60 * 1000);
@@ -148,6 +175,7 @@ async function seedDeliveredOrderClaims(): Promise<void> {
 					claimWindowExpiresAt: new Date(deliveredAt.getTime() + CLAIM_WINDOW_MS),
 					claimedAt: null,
 					claimRewardXp,
+					giftId,
 				},
 			]);
 
@@ -162,16 +190,47 @@ async function seedDeliveredOrderClaims(): Promise<void> {
 			console.log(`Created order ${order.orderId} — ${product.name} ($${product.price}, +${claimRewardXp} XP ${label})`);
 		}
 
+		// Creates a real Gift document (so it also shows up under "Gifts
+		// received" in Purchase History) before wrapping it in the same
+		// already-delivered/claimable Shipment as seedOrder above, tagged
+		// with that gift's id.
+		async function seedGiftOrder(product: (typeof allProducts)[number], deliveredAt: Date): Promise<void> {
+			const gift = await GiftModel.create({
+				senderId: giftSenderId,
+				recipientId: userId,
+				senderName: giftSenderName,
+				recipientName: targetUserName,
+				items: [
+					{
+						productId: product._id,
+						name: product.name,
+						price: product.price,
+						listingImageURL: product.listingImageURL,
+						quantity: 1,
+					},
+				],
+				deliveryMode: 'now',
+				status: 'sent',
+				sentAt: deliveredAt,
+			});
+
+			await seedOrder(product, deliveredAt, 'claimable, gifted', gift._id);
+		}
+
 		for (const product of claimableProducts) {
 			await seedOrder(product, claimableDeliveredAt, 'claimable');
 		}
 		for (const product of expiredProducts) {
 			await seedOrder(product, expiredDeliveredAt, 'expired');
 		}
+		for (const product of giftProducts) {
+			await seedGiftOrder(product, claimableDeliveredAt);
+		}
 
 		console.log(
-			`Done. Created ${CLAIMABLE_COUNT} claimable orders (delivered ${claimableDeliveredAt.toISOString()}) and ` +
-				`${EXPIRED_COUNT} expired orders (delivered ${expiredDeliveredAt.toISOString()}) for ${TARGET_USER_EMAIL}.`,
+			`Done. Created ${CLAIMABLE_COUNT} claimable orders, ${EXPIRED_COUNT} expired orders, and ` +
+				`${GIFT_CLAIMABLE_COUNT} claimable gift-tagged orders (delivered ${claimableDeliveredAt.toISOString()}) ` +
+				`for ${TARGET_USER_EMAIL}.`,
 		);
 	} finally {
 		await mongoose.disconnect();

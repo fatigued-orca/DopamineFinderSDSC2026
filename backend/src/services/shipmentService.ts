@@ -57,6 +57,7 @@ async function createShipmentForItem(
   product: ProductDocument,
   placedAt: Date,
   session: ClientSession,
+  giftId: Types.ObjectId | null,
 ): Promise<ShipmentDocument> {
   const shippedAt = new Date(placedAt.getTime() + randomBetween(MIN_SHIP_DELAY_MS, MAX_SHIP_DELAY_MS));
   const transitDays = randomBetween(MIN_TRANSIT_DAYS, MAX_TRANSIT_DAYS);
@@ -78,6 +79,7 @@ async function createShipmentForItem(
         shippedAt,
         estimatedDeliveryAt,
         deliveredAt: null,
+        giftId,
       },
     ],
     { session },
@@ -107,6 +109,7 @@ export async function createShipmentsForOrder(input: CreateShipmentsInput) {
   }
 
   const placedAt = new Date();
+  const giftId = input.giftId ? new Types.ObjectId(input.giftId) : null;
 
   const session = await mongoose.startSession();
 
@@ -125,6 +128,7 @@ export async function createShipmentsForOrder(input: CreateShipmentsInput) {
             products.get(normalizedProductId)!,
             placedAt,
             txnSession,
+            giftId,
           ),
         );
       }
