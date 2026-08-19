@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { Navbar } from '../components/Navbar';
 import { BackgroundStickers } from '../components/BackgroundStickers';
 import { BoxIcon, GiftIcon, HeartIcon, StarIcon } from '../components/icons';
@@ -25,6 +25,7 @@ const DEFAULT_RATING = 'No ratings yet';
 export function ProductViewPage() {
 	const { productId } = useParams<{ productId: string }>();
 	const navigate = useNavigate();
+	const location = useLocation();
 	const [product, setProduct] = useState<ProductView | null>(null);
 	const [isLoading, setIsLoading] = useState(true);
 	const [error, setError] = useState<string | null>(null);
@@ -281,6 +282,11 @@ export function ProductViewPage() {
 		setIsWishlistMenuOpen(false);
 	}
 
+	// React Router gives the initial history entry (a fresh page load or a
+	// typed/shared URL) the key "default" — any other key means the user
+	// navigated here from somewhere else in the app, so going back one step
+	// in history returns them to wherever that was.
+	const canGoBack = location.key !== 'default';
 	// Acts like Buy Now, but hands the item off to the gifting flow instead of
 	// checkout — the gifting page reads its item from the cart, so this puts
 	// the item there and sends the user straight on. Gifting is limited to a
@@ -318,6 +324,13 @@ export function ProductViewPage() {
 				<Navbar activeItem="Home" />
 
 				<main className={`${styles.main} dpmn-section`}>
+					{canGoBack && (
+						<button type="button" className={styles.backLink} onClick={() => navigate(-1)}>
+							<span aria-hidden="true">←</span>
+							Back
+						</button>
+					)}
+
 					{!isLoading && error ? (
 						<section className={`${styles.notFoundCard} dpmn-card dpmn-card-padded`}>
 							<p className={`${styles.department} dpmn-eyebrow dpmn-eyebrow-pink`}>Product not found</p>

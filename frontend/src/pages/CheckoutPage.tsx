@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Navbar } from '../components/Navbar';
 import { BackgroundStickers } from '../components/BackgroundStickers';
 import { getCart, removeCartItem, updateCartItem } from '../api/cart';
@@ -10,6 +10,7 @@ import { publishDopumBalance } from '../lib/dopumEvents';
 import { restoreStashedCartItems } from '../lib/cartStash';
 import { useToast, ToastStack } from '../components/Toast';
 import { DPMNcoloring } from '../lib/dpmncoloring';
+import { buildLoginPath } from '../lib/authRedirect';
 import type { CartView } from '../types/cart';
 import type { Address } from '../types/address';
 import type { OrderView } from '../types/order';
@@ -26,6 +27,7 @@ const SAVED_ADDRESS_KEY = 'dpmn_checkout_address';
 function loadSavedAddress(): Address {
   try {
     const raw = sessionStorage.getItem(SAVED_ADDRESS_KEY);
+    sessionStorage.removeItem(SAVED_ADDRESS_KEY);
     return raw ? { ...EMPTY_ADDRESS, ...JSON.parse(raw) } : EMPTY_ADDRESS;
   } catch {
     return EMPTY_ADDRESS;
@@ -35,6 +37,7 @@ function loadSavedAddress(): Address {
 export function CheckoutPage() {
   const { user, isLoading: isLoadingUser } = useCurrentUser();
   const navigate = useNavigate();
+  const location = useLocation();
   const { toasts, showToast } = useToast();
 
   const [cart, setCart] = useState<CartView | null>(null);
@@ -121,7 +124,7 @@ export function CheckoutPage() {
 
     if (!user) {
       sessionStorage.setItem(SAVED_ADDRESS_KEY, JSON.stringify(address));
-      navigate('/login?redirect=/checkout');
+      navigate(buildLoginPath(location.pathname, location.search));
       return;
     }
 
