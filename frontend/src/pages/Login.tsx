@@ -2,6 +2,7 @@ import { useState } from "react";
 import { isAxiosError } from "axios";
 import { api } from "../api/axios";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import dpmnLogo from "../assets/dpmn_logo.png";
 import "./Login.css";
 
 const LOGIN_REWARD_KEY = "dpmn_daily_login_reward";
@@ -57,9 +58,8 @@ function Login() {
         <main className="login-page">
           <Link className="auth-brand" to="/" aria-label="DPMN home">
             <span className="auth-logo">
-              <img src="/dpmn_logo.svg" alt="" />
+              <img src={dpmnLogo} alt="DPMN" />
             </span>
-            <span>DPMN</span>
           </Link>
 
           <section className="login-shell" aria-label="DPMN login">
