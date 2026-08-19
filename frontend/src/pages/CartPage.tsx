@@ -235,6 +235,7 @@ export default function CartPage() {
 
               <aside
                 className={`${styles.summary} dpmn-card dpmn-card-interactive dpmn-card-lime`}
+                onMouseEnter={() => setHoveredCardColor(DPMNcoloring.lime)}
                 onMouseLeave={() => setHoveredCardColor(null)}
               >
                 <h2>Summary</h2>
