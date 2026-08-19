@@ -229,9 +229,7 @@ export default function OrderSummaryPage() {
                   <button
                     type="button"
                     className="product-title-link"
-                    onClick={() =>
-                      navigate(`/product/${item.productId}`)
-                    }
+                    onClick={() => navigate(`/product/${item.productId}`)}
                   >
                     {item.productName}
                   </button>
