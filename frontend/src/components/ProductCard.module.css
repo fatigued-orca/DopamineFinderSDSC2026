@@ -1,6 +1,9 @@
 .card {
   display: flex;
   flex-direction: column;
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
   border: 1px solid rgba(0, 0, 0, 0.1);
   border-radius: 14px;
   overflow: hidden;
@@ -24,6 +27,7 @@
   align-items: center;
   justify-content: center;
   overflow: hidden;
+  min-width: 0;
 }
 
 .image {
@@ -33,10 +37,16 @@
 }
 
 .body {
+  flex: 1;
   padding: 12px 14px 14px;
   display: flex;
   flex-direction: column;
   gap: 4px;
+  /* Flex children default to min-width: auto, which refuses to shrink
+     below its content's natural width — without this, .name's and
+     .department's ellipsis truncation below never actually gets a chance
+     to trigger, and long text pushes the card wider/taller instead. */
+  min-width: 0;
 }
 
 .department {
@@ -44,6 +54,10 @@
   text-transform: uppercase;
   letter-spacing: 0.04em;
   color: #888888;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
 }
 
 .name {
@@ -54,6 +68,7 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  min-width: 0;
 }
 
 .price {

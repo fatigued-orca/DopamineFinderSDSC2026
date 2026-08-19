@@ -18,7 +18,7 @@ export function ProductCard({ product, dopumBalance, borderColor, rotateClass, o
   return (
     <Link
       to={`/product/${product.id}`}
-      style={{ textDecoration: 'none', color: 'inherit' }}
+      style={{ textDecoration: 'none', color: 'inherit', display: 'block', width: '100%', height: '100%' }}
     >
       <div
         className={`${styles.card} ${borderColor ? `dpmn-card-playful ${rotateClass ?? ""}` : ""}`}
