@@ -9,11 +9,13 @@ import { Navbar } from "../components/Navbar";
 import { useCurrentUser } from "../hooks/useCurrentUser";
 import type { FriendView } from "../types/friend";
 import Avatar from "../components/Avatar/Avatar";
+import { DPMNcoloring } from "../lib/dpmncoloring";
 import styles from "./FriendsPage.module.css";
 
 export function FriendsPage() {
   const { user, isLoading: isUserLoading } = useCurrentUser();
   const [friends, setFriends] = useState<FriendView[]>([]);
+  const [hoveredCardColor, setHoveredCardColor] = useState<string | null>(null);
   const [myFriendCode, setMyFriendCode] = useState("");
   const [friendCodeInput, setFriendCodeInput] = useState("");
   const [copyLabel, setCopyLabel] = useState("Copy");
@@ -161,7 +163,7 @@ export function FriendsPage() {
 
   return (
     <div className={styles.page}>
-      <BackgroundStickers isDark={false}>
+      <BackgroundStickers isDark={false} hoverColor={hoveredCardColor}>
         <Navbar activeItem="Friends" />
 
         <main className={styles.main}>
@@ -175,23 +177,39 @@ export function FriendsPage() {
             />
           ) : (
             <>
-              <h1 className={styles.title}>Friends</h1>
+              <h1 className={`${styles.title} dpmn-page-title`}>Friends</h1>
 
               <section className={styles.codeGrid}>
-          <article className={`${styles.panel} ${styles.codePanel}`}>
+          <article
+            className={`${styles.panel} ${styles.codePanel} dpmn-card dpmn-card-interactive dpmn-card-blue`}
+            onMouseEnter={() => setHoveredCardColor(DPMNcoloring.blue)}
+            onMouseLeave={() => setHoveredCardColor(null)}
+          >
             <h2 className={`${styles.eyebrow} ${styles.cyan}`}>Your friend code</h2>
             <div className={styles.friendCodeRow}>
-              <code>{isLoading ? "Loading..." : myFriendCode || "Unavailable"}</code>
-              <button type="button" className={styles.copyButton} onClick={copyFriendCode} disabled={!myFriendCode}>
+              <code className="dpmn-mono dpmn-background-violet dpmn-border-violet dpmn-text-violet">
+                {isLoading ? "Loading..." : myFriendCode || "Unavailable"}
+              </code>
+              <button
+                type="button"
+                className={`${styles.copyButton} dpmn-button dpmn-button-pink`}
+                onClick={copyFriendCode}
+                disabled={!myFriendCode}
+              >
                 <CopyIcon /> {copyLabel}
               </button>
             </div>
           </article>
 
-          <article className={`${styles.panel} ${styles.addPanel}`}>
+          <article
+            className={`${styles.panel} ${styles.addPanel} dpmn-card dpmn-card-interactive dpmn-card-orange`}
+            onMouseEnter={() => setHoveredCardColor(DPMNcoloring.orange)}
+            onMouseLeave={() => setHoveredCardColor(null)}
+          >
             <h2 className={`${styles.eyebrow} ${styles.orange}`}>Add a friend</h2>
             <form className={styles.addForm} onSubmit={handleAddFriend}>
               <input
+                className="dpmn-input"
                 value={friendCodeInput}
                 onChange={(event) => {
                   setFriendCodeInput(event.target.value);
@@ -204,7 +222,7 @@ export function FriendsPage() {
                 pattern="[0-9]{8}"
                 disabled={isLoading}
               />
-              <button type="submit" disabled={isLoading || isAdding}>
+              <button type="submit" className="dpmn-button dpmn-button-orange" disabled={isLoading || isAdding}>
                 <UserPlusIcon /> {isAdding ? "Adding..." : "Add"}
               </button>
             </form>
@@ -217,7 +235,11 @@ export function FriendsPage() {
               </section>
 
               <section className={styles.dashboardGrid}>
-          <article className={`${styles.panel} ${styles.activityPanel}`}>
+          <article
+            className={`${styles.panel} ${styles.activityPanel} dpmn-card dpmn-card-interactive dpmn-card-violet`}
+            onMouseEnter={() => setHoveredCardColor(DPMNcoloring.violet)}
+            onMouseLeave={() => setHoveredCardColor(null)}
+          >
             <header className={styles.panelHeader}>
               <h2 className={`${styles.eyebrow} ${styles.purple}`}><span aria-hidden="true">◷</span> Recent activity</h2>
               <span>Only visible to you</span>
@@ -225,7 +247,9 @@ export function FriendsPage() {
             <ul className={styles.activityList}>
               {friends.map((friend) => (
                 <li key={friend.id}>
-                  <span className={styles.activityIcon}><UserPlusIcon /></span>
+                  <span className={`${styles.activityIcon} dpmn-background-blue dpmn-text-blue`}>
+                    <UserPlusIcon />
+                  </span>
                   <span className={styles.activityText}>
                     <strong>You became friends with {friend.name ?? "a DPMN user"}</strong>
                   </span>
@@ -237,10 +261,14 @@ export function FriendsPage() {
             </ul>
           </article>
 
-          <article className={`${styles.panel} ${styles.friendsPanel}`}>
+          <article
+            className={`${styles.panel} ${styles.friendsPanel} dpmn-card dpmn-card-interactive dpmn-card-pink`}
+            onMouseEnter={() => setHoveredCardColor(DPMNcoloring.pink)}
+            onMouseLeave={() => setHoveredCardColor(null)}
+          >
             <header className={styles.panelHeader}>
               <h2 className={`${styles.eyebrow} ${styles.pink}`}><span aria-hidden="true">♧</span> My friends</h2>
-              <span className={styles.count}>{friends.length}</span>
+              <span className={`${styles.count} dpmn-badge dpmn-badge-pink`}>{friends.length}</span>
             </header>
             <ul className={styles.friendList}>
               {friends.map((friend) => {
@@ -261,7 +289,12 @@ export function FriendsPage() {
                       {friend.name ?? "DPMN Friend"}
                     </strong>
 
-                    <Link to={`/users/${friend.id}/wishlist`} className={styles.wishlistButton}>♥ Wishlist</Link>
+                    <Link
+                      to={`/users/${friend.id}/wishlist`}
+                      className={`${styles.wishlistButton} dpmn-button dpmn-button-outline-pink dpmn-button-pill dpmn-button-small`}
+                    >
+                      ♥ Wishlist
+                    </Link>
 
                     {isPreviewOpen && user && (
                       <div className={`dpmn-card dpmn-card-pink ${styles.friendPreview}`} onMouseEnter={keepFriendPreviewOpen} onMouseLeave={closeFriendPreview}>
@@ -300,7 +333,11 @@ export function FriendsPage() {
           </article>
               </section>
 
-              <section className={`${styles.panel} ${styles.leaderboardPanel}`}>
+              <section
+                className={`${styles.panel} ${styles.leaderboardPanel} dpmn-card dpmn-card-interactive dpmn-card-gold`}
+                onMouseEnter={() => setHoveredCardColor(DPMNcoloring.gold)}
+                onMouseLeave={() => setHoveredCardColor(null)}
+              >
           <header className={styles.panelHeader}>
             <h2 className={`${styles.eyebrow} ${styles.gold}`}><span aria-hidden="true">🏆</span> Leaderboard</h2>
             <div className={styles.scopeToggle} aria-label="Leaderboard audience">
