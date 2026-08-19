@@ -198,7 +198,7 @@ export default function LandingPage() {
 
           <section className={styles.section} ref={shopSectionRef} style={{ scrollMarginTop: 88 }}>
             <div className={styles.sectionHeader}>
-              <h2>Fresh in the catalog</h2>
+              <h2>Daily picks</h2>
               <Link to="/products" className={styles.sectionLink}>
                 See all products →
               </Link>

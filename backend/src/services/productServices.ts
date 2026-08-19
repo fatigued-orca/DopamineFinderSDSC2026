@@ -1,4 +1,5 @@
 import { Types } from 'mongoose';
+import type { SortOrder } from 'mongoose';
 import { CartModel } from '../models/cart';
 import { ProductModel } from '../models/productModel';
 import type { DepartmentTypes, ProductInput } from '../types/productTypes';
@@ -50,7 +51,7 @@ export async function listProducts(pagination: PaginationParams, filters: Produc
         filter.department = filters.department;
     }
 
-    const sortObj = filters.sort === 'newest' ? { createdAt: -1 } : { shuffleScore: 1 };
+    const sortObj: Record<string, SortOrder> = filters.sort === 'newest' ? { createdAt: -1 } : { shuffleScore: 1 };
 
     const [data, totalCount] = await Promise.all([
         ProductModel.find(filter).sort(sortObj).skip(pagination.skip).limit(pagination.limit).exec(),
@@ -65,7 +66,7 @@ export async function listProductsByNameFilter(name: string, pagination: Paginat
     const escapedName = escapeRegex(normalizedName);
     const filter = { name: { $regex: escapedName, $options: 'i' } };
 
-    const sortObj = sort === 'newest' ? { createdAt: -1 } : { shuffleScore: 1 };
+    const sortObj: Record<string, SortOrder> = sort === 'newest' ? { createdAt: -1 } : { shuffleScore: 1 };
 
     const [data, totalCount] = await Promise.all([
         ProductModel.find(filter).sort(sortObj).skip(pagination.skip).limit(pagination.limit).exec(),
@@ -83,7 +84,7 @@ export async function listProductsByPriceRangeFilter(minPrice: number, maxPrice:
         },
     };
 
-    const sortObj = sort === 'newest' ? { createdAt: -1 } : { shuffleScore: 1 };
+    const sortObj: Record<string, SortOrder> = sort === 'newest' ? { createdAt: -1 } : { shuffleScore: 1 };
 
     const [data, totalCount] = await Promise.all([
         ProductModel.find(filter).sort(sortObj).skip(pagination.skip).limit(pagination.limit).exec(),
