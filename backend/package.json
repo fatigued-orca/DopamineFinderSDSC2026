@@ -6,7 +6,7 @@
   "scripts": {
     "start": "tsx src/server.ts",
     "dev": "tsx watch --clear-screen=false src/server.ts",
-    "seed:products": "ts-node-dev --transpile-only src/scripts/productSeeder.ts",
+    "seed:products": "ts-node-dev --transpile-only src/scripts/updateProductSeeder.ts",
     "update:product-departments": "ts-node-dev --transpile-only src/scripts/updateProductDepartments.ts",
     "update:user-currencies": "ts-node-dev --transpile-only src/scripts/updateUserCurrencies.ts",
     "update-hints": "ts-node-dev --transpile-only src/scripts/hintUpdater.ts",
