@@ -56,7 +56,7 @@ export function UsersIcon({ color, size = 16 }: { color: string; size?: number }
       <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2" />
       <circle cx="9" cy="7" r="4" />
       <path d="M23 21v-2a4 4 0 00-3-3.87" />
-      <path d="M16 3.13a4 4 0 010 7.75" />
+      <path d="16 3.13a4 4 0 010 7.75" />
     </svg>
   );
 }
@@ -164,11 +164,11 @@ export function TruckMiniIcon({ color }: { color: string }) {
     </svg>
   );
 }
-export function ClockIcon({ color }: { color: string }) {
+export function ClockIcon({ color, size = 20 }: { color: string; size?: number }) {
   return (
     <svg
-      width="20"
-      height="20"
+      width={size}
+      height={size}
       viewBox="0 0 24 24"
       fill="none"
       stroke={color}
@@ -179,6 +179,55 @@ export function ClockIcon({ color }: { color: string }) {
     >
       <circle cx="12" cy="12" r="10" />
       <polyline points="12 6 12 12 16 14" />
+    </svg>
+  );
+}
+
+export function ZapIcon({ color, size = 16 }: { color: string; size?: number }) {
+  return (
+    <svg {...iconBase(size)} stroke={color}>
+      <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+    </svg>
+  );
+}
+
+export function GiftIcon({ color, size = 16 }: { color: string; size?: number }) {
+  return (
+    <svg {...iconBase(size)} stroke={color}>
+      <polyline points="20 12 20 22 4 22 4 12" />
+      <rect x="2" y="7" width="20" height="5" />
+      <line x1="12" y1="22" x2="12" y2="7" />
+      <path d="M12 7H7.5a2.5 2.5 0 010-5C11 2 12 7 12 7z" />
+      <path d="M12 7h4.5a2.5 2.5 0 000-5C13 2 12 7 12 7z" />
+    </svg>
+  );
+}
+
+export function SparklesIcon({ color, size = 16 }: { color: string; size?: number }) {
+  return (
+    <svg {...iconBase(size)} stroke={color}>
+      <path d="M12 3l1.5 4.5L18 9l-4.5 1.5L12 15l-1.5-4.5L6 9l4.5-1.5L12 3z" />
+      <path d="M4.5 15l.75 2.25L7.5 18l-2.25.75L4.5 21l-.75-2.25L1.5 18l2.25-.75L4.5 15z" />
+      <path d="M19.5 1l.75 2.25L22.5 4l-2.25.75L19.5 7l-.75-2.25L16.5 4l2.25-.75L19.5 1z" />
+    </svg>
+  );
+}
+
+export function CheckCircleIcon({ color, size = 16 }: { color: string; size?: number }) {
+  return (
+    <svg {...iconBase(size)} stroke={color}>
+      <path d="M22 11.08V12a10 10 0 11-5.93-9.14" />
+      <polyline points="22 4 12 14.01 9 11.01" />
+    </svg>
+  );
+}
+
+export function XCircleIcon({ color, size = 16 }: { color: string; size?: number }) {
+  return (
+    <svg {...iconBase(size)} stroke={color}>
+      <circle cx="12" cy="12" r="10" />
+      <line x1="15" y1="9" x2="9" y2="15" />
+      <line x1="9" y1="9" x2="15" y2="15" />
     </svg>
   );
 }
@@ -216,6 +265,32 @@ export function CartIcon({ color, size = 16 }: { color: string; size?: number })
       <circle cx="9" cy="21" r="1" />
       <circle cx="20" cy="21" r="1" />
       <path d="M1 1h4l2.68 13.39a2 2 0 002 1.61h9.72a2 2 0 001.98-1.75L23 6H6" />
+    </svg>
+  );
+}
+
+export function JoystickIcon({ color, size = 16 }: { color: string; size?: number }) {
+  const strokeWidth = size / 4;
+
+  return (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      fill="none"
+      viewBox="0 0 48 48"
+      height={size}
+      width={size}
+      stroke={color}
+      strokeWidth={strokeWidth}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path id="Vector 40" d="M44.865 33.492c-0.415 -9.61 -1.708 -15.937 -2.725 -19.566 -0.694 -2.474 -2.84 -4.11 -5.398 -4.357C33.848 9.291 29.5 8.998 24 8.998c-5.5 0 -9.847 0.293 -12.74 0.571 -2.559 0.247 -4.705 1.883 -5.399 4.357 -1.017 3.629 -2.31 9.956 -2.725 19.566 -0.171 3.943 2.218 7.506 6.164 7.506 0.524 0 1.014 -0.017 1.473 -0.045 3.17 -0.201 5.383 -2.716 6.373 -5.734l0.04 -0.117c0.33 -1.006 1.052 -1.84 2.077 -2.1 1.05 -0.269 2.63 -0.537 4.737 -0.537 2.108 0 3.688 0.268 4.738 0.536 1.025 0.262 1.748 1.095 2.078 2.101l0.038 0.117c0.99 3.018 3.205 5.533 6.374 5.733 0.458 0.03 0.95 0.046 1.472 0.046 3.947 0 6.336 -3.563 6.165 -7.506Z" />
+      <path id="Vector 693" d="M15 17v8" />
+      <path id="Vector 694" d="m19 21 -8 0" />
+      <path id="Vector 695" d="m33 24 0 1" />
+      <path id="Vector 698" d="m30 21 -1 0" />
+      <path id="Vector 697" d="M33 17v1" />
+      <path id="Vector 699" d="m37 21 -1 0" />
     </svg>
   );
 }

@@ -2,14 +2,18 @@ import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { getCart } from "../api/cart";
 import styles from "./Navbar.module.css";
-import { CartIcon, CloseIcon, HeartIcon, HomeIcon, MenuIcon, UsersIcon } from "./icons";
+import { CartIcon, CloseIcon, HeartIcon, HomeIcon, JoystickIcon, MenuIcon, UsersIcon } from "./icons";
 import { useCurrentUser } from "../hooks/useCurrentUser";
-import dpmnLogo from "../assets/dpmn_logo.svg";
+import dpmnLogo from "../assets/dpmn_logo.png";
 import { subscribeToCartCount } from "../lib/cartEvents";
+import Avatar from "./Avatar/Avatar";
+import type { AvatarConfig } from "../types/avatar";
+import { subscribeToAvatarUpdated } from "../lib/avatarEvents";
+import { subscribeToDopumBalance } from "../lib/dopumEvents";
 
 const PRODUCT_LISTING_PATH = "/products";
 
-const NAV_ITEMS = ["Home", "Cart", "Profile", "Wishlist", "Friends"] as const;
+const NAV_ITEMS = ["Home", "Cart", "Profile", "Wishlist", "Friends", "Games"] as const;
 export type NavItemLabel = (typeof NAV_ITEMS)[number];
 
 // Only routes that actually exist get a real link — Cart/Profile stay
@@ -17,6 +21,7 @@ export type NavItemLabel = (typeof NAV_ITEMS)[number];
 const NAV_ITEM_PATHS: Partial<Record<NavItemLabel, string>> = {
   Home: "/",
   Wishlist: "/wishlist",
+  Games: "/games",
   Profile: "/profile",
   Friends: "/friends",
 };
@@ -28,10 +33,12 @@ interface NavbarProps {
 
 export function Navbar({ activeItem = "Profile" }: NavbarProps) {
   const { user, logout } = useCurrentUser();
+  const [navbarAvatar, setNavbarAvatar] = useState<AvatarConfig | null>(null);
   const navigate = useNavigate();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [cartCount, setCartCount] = useState(0);
   const [isAccountMenuOpen, setIsAccountMenuOpen] = useState(false);
+  const [dopumBalance, setDopumBalance] = useState<number | null>(null);
   const accountMenuRef = useRef<HTMLDivElement>(null);
 
   const location = useLocation();
@@ -42,6 +49,17 @@ export function Navbar({ activeItem = "Profile" }: NavbarProps) {
   // `search` param while on the PLP (e.g. back/forward navigation), and
   // resets to blank on any other page rather than showing a stale query.
   const [searchDraft, setSearchDraft] = useState(() => (isOnProductListing ? searchParams.get("search") ?? "" : ""));
+
+  useEffect(() => {
+    setNavbarAvatar(user?.avatar ?? null);
+  }, [user?.avatar]);
+
+  useEffect(() => {
+    const unsubscribe =
+      subscribeToAvatarUpdated(setNavbarAvatar);
+
+    return unsubscribe;
+  }, []);
 
   useEffect(() => {
     setSearchDraft(isOnProductListing ? searchParams.get("search") ?? "" : "");
@@ -84,6 +102,11 @@ export function Navbar({ activeItem = "Profile" }: NavbarProps) {
 
   const avatarInitial = user ? (user.name || user.email).charAt(0).toUpperCase() : null;
 
+  useEffect(() => {
+    setDopumBalance(user?.currencyBalance ?? null);
+    return subscribeToDopumBalance(setDopumBalance);
+  }, [user]);
+
   async function handleLogout() {
     await logout();
     setIsAccountMenuOpen(false);
@@ -116,7 +139,6 @@ export function Navbar({ activeItem = "Profile" }: NavbarProps) {
         {/* Logo */}
         <Link to="/" className={styles.logoWrap}>
           <img src={dpmnLogo} alt="DPMN" className={styles.logoImg} />
-          <span className={styles.logo}>DPMN</span>
         </Link>
 
         <form className={styles.searchWrap} onSubmit={handleSearchSubmit} role="search">
@@ -130,7 +152,7 @@ export function Navbar({ activeItem = "Profile" }: NavbarProps) {
           />
         </form>
 
-        {/* Nav links — collapse into the hamburger menu below 640px */}
+        {/* Nav links — collapse into the hamburger menu below 900px */}
         <div className={styles.navLinks}>
           {NAV_ITEMS.map((item) => (
             <NavItem
@@ -152,13 +174,27 @@ export function Navbar({ activeItem = "Profile" }: NavbarProps) {
           aria-expanded={isMobileMenuOpen}
         >
           {isMobileMenuOpen ? (
-            <CloseIcon color="currentColor" size={18} />
+            <CloseIcon color="currentColor" size={20} />
           ) : (
-            <MenuIcon color="currentColor" size={18} />
+            <MenuIcon color="currentColor" size={20} />
           )}
         </button>
 
         <div className={styles.navRight}>
+          {user && dopumBalance !== null && (
+            <div className={styles.playerStats}>
+              <div className={styles.dopumBalance} aria-label={`${dopumBalance.toFixed(2)} Dopum available`}>
+                {dopumBalance.toFixed(2)} Dopum
+              </div>
+              <div
+                className={styles.streakBadge}
+                aria-label={`${Math.max(0, user.loginStreak)}-day login streak`}
+              >
+                <span aria-hidden="true">🔥</span>
+                {Math.max(0, user.loginStreak)}
+              </div>
+            </div>
+          )}
           <div className={styles.accountMenuWrap} ref={accountMenuRef}>
             <button
               type="button"
@@ -167,7 +203,10 @@ export function Navbar({ activeItem = "Profile" }: NavbarProps) {
               aria-label="Account menu"
               aria-expanded={isAccountMenuOpen}
             >
-              {avatarInitial ?? <UsersIcon color="currentColor" size={14} />}
+              {user && navbarAvatar ? (
+                <Avatar avatar={navbarAvatar} className={styles.navAvatarRenderer}/>
+                ) : (avatarInitial ?? (<UsersIcon color="currentColor" size={16} />))
+              }
             </button>
 
             {isAccountMenuOpen && (
@@ -242,6 +281,7 @@ function NavItem({
       {label === "Profile" && <UsersIcon color="currentColor" size={14} />}
       {label === "Wishlist" && <HeartIcon color="currentColor" size={14} />}
       {label === "Friends" && <UsersIcon color="currentColor" size={14} />}
+      {label === "Games" && <JoystickIcon color="currentColor" size={14} />}
       {label}
       {label === "Cart" && cartCount > 0 && (
         <span className={styles.cartCount} aria-label={`${cartCount} items in cart`}>

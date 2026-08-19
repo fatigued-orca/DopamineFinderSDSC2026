@@ -1,0 +1,56 @@
+.page {
+	min-height: 100vh;
+	position: relative;
+	overflow: hidden;
+	background: var(--background);
+	transition: background var(--transition-standard);
+}
+
+.main {
+  max-width: 1200px;
+  position: relative;
+  z-index: 1;
+  margin: 0 auto;
+  padding: 34px 0 90px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.title {
+  font-size: clamp(2.3rem, 6vw, 3.4rem);
+  font-weight: 900;
+  color: #0a0a0a;
+  margin: 0 0 34px;
+  letter-spacing: -0.05em;
+  line-height: 1;
+  text-align: center;
+}
+
+.gamesContainer {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 46px;
+}
+
+.gamesContainer > * {
+  max-width: 100%;
+}
+
+@media (max-width: 640px) {
+  .main {
+    width: min(100% - 22px, 520px);
+    padding-top: 26px;
+  }
+
+  .title {
+    margin-bottom: 28px;
+  }
+
+  .gamesContainer {
+    gap: 32px;
+  }
+
+}

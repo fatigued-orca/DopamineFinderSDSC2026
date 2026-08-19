@@ -21,6 +21,13 @@ export interface Shipment {
   shippedAt: Date;
   estimatedDeliveryAt: Date;
   deliveredAt: Date | null;
+  // Order Claim: set once, alongside deliveredAt, the first time this
+  // shipment is observed as delivered. Snapshotted rather than computed at
+  // claim time so a later change to the reward formula doesn't retroactively
+  // alter a reward a user already saw.
+  claimWindowExpiresAt: Date | null;
+  claimedAt: Date | null;
+  claimRewardXp: number | null;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -68,6 +75,9 @@ const shipmentSchema = new Schema<Shipment>(
     shippedAt: { type: Date, required: true },
     estimatedDeliveryAt: { type: Date, required: true },
     deliveredAt: { type: Date, default: null },
+    claimWindowExpiresAt: { type: Date, default: null },
+    claimedAt: { type: Date, default: null },
+    claimRewardXp: { type: Number, default: null, min: 0 },
   },
   {
     timestamps: true,

@@ -1,14 +1,15 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { formatDistanceToNow } from "date-fns";
 import { Link } from "react-router-dom";
 import { addFriend, getFriendCode, listFriends } from "../api/friends";
 import { BackgroundStickers } from "../components/BackgroundStickers";
+import { LeaderboardView } from "../components/LeaderboardView";
+import { LoginRequired } from "../components/LoginRequired";
 import { Navbar } from "../components/Navbar";
 import { useCurrentUser } from "../hooks/useCurrentUser";
 import type { FriendView } from "../types/friend";
+import Avatar from "../components/Avatar/Avatar";
 import styles from "./FriendsPage.module.css";
-
-const AVATAR_COLORS = ["#ff006d", "#7d00f5", "#13b5ea", "#82ed00", "#ff7d00", "#a236ff"];
 
 export function FriendsPage() {
   const { user, isLoading: isUserLoading } = useCurrentUser();
@@ -19,7 +20,10 @@ export function FriendsPage() {
   const [message, setMessage] = useState("");
   const [isLoading, setIsLoading] = useState(true);
   const [isAdding, setIsAdding] = useState(false);
-  const [leaderboardScope, setLeaderboardScope] = useState<"friends" | "everyone">("friends");
+  const [leaderboardScope, setLeaderboardScope] = useState<"friends" | "public">("public");
+  const [previewFriend, setPreviewFriend] = useState<FriendView | null>(null);
+  const openPreviewTimer = useRef<number | null>(null);
+  const closePreviewTimer = useRef<number | null>(null);
 
   useEffect(() => {
     if (isUserLoading) return;
@@ -107,6 +111,54 @@ export function FriendsPage() {
     }
   }
 
+  function openFriendPreview(friend: FriendView) {
+    if (closePreviewTimer.current !== null) {
+      window.clearTimeout(closePreviewTimer.current);
+      closePreviewTimer.current = null;
+    }
+
+    if (openPreviewTimer.current !== null) {
+      window.clearTimeout(openPreviewTimer.current);
+    }
+
+    openPreviewTimer.current = window.setTimeout(() => {
+      setPreviewFriend(friend);
+      openPreviewTimer.current = null;
+    }, 700);
+
+  }
+
+  function keepFriendPreviewOpen() {
+    if (closePreviewTimer.current !== null) {
+      window.clearTimeout(closePreviewTimer.current);
+      closePreviewTimer.current = null;
+    }
+  }
+
+  function closeFriendPreview() {
+    if (openPreviewTimer.current !== null) {
+      window.clearTimeout(openPreviewTimer.current);
+      openPreviewTimer.current = null;
+    }
+
+    closePreviewTimer.current = window.setTimeout(() => {
+      setPreviewFriend(null);
+      closePreviewTimer.current = null;
+    }, 200);
+  }
+
+  useEffect(() => {
+    return () => {
+      if (openPreviewTimer.current !== null) {
+        window.clearTimeout(openPreviewTimer.current);
+      }
+
+      if (closePreviewTimer.current !== null) {
+        window.clearTimeout(closePreviewTimer.current);
+      }
+    };
+  }, []);
+
   return (
     <div className={styles.page}>
       <BackgroundStickers isDark={false}>
@@ -116,11 +168,11 @@ export function FriendsPage() {
           {isUserLoading ? (
             <div className={styles.accessMessage}>Checking your account…</div>
           ) : !user ? (
-            <div className={styles.accessMessage}>
-              <h1>Log in to view Friends</h1>
-              <p>Your friend code, friends list, and recent activity are connected to your account.</p>
-              <Link to="/login" className={styles.loginLink}>Log in</Link>
-            </div>
+            <LoginRequired
+              title="Log in to view Friends"
+              description="Your friend code, friends list, and recent activity are connected to your account."
+              redirectTo="/friends"
+            />
           ) : (
             <>
               <h1 className={styles.title}>Friends</h1>
@@ -191,15 +243,59 @@ export function FriendsPage() {
               <span className={styles.count}>{friends.length}</span>
             </header>
             <ul className={styles.friendList}>
-              {friends.map((friend, index) => (
-                <li key={friend.id}>
-                  <span className={styles.avatar} style={{ backgroundColor: AVATAR_COLORS[index % AVATAR_COLORS.length] }}>
-                    {(friend.name ?? "F").charAt(0).toUpperCase()}
-                  </span>
-                  <strong>{friend.name ?? "DPMN Friend"}</strong>
-                  <Link to={`/users/${friend.id}/wishlist`} className={styles.wishlistButton}>♥ Wishlist</Link>
-                </li>
-              ))}
+              {friends.map((friend) => {
+                const isPreviewOpen = previewFriend?.id === friend.id;
+                return (
+                  <li key={friend.id} className={ isPreviewOpen ? styles.friendRowPreviewOpen : undefined }>
+                    <div className={styles.friendAvatarFrame}>
+                      <Avatar
+                        avatar={friend.avatar}
+                        className={styles.friendAvatarImage}
+                      />
+                    </div>
+
+                    <strong className={styles.friendName} onMouseEnter={() => openFriendPreview(friend)}
+                      onMouseLeave={closeFriendPreview} onFocus={() => openFriendPreview(friend)}
+                      onBlur={closeFriendPreview} tabIndex={0}
+                    >
+                      {friend.name ?? "DPMN Friend"}
+                    </strong>
+
+                    <Link to={`/users/${friend.id}/wishlist`} className={styles.wishlistButton}>♥ Wishlist</Link>
+
+                    {isPreviewOpen && user && (
+                      <div className={`dpmn-card dpmn-card-pink ${styles.friendPreview}`} onMouseEnter={keepFriendPreviewOpen} onMouseLeave={closeFriendPreview}>
+                        <div className={styles.friendPreviewArrow} aria-hidden="true"/>
+                        <div className={styles.friendPreviewAvatars}>
+                          <div className={styles.friendPreviewCharacter}>
+                            <span className={styles.friendPreviewLabel}>You</span>
+                            <Avatar
+                              avatar={user.avatar}
+                              className={styles.friendPreviewAvatar}
+                            />
+                          </div>
+
+                          <span className={styles.friendPreviewStar} aria-hidden="true">✦</span>
+                          <div className={styles.friendPreviewCharacter}>
+                            <span className={styles.friendPreviewLabel}>Friend</span>
+                            <Avatar
+                              avatar={friend.avatar}
+                              className={styles.friendPreviewAvatar}
+                            />
+                          </div>
+                        </div>
+
+                        <strong className={styles.friendPreviewName}>{friend.name ?? "DPMN Friend"}</strong>
+                        <span className={styles.friendPreviewDuration}>
+                          Friends for{" "}
+                          {Math.max(0, Math.floor((Date.now() - new Date(friend.friendedAt).getTime()) / (1000 * 60 * 60 * 24)))}{" "}
+                          days
+                        </span>
+                      </div>
+                    )}
+                  </li>
+                );
+              })}
             </ul>
           </article>
               </section>
@@ -217,16 +313,14 @@ export function FriendsPage() {
               </button>
               <button
                 type="button"
-                className={leaderboardScope === "everyone" ? styles.activeScope : ""}
-                onClick={() => setLeaderboardScope("everyone")}
+                className={leaderboardScope === "public" ? styles.activeScope : ""}
+                onClick={() => setLeaderboardScope("public")}
               >
-                <GlobeIcon /> Everyone
+                <GlobeIcon /> Public
               </button>
             </div>
           </header>
-          <div className={styles.leaderboardEmpty}>
-            Leaderboard results will appear when the backend is connected.
-          </div>
+          <LeaderboardView scope={leaderboardScope} />
               </section>
             </>
           )}

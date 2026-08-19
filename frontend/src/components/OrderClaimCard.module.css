@@ -1,0 +1,169 @@
+.card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: rgb(255 255 255);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+}
+
+.card.expired {
+  opacity: 0.65;
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.topRow {
+  display: flex;
+  gap: 14px;
+}
+
+.thumb {
+  width: 80px;
+  height: 80px;
+  border-radius: 12px;
+  overflow: hidden;
+  flex-shrink: 0;
+  background: var(--muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.thumbExpired {
+  filter: grayscale(1);
+}
+
+.info {
+  flex: 1;
+  min-width: 0;
+}
+
+.titleRow {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.titleRow h4 {
+  font-family: var(--font-display);
+  font-size: 1rem;
+  line-height: 1.2;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.titleExpired {
+  color: var(--muted-foreground);
+}
+
+.titleRow > span {
+  flex-shrink: 0;
+}
+
+.meta {
+  margin-top: 10px;
+}
+
+.meta p {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.footer {
+  margin-top: auto;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.rewardLine {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--dpmn-orange);
+  margin-bottom: 6px;
+}
+
+.countdownLine {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.pulseDot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  animation: pulseDot 1.4s ease infinite;
+}
+
+.pulseDotGold {
+  background: var(--dpmn-gold);
+}
+
+.countdownText {
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.countdownPink {
+  color: var(--dpmn-pink);
+}
+
+.claimButton {
+  font-family: var(--font-display);
+  letter-spacing: 0.04em;
+  flex-shrink: 0;
+}
+
+.claimedTime {
+  font-size: 0.76rem;
+  color: var(--muted-foreground);
+}
+
+.expiredLine {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.82rem;
+}
+
+.strikethrough {
+  text-decoration: line-through;
+  opacity: 0.55;
+}
+
+@keyframes pulseDot {
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0.25;
+  }
+}

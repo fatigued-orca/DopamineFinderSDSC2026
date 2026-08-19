@@ -9,6 +9,13 @@
     "seed:products": "ts-node-dev --transpile-only src/scripts/productSeeder.ts",
     "update:product-departments": "ts-node-dev --transpile-only src/scripts/updateProductDepartments.ts",
     "update:user-currencies": "ts-node-dev --transpile-only src/scripts/updateUserCurrencies.ts",
+    "update-hints": "ts-node-dev --transpile-only src/scripts/hintUpdater.ts",
+    "test-hint-field": "ts-node-dev --transpile-only src/scripts/testHintField.ts",
+    "refresh:daily-challenges": "ts-node-dev --transpile-only src/cronJobs/refreshDailyScavengerHunt.ts && ts-node-dev --transpile-only src/cronJobs/refreshDailyCardFlip.ts",
+    "refresh:daily-scavenger-hunt": "ts-node-dev --transpile-only src/cronJobs/refreshDailyScavengerHunt.ts",
+    "refresh:daily-card-flip": "ts-node-dev --transpile-only src/cronJobs/refreshDailyCardFlip.ts",
+    "refresh:weekly-leaderboard": "ts-node-dev --transpile-only src/cronJobs/refreshWeeklyLeaderboard.ts",
+    "seed:delivered-order-claims": "ts-node-dev --transpile-only src/scripts/seedDeliveredOrderClaims.ts",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "keywords": [],

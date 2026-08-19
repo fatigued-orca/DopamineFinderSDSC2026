@@ -259,7 +259,7 @@
 }
 
 .welcome-card_logo {
-  width: min(80%, 19rem);
+  width: min(100%, 25rem);
   height: auto;
   opacity: 0;
   transform: translateY(0);

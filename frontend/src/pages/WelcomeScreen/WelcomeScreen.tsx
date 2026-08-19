@@ -1,7 +1,7 @@
 import { useState, type CSSProperties } from "react";
 import boxClosed from "../../assets/box_closed.svg";
 import boxOpened from "../../assets/box_opened.svg";
-import dpmnLogo from "../../assets/dpmn_logo.svg";
+import dpmnLogo from "../../assets/dpmn_logo.png";
 import placeholder1 from "../../assets/instructions-one.png";
 import placeholder2 from "../../assets/instructions-two.png";
 import placeholder3 from "../../assets/instructions-three.png";

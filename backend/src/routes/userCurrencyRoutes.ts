@@ -1,7 +1,5 @@
 import { Router } from 'express';
 import {
-  addCurrencyToUser,
-  addExperienceToUser,
   getUserCurrencyBalance,
   getUserExperiencePoints
 } from '../controllers/userCurrencyController';
@@ -9,9 +7,8 @@ import { requireAuth } from '../middleware/requireAuth';
 
 const userCurrencyRoutes = Router();
 
-// All currency and experience operations require authentication
-userCurrencyRoutes.post('/currency/add', requireAuth, addCurrencyToUser);
-userCurrencyRoutes.post('/experience/add', requireAuth, addExperienceToUser);
+// Balance mutations are intentionally service-only. Clients may read their
+// balance, but only verified backend workflows can grant or spend Dopums.
 userCurrencyRoutes.get('/currency', requireAuth, getUserCurrencyBalance);
 userCurrencyRoutes.get('/experience/:userId', getUserExperiencePoints);
 
