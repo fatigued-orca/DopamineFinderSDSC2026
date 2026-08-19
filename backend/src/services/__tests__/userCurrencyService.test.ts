@@ -66,14 +66,17 @@ describe('User Currency Service', () => {
     // Add experience
     const result = await addExperience(user.id, 50);
 
-    expect(result).toBe(50);
+    expect(result.experience).toBe(50);
+    expect(result.level).toBe(1);
+    expect(result.leveledUp).toBe(false);
+    expect(result.levelsGained).toBe(0);
 
     // Verify the user has the updated experience
     const updatedUser = await UserModel.findById(user.id);
     expect(updatedUser?.experience).toBe(50);
   });
 
-  it('should grant a Dopum reward when a level-up is crossed', async () => {
+  it('should detect a level-up and grant a Dopum reward when one is crossed', async () => {
     // Create a test user
     const user = await UserModel.create({
       email: 'test3b@example.com',
@@ -84,7 +87,10 @@ describe('User Currency Service', () => {
     // Level 1 -> 2 costs 100 XP, worth 100 Dopum
     const result = await addExperience(user.id, 100);
 
-    expect(result).toBe(100);
+    expect(result.experience).toBe(100);
+    expect(result.level).toBe(2);
+    expect(result.leveledUp).toBe(true);
+    expect(result.levelsGained).toBe(1);
 
     const updatedUser = await UserModel.findById(user.id);
     expect(updatedUser?.currencyBalance).toBe(100);
@@ -139,7 +145,7 @@ describe('Dopum level multiplier', () => {
   });
 
   it('increases with level', () => {
-    // Default rate is 5% per level above 1.
+    // Default curve is 1 + 0.15 * sqrt(level - 1).
     expect(getDopumMultiplier(10)).toBeCloseTo(1.45);
   });
 
@@ -151,5 +157,17 @@ describe('Dopum level multiplier', () => {
   it('scales a base reward and rounds to the nearest cent', () => {
     expect(applyDopumMultiplier(500, 1)).toBe(500);
     expect(applyDopumMultiplier(500, 10)).toBe(725);
+  });
+
+  it('grows with diminishing returns instead of a flat rate per level', () => {
+    // sqrt-based curve: going from level 10 to 100 (10x the level) grows the
+    // bonus by less than 10x, unlike the old flat linear curve.
+    const bonusAt10 = getDopumMultiplier(10) - 1;
+    const bonusAt100 = getDopumMultiplier(100) - 1;
+    expect(bonusAt100 / bonusAt10).toBeLessThan(10);
+
+    // Concretely: level 100 lands around 2.49x, not the ~5.95x the old
+    // flat 5%/level curve would have produced.
+    expect(getDopumMultiplier(100)).toBeCloseTo(2.49, 1);
   });
 });
