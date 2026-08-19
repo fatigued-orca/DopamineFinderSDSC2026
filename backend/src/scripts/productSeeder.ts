@@ -1,3 +1,7 @@
+/*
+ * This script is out of date. Use updateProductSeeder.ts instead.
+ */
+
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import mongoose from 'mongoose';
@@ -30,7 +34,7 @@ function isSeedProduct(value: unknown): value is SeedProduct {
 }
 
 async function loadSeedProducts(): Promise<SeedProduct[]> {
-	const seedFilePath = path.join(__dirname, 'products_seed.json');
+	const seedFilePath = path.join(__dirname, 'products_12k.json');
 	const rawSeedFile = await fs.readFile(seedFilePath, 'utf8');
 	const parsedSeedFile: unknown = JSON.parse(rawSeedFile);
 
@@ -51,7 +55,8 @@ async function seedProducts(): Promise<void> {
 	try {
 		const seedProducts = await loadSeedProducts();
 
-		await ProductModel.deleteMany({});
+		//uncomment to delete all existing products
+		//await ProductModel.deleteMany({});
 		await ProductModel.insertMany(seedProducts);
 
 		console.log(`Seeded ${seedProducts.length} products.`);
