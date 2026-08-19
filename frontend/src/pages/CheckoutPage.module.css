@@ -43,7 +43,7 @@
 
 .cartItem {
   display: grid;
-  grid-template-columns: 72px 1fr auto;
+  grid-template-columns: 72px minmax(0, 1fr) auto auto;
   gap: 12px;
   align-items: center;
   padding: 12px;
@@ -78,14 +78,6 @@
   font-size: 14px;
 }
 
-.itemActions {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 14px;
-  flex-wrap: wrap;
-}
-
 .quantityControls {
   display: flex;
   align-items: center;
@@ -109,25 +101,17 @@
   font-weight: var(--font-weight-semibold);
 }
 
+/* Row, not the old column stack — same arrangement as CartPage's
+   .priceRow, price and Remove side by side on one line. */
 .lineSubtotalWrap {
   display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 6px;
+  align-items: center;
+  gap: 12px;
 }
 
 .lineSubtotal {
   font-weight: var(--font-weight-semibold);
   color: var(--foreground);
-}
-
-.removeButton {
-  border: none;
-  background: transparent;
-  color: var(--destructive);
-  font-weight: var(--font-weight-semibold);
-  cursor: pointer;
-  padding: 0;
 }
 
 .summaryHeader {

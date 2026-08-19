@@ -52,7 +52,7 @@
 
 .cartItem {
   display: grid;
-  grid-template-columns: 92px minmax(0, 1fr) auto auto auto;
+  grid-template-columns: 92px minmax(0, 1fr) auto auto;
   align-items: center;
   gap: 18px;
   padding: 16px;
@@ -123,6 +123,13 @@
   width: 28px;
   text-align: center;
   font-weight: 900;
+}
+
+.priceRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
 }
 
 .lineTotal {
@@ -221,11 +228,16 @@
     height: 76px;
   }
 
-  .quantityControls,
-  .lineTotal,
-  .removeButton {
+  .quantityControls {
     grid-column: 2;
     justify-self: start;
+  }
+
+  /* stretch, not start — so justify-content:space-between on .priceRow has
+     room to push Remove to the far right instead of hugging the price */
+  .priceRow {
+    grid-column: 2;
+    justify-self: stretch;
   }
 
   .summary {

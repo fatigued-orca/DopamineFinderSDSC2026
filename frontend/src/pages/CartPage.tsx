@@ -219,16 +219,18 @@ export default function CartPage() {
                       </button>
                     </div>
 
-                    <div className={styles.lineTotal}>{item.lineTotal.toFixed(2)} Dopums</div>
+                    <div className={styles.priceRow}>
+                      <div className={styles.lineTotal}>{item.lineTotal.toFixed(2)} Dopums</div>
 
-                    <button
-                      className={`${styles.removeButton} dpmn-button dpmn-button-outline-pink dpmn-button-small`}
-                      type="button"
-                      onClick={() => handleRemove(item.productId)}
-                      disabled={isUpdating}
-                    >
-                      Remove
-                    </button>
+                      <button
+                        className={`${styles.removeButton} dpmn-button dpmn-button-outline-pink dpmn-button-small`}
+                        type="button"
+                        onClick={() => handleRemove(item.productId)}
+                        disabled={isUpdating}
+                      >
+                        Remove
+                      </button>
+                    </div>
                   </article>
                 ))}
               </div>
