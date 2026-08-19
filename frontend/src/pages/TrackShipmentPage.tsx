@@ -172,7 +172,7 @@ export function TrackShipmentPage() {
 
               {/* ── Map card ── */}
               <div
-                className={`${styles.mapOuter} dpmn-card-interactive dpmn-card-pink`}
+                className={`${styles.mapOuter} dpmn-card dpmn-card-interactive dpmn-card-pink`}
                 onMouseEnter={() => setHoveredCardColor(DPMNcoloring.pink)}
                 onMouseLeave={() => setHoveredCardColor(null)}
               >
@@ -282,7 +282,7 @@ export function TrackShipmentPage() {
               <div className={styles.tripleGrid}>
               {/* ── Timeline ── */}
               <div
-                className={`${styles.timelineCard} dpmn-card-playful card-4`}
+                className={`${styles.timelineCard} dpmn-card dpmn-card-playful dpmn-card-gold card-4`}
                 onMouseEnter={() => setHoveredCardColor(DPMNcoloring.gold)}
                 onMouseLeave={() => setHoveredCardColor(null)}
               >
@@ -293,7 +293,7 @@ export function TrackShipmentPage() {
 
                 {/* Courier card */}
                 <div
-                  className={`${styles.courierCard} dpmn-card-playful dpmn-card-orange`}
+                  className="dpmn-card dpmn-card-padded dpmn-card-playful dpmn-card-orange"
                   onMouseEnter={() => setHoveredCardColor(DPMNcoloring.orange)}
                   onMouseLeave={() => setHoveredCardColor(null)}
                 >
@@ -319,7 +319,7 @@ export function TrackShipmentPage() {
 
                 {/* Delivery window card */}
                 <div
-                  className={`${styles.windowCard} dpmn-card-playful card-3 dpmn-card-lime`}
+                  className="dpmn-card dpmn-card-padded dpmn-card-playful card-3 dpmn-card-lime"
                   onMouseEnter={() => setHoveredCardColor(DPMNcoloring.lime)}
                   onMouseLeave={() => setHoveredCardColor(null)}
                 >
@@ -342,7 +342,7 @@ export function TrackShipmentPage() {
                   )}
 
                   {/* Time window: so this window is derived as ±2h around that real timestamp rather than a fixed clock range unrelated to the actual date. */}
-                  <div className={styles.windowPill}>
+                  <div className={`${styles.windowPill} dpmn-background-gold dpmn-border-gold`}>
                     <ClockIcon color={MAP_COLORS.windowAccent} />
                     <div>
                       <p className={styles.windowPillTime}>{formatDeliveryWindow(shipment.estimatedDeliveryAt)}</p>
