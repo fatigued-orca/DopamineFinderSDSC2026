@@ -225,7 +225,7 @@ export function TrackShipmentPage() {
                       x={routePoints[i].x}
                       y={routePoints[i].y}
                       label={stop.label}
-                      labelPos={i % 2 === 0 ? "below" : "above"}
+                      labelPos={stop.key === "your_door" ? "below" : i % 2 === 0 ? "below" : "above"}
                       tk={MAP_COLORS}
                       icon={stop.key === "warehouse" ? "warehouse" : stop.key === "your_door" ? "house" : undefined}
                     />
