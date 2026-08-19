@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
 import { getMyOrderClaims } from "../api/orderClaims";
 import { ApiError } from "../api/client";
@@ -46,6 +46,7 @@ export function OrderClaimPage() {
   const [claimingShipmentId, setClaimingShipmentId] = useState<string | null>(null);
   const [isClaimingAll, setIsClaimingAll] = useState(false);
   const [hoveredCardColor, setHoveredCardColor] = useState<string | null>(null);
+  const gridRef = useRef<HTMLDivElement>(null);
 
   const loadClaims = useCallback(async () => {
     try {
@@ -127,12 +128,20 @@ export function OrderClaimPage() {
     }
   }, [currentPage, totalPages]);
 
+  function scrollToGrid() {
+    window.requestAnimationFrame(() => {
+      gridRef.current?.scrollIntoView({behavior: "smooth", block: "start"});
+    });
+  }
+
   function goToPreviousPage() {
     setCurrentPage((previousPage) => Math.max(1, previousPage - 1));
+    scrollToGrid();
   }
 
   function goToNextPage() {
     setCurrentPage((previousPage) => Math.min(totalPages, previousPage + 1));
+    scrollToGrid();
   }
 
   if (isUserLoading) {
@@ -275,7 +284,7 @@ export function OrderClaimPage() {
           )}
 
           {!isLoading && !error && filtered.length > 0 && (
-            <div className={styles.grid}>
+            <div ref={gridRef} className={styles.grid}>
               {visibleOrders.map((order, index) => (
                 <div key={order.shipmentId} className={styles.gridItem} style={{ animationDelay: `${index * 55}ms` }}>
                   <OrderClaimCard order={order} onClaim={setClaimingShipmentId} onHover={setHoveredCardColor} />
