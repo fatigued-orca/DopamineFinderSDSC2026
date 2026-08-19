@@ -8,6 +8,7 @@ import { ToastStack, useToast } from "../components/Toast";
 import { useCurrentUser } from "../hooks/useCurrentUser";
 import { publishCartCount } from "../lib/cartEvents";
 import { restoreStashedCartItems } from "../lib/cartStash";
+import { DPMNcoloring } from "../lib/dpmncoloring";
 import type { CartView } from "../types/cart";
 import styles from "./CartPage.module.css";
 
@@ -17,6 +18,7 @@ export default function CartPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [isUpdating, setIsUpdating] = useState(false);
   const [error, setError] = useState("");
+  const [hoveredCardColor, setHoveredCardColor] = useState<string | null>(null);
   const { toasts, showToast } = useToast();
 
   const loadCart = useCallback(async () => {
@@ -121,19 +123,24 @@ export default function CartPage() {
   return (
     <div className={styles.pageWrapper}>
       <ToastStack toasts={toasts} />
-      <BackgroundStickers isDark={false}>
+      <BackgroundStickers isDark={false} hoverColor={hoveredCardColor}>
         <div className={styles.contentWrapper}>
           <Navbar activeItem="Cart" />
 
           <main className={styles.main}>
           <header className={styles.header}>
             <div>
-              <h1 className={styles.title}>Cart</h1>
-              <p className={styles.subtitle}>Review your selected items before checkout.</p>
+              <h1 className={`${styles.title} dpmn-page-title`}>Cart</h1>
+              <p className={`${styles.subtitle} dpmn-supporting-text`}>Review your selected items before checkout.</p>
             </div>
 
             {cart && cart.items.length > 0 && (
-              <button className={styles.secondaryButton} type="button" onClick={handleClear} disabled={isUpdating}>
+              <button
+                className={`${styles.secondaryButton} dpmn-button dpmn-button-outline-pink dpmn-button-small`}
+                type="button"
+                onClick={handleClear}
+                disabled={isUpdating}
+              >
                 Clear cart
               </button>
             )}
@@ -148,18 +155,24 @@ export default function CartPage() {
               redirectTo="/cart"
             />
           ) : !cart || cart.items.length === 0 ? (
-            <section className={styles.emptyState}>
+            <section className={`${styles.emptyState} dpmn-card dpmn-card-multicolor`}>
               {error ? (
                 <>
                   <h2>Cart unavailable</h2>
                   <p>Make sure the backend is running, then try again.</p>
-                  <button className={styles.primaryLink} type="button" onClick={loadCart}>Try again</button>
+                  <button
+                    className={`${styles.primaryLink} dpmn-button dpmn-button-lime`}
+                    type="button"
+                    onClick={loadCart}
+                  >
+                    Try again
+                  </button>
                 </>
               ) : (
                 <>
                   <h2>Your cart is empty</h2>
                   <p>Add something from the home page and it will show up here.</p>
-                  <Link className={styles.primaryLink} to="/">
+                  <Link className={`${styles.primaryLink} dpmn-button dpmn-button-lime`} to="/">
                     Browse products
                   </Link>
                 </>
@@ -169,7 +182,12 @@ export default function CartPage() {
             <section className={styles.cartLayout}>
               <div className={styles.items}>
                 {cart.items.map((item) => (
-                  <article className={styles.cartItem} key={item.productId}>
+                  <article
+                    className={`${styles.cartItem} dpmn-card dpmn-card-interactive dpmn-card-gold`}
+                    key={item.productId}
+                    onMouseEnter={() => setHoveredCardColor(DPMNcoloring.gold)}
+                    onMouseLeave={() => setHoveredCardColor(null)}
+                  >
                     <div className={styles.itemImage}>
                       {item.listingImageURL ? (
                         <img src={item.listingImageURL} alt={item.name} />
@@ -204,7 +222,7 @@ export default function CartPage() {
                     <div className={styles.lineTotal}>${item.lineTotal.toFixed(2)}</div>
 
                     <button
-                      className={styles.removeButton}
+                      className={`${styles.removeButton} dpmn-button dpmn-button-outline-pink dpmn-button-small`}
                       type="button"
                       onClick={() => handleRemove(item.productId)}
                       disabled={isUpdating}
@@ -215,7 +233,10 @@ export default function CartPage() {
                 ))}
               </div>
 
-              <aside className={styles.summary}>
+              <aside
+                className={`${styles.summary} dpmn-card dpmn-card-interactive dpmn-card-lime`}
+                onMouseLeave={() => setHoveredCardColor(null)}
+              >
                 <h2>Summary</h2>
                 <div className={styles.summaryRow}>
                   <span>Items</span>
@@ -225,7 +246,7 @@ export default function CartPage() {
                   <span>Subtotal</span>
                   <strong>${cart.subtotal.toFixed(2)}</strong>
                 </div>
-                <Link className={styles.checkoutButton} to="/checkout">
+                <Link className={`${styles.checkoutButton} dpmn-button dpmn-button-lime`} to="/checkout">
                   Checkout
                 </Link>
               </aside>

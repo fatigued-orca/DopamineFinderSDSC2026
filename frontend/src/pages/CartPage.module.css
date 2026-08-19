@@ -1,8 +1,8 @@
 .pageWrapper {
   min-height: 100vh;
-  background: #fafafa;
-  color: #0a0a0a;
-  font-family: 'Inter', system-ui, sans-serif;
+  background: var(--background);
+  color: var(--foreground);
+  transition: background var(--transition-standard);
 }
 
 .contentWrapper {
@@ -15,10 +15,11 @@
 .main {
   position: relative;
   z-index: 1;
-  width: min(1200px, calc(100% - 44px));
+  max-width: 1180px;
+  width: 100%;
   box-sizing: border-box;
   margin: 0 auto;
-  padding: 48px 0 68px;
+  padding: clamp(2rem, 5vw, 4.5rem) var(--space-7) var(--space-7);
 }
 
 .header {
@@ -31,16 +32,10 @@
 
 .title {
   margin: 0;
-  font-size: 42px;
-  font-weight: 900;
-  letter-spacing: -0.04em;
 }
 
 .subtitle {
   margin: 8px 0 0;
-  color: #6b7280;
-  font-size: 16px;
-  font-weight: 600;
 }
 
 .cartLayout {
@@ -61,11 +56,6 @@
   align-items: center;
   gap: 18px;
   padding: 16px;
-  border: 2px solid rgba(0, 0, 0, 0.08);
-  border-right: 5px solid #ff9bd1;
-  border-bottom: 5px solid #ffdf35;
-  border-radius: 12px;
-  background: #ffffff;
 }
 
 .itemImage {
@@ -114,10 +104,10 @@
 .quantityControls button {
   width: 34px;
   height: 34px;
-  border: 2px solid #e5e7eb;
+  border: 2px solid var(--border);
   border-radius: 8px;
-  background: #ffffff;
-  color: #0a0a0a;
+  background: var(--card);
+  color: var(--foreground);
   cursor: pointer;
   font-weight: 900;
 }
@@ -140,33 +130,10 @@
   font-weight: 900;
 }
 
-.removeButton,
-.secondaryButton,
-.checkoutButton,
-.primaryLink {
-  border: 0;
-  border-radius: 10px;
-  font-weight: 900;
-  text-decoration: none;
-}
-
-.removeButton,
-.secondaryButton {
-  background: #fff5fa;
-  color: #ff006d;
-  padding: 10px 14px;
-  cursor: pointer;
-}
-
 .summary {
   position: sticky;
   top: 82px;
   padding: 22px;
-  border: 2px solid #bcecff;
-  border-right: 5px solid #ff9bd1;
-  border-bottom: 5px solid #ffdf35;
-  border-radius: 12px;
-  background: #ffffff;
 }
 
 .summary h2 {
@@ -199,8 +166,6 @@
   box-sizing: border-box;
   margin-top: 18px;
   padding: 14px 18px;
-  background: #9cff00;
-  color: #111111;
   text-align: center;
 }
 
@@ -213,11 +178,6 @@
   place-items: center;
   min-height: 360px;
   padding: 48px;
-  border: 2px solid #bcecff;
-  border-right: 5px solid #ff9bd1;
-  border-bottom: 5px solid #ffdf35;
-  border-radius: 12px;
-  background: #ffffff;
   text-align: center;
 }
 
@@ -239,8 +199,8 @@
 
 @media (max-width: 900px) {
   .main {
-    width: min(100% - 26px, 1200px);
-    padding: 28px 0 56px;
+    width: 100%;
+    padding: var(--space-5) var(--space-4) var(--space-7);
   }
 
   .header,
