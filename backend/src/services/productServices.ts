@@ -12,6 +12,7 @@ function escapeRegex(input: string) {
 export interface ProductListFilters {
     search?: string;
     department?: DepartmentTypes;
+    sort?: 'shuffle' | 'newest';
 }
 
 export async function createProduct(input: ProductInput) {
@@ -49,28 +50,32 @@ export async function listProducts(pagination: PaginationParams, filters: Produc
         filter.department = filters.department;
     }
 
+    const sortObj = filters.sort === 'newest' ? { createdAt: -1 } : { shuffleScore: 1 };
+
     const [data, totalCount] = await Promise.all([
-        ProductModel.find(filter).sort({ createdAt: -1 }).skip(pagination.skip).limit(pagination.limit).exec(),
+        ProductModel.find(filter).sort(sortObj).skip(pagination.skip).limit(pagination.limit).exec(),
         ProductModel.countDocuments(filter).exec(),
     ]);
 
     return buildPaginatedResult(data, totalCount, pagination);
 }
 
-export async function listProductsByNameFilter(name: string, pagination: PaginationParams) {
+export async function listProductsByNameFilter(name: string, pagination: PaginationParams, sort: 'shuffle' | 'newest' = 'shuffle') {
     const normalizedName = name.trim();
     const escapedName = escapeRegex(normalizedName);
     const filter = { name: { $regex: escapedName, $options: 'i' } };
 
+    const sortObj = sort === 'newest' ? { createdAt: -1 } : { shuffleScore: 1 };
+
     const [data, totalCount] = await Promise.all([
-        ProductModel.find(filter).sort({ createdAt: -1 }).skip(pagination.skip).limit(pagination.limit).exec(),
+        ProductModel.find(filter).sort(sortObj).skip(pagination.skip).limit(pagination.limit).exec(),
         ProductModel.countDocuments(filter).exec(),
     ]);
 
     return buildPaginatedResult(data, totalCount, pagination);
 }
 
-export async function listProductsByPriceRangeFilter(minPrice: number, maxPrice: number, pagination: PaginationParams) {
+export async function listProductsByPriceRangeFilter(minPrice: number, maxPrice: number, pagination: PaginationParams, sort: 'shuffle' | 'newest' = 'shuffle') {
     const filter = {
         price: {
             $gte: minPrice,
@@ -78,8 +83,10 @@ export async function listProductsByPriceRangeFilter(minPrice: number, maxPrice:
         },
     };
 
+    const sortObj = sort === 'newest' ? { createdAt: -1 } : { shuffleScore: 1 };
+
     const [data, totalCount] = await Promise.all([
-        ProductModel.find(filter).sort({ createdAt: -1 }).skip(pagination.skip).limit(pagination.limit).exec(),
+        ProductModel.find(filter).sort(sortObj).skip(pagination.skip).limit(pagination.limit).exec(),
         ProductModel.countDocuments(filter).exec(),
     ]);
 
@@ -131,5 +138,11 @@ export async function updateProduct(productId: string, input: ProductInput & { h
     if (!updatedProduct) {
         throw new HttpError(404, 'Product not found.');
     }
+    // Ensure shuffleScore exists for older documents
+    if (updatedProduct.shuffleScore === undefined || updatedProduct.shuffleScore === null) {
+        updatedProduct.shuffleScore = Math.random();
+        await updatedProduct.save();
+    }
+
     return updatedProduct;
 }
