@@ -198,7 +198,7 @@ export default function CartPage() {
 
                     <div className={styles.itemInfo}>
                       <h2>{item.name}</h2>
-                      <p>${item.price.toFixed(2)} each</p>
+                      <p>{item.price.toFixed(2)} Dopums each</p>
                     </div>
 
                     <div className={styles.quantityControls}>
@@ -219,7 +219,7 @@ export default function CartPage() {
                       </button>
                     </div>
 
-                    <div className={styles.lineTotal}>${item.lineTotal.toFixed(2)}</div>
+                    <div className={styles.lineTotal}>{item.lineTotal.toFixed(2)} Dopums</div>
 
                     <button
                       className={`${styles.removeButton} dpmn-button dpmn-button-outline-pink dpmn-button-small`}
@@ -245,7 +245,7 @@ export default function CartPage() {
                 </div>
                 <div className={styles.summaryRow}>
                   <span>Subtotal</span>
-                  <strong>${cart.subtotal.toFixed(2)}</strong>
+                  <strong>{cart.subtotal.toFixed(2)} Dopums</strong>
                 </div>
                 <Link className={`${styles.checkoutButton} dpmn-button dpmn-button-lime`} to="/checkout">
                   Checkout
