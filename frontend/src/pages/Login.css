@@ -271,42 +271,6 @@
   text-align: center;
 }
 
-.sparkle,
-.decor {
-  position: absolute;
-  font-weight: 900;
-  line-height: 1;
-  pointer-events: none;
-}
-
-.sparkle {
-  top: -34px;
-  left: -34px;
-  color: #ffe04f;
-  font-size: 38px;
-}
-
-.decor-star {
-  top: 8%;
-  left: -10%;
-  color: #ffe04f;
-  font-size: 34px;
-}
-
-.decor-bolt {
-  bottom: 9%;
-  left: -18%;
-  color: #8a3ffc;
-  font-size: 44px;
-  transform: rotate(11deg);
-}
-
-.decor-spark {
-  top: 22%;
-  right: -14%;
-  color: #ef3d83;
-  font-size: 36px;
-}
 
 @media (max-width: 720px) {
   .login-page {
