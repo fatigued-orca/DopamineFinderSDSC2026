@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import styles from "./GamesPage.module.css";
 import { Navbar } from "../components/Navbar";
 import { ScavengerHunt } from "../components/ScavengerHunt";
@@ -6,11 +6,29 @@ import { BackgroundStickers } from "../components/BackgroundStickers";
 import { useCurrentUser } from "../hooks/useCurrentUser";
 import { DPMNcoloring } from "../lib/dpmncoloring";
 import { DailyCardFlip, DailyCardFlipPreview } from "../components/DailyCardFlip";
+import { getCardFlipStatus } from "../api/cardFlip";
 
 export function GamesPage (){
   const { user, isLoading } = useCurrentUser();
   const [hoveredCardColor, setHoveredCardColor] = useState<string | null>(null);
   const [isDailyCardFlipOpen, setIsDailyCardFlipOpen] = useState(false);
+
+  useEffect(() => {
+    if (!user) return;
+
+    let cancelled = false;
+    void getCardFlipStatus()
+      .then((status) => {
+        if (!cancelled && status.completed) setIsDailyCardFlipOpen(true);
+      })
+      .catch(() => {
+        // The game component will show request errors after the user opens it.
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [user]);
   
   if (isLoading) {
     return (
