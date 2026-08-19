@@ -1,18 +1,52 @@
 .page {
   min-height: 100vh;
-  background: #ffffff;
+  position: relative;
+  overflow: hidden;
+  background: var(--background);
+  transition: background var(--transition-standard);
 }
 
 .main {
+  position: relative;
+  z-index: 1;
   max-width: 1200px;
   margin: 0 auto;
-  padding: 24px 16px 64px;
+  padding: clamp(2rem, 5vw, 4.5rem) var(--space-7) var(--space-7);
 }
 
 .title {
-  font-size: 1.6rem;
-  font-weight: 700;
-  color: #0a0a0a;
-  margin: 0 0 16px;
+  margin-bottom: var(--space-3);
+}
+
+.backLink {
+  display: inline-flex;
+  width: fit-content;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0;
+  margin-bottom: var(--space-5);
+  color: var(--dpmn-pink);
+  background: transparent;
+  border: 0;
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition:
+    color var(--transition-fast),
+    transform var(--transition-fast);
+}
+
+.backLink:hover {
+  color: #b0004b;
+  transform: translateX(-3px);
+}
+
+.backLink:focus-visible {
+  outline: 3px solid var(--ring);
+  outline-offset: 5px;
+  border-radius: var(--radius-sm);
 }
 

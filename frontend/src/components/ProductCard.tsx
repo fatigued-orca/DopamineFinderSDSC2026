@@ -1,14 +1,31 @@
 import type { Product } from "../types/product";
 import styles from "./ProductCard.module.css";
 import { Link } from 'react-router-dom';
-export function ProductCard({ product, dopumBalance }: { product: Product; dopumBalance?: number }) {
+
+interface ProductCardProps {
+  product: Product;
+  dopumBalance?: number;
+  // Playful-card treatment (colored border/shadow, slight rotation, and
+  // background-sticker hover tinting) — opt-in via these, since ProductCard
+  // is also used undecorated (e.g. LandingPage's "Fresh in the catalog" rail).
+  borderColor?: string;
+  rotateClass?: string;
+  onHoverChange?: (isHovering: boolean) => void;
+}
+
+export function ProductCard({ product, dopumBalance, borderColor, rotateClass, onHoverChange }: ProductCardProps) {
   const shortfall = dopumBalance === undefined ? null : Math.max(0, product.price - dopumBalance);
   return (
-    <Link 
+    <Link
       to={`/product/${product.id}`}
       style={{ textDecoration: 'none', color: 'inherit' }}
     >
-      <div className={styles.card}>
+      <div
+        className={`${styles.card} ${borderColor ? `dpmn-card-playful ${rotateClass ?? ""}` : ""}`}
+        style={borderColor ? { borderColor, boxShadow: `4px 4px 0 ${borderColor}` } : undefined}
+        onMouseEnter={() => onHoverChange?.(true)}
+        onMouseLeave={() => onHoverChange?.(false)}
+      >
         <div className={styles.imageWrap}>
           {product.imageUrl && <img src={product.imageUrl} alt={product.name} className={styles.image} />}
         </div>
