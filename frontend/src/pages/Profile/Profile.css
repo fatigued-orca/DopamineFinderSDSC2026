@@ -527,6 +527,29 @@
   margin-top: var(--space-3);
 }
 
+.purchase-product-link {
+  padding: 0;
+  background: transparent;
+  border: 0;
+  font: inherit;
+  font-weight: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.purchase-product-link:hover {
+  color: var(--dpmn-pink);
+  text-decoration: underline;
+  text-decoration-thickness: 0.1em;
+  text-underline-offset: 0.18em;
+}
+
+.purchase-product-link:focus-visible {
+  outline: 3px solid var(--ring);
+  outline-offset: 3px;
+  border-radius: var(--radius-sm);
+}
+
 .profile-message {
   display: flex;
   min-height: 24rem;

@@ -113,6 +113,7 @@ export default function Profile() {
           .slice(0, 4)
           .map<Purchase>((purchase) => ({
             id: purchase.shipmentId,
+            productId: purchase.productId,
             trackingNumber: purchase.trackingNumber,
             name: purchase.productName,
             imageURL: purchase.productImageURL,
