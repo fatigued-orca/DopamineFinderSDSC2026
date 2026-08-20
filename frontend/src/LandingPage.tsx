@@ -16,6 +16,7 @@ import type { LeaderboardEntryView, LeagueTier } from './types/leaderboard';
 import { DPMNcoloring } from './lib/dpmncoloring';
 import { JoystickIcon, SparklesIcon, UsersIcon, ZapIcon } from './components/icons';
 import styles from './LandingPage.module.css';
+import { id } from 'date-fns/locale/id';
 
 const TICKER_ITEMS = [
   'Shop everything using Dopums you earn — no card required.',
@@ -32,6 +33,7 @@ const CATEGORY_COLORS = [
   DPMNcoloring.lime,
   DPMNcoloring.violet,
 ];
+
 
 const TIER_BADGE_CLASS: Record<LeagueTier, string> = {
   Bronze: 'dpmn-badge-warning',
@@ -209,11 +211,20 @@ export default function LandingPage() {
               <p className="dpmn-supporting-text">No products yet — check back soon.</p>
             ) : (
               <div className={styles.rail}>
-                {products.map((product) => (
-                  <div className={styles.railItem} key={product.id}>
-                    <ProductCard product={product} />
-                  </div>
-                ))}
+                {products.map((product, index) => {
+                  const borderColor = CATEGORY_COLORS[index % CATEGORY_COLORS.length];
+                  return (
+                    <div className={styles.railItem} key={product.id}>
+                      <ProductCard
+                        key={product.id}
+                        product={product}
+                        borderColor={borderColor}
+                        rotateClass={`card-${(index % 4) + 1}`}
+                        onHoverChange={(isHovering) => setHoveredColor(isHovering ? borderColor : null)}
+                      />
+                    </div>
+                  );
+                })}
               </div>
             )}
           </section>
