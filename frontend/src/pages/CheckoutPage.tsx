@@ -279,7 +279,7 @@ export function CheckoutPage() {
                       <div className={styles.quantityControls}>
                         <button
                           type="button"
-                          className={styles.qtyButton}
+                          className={`${styles.qtyButton} dpmn-button dpmn-button-secondary dpmn-button-pill`}
                           disabled={isUpdating || item.quantity === 1}
                           onClick={() => handleQuantityChange(item.productId, item.quantity - 1)}
                         >
@@ -288,7 +288,7 @@ export function CheckoutPage() {
                         <span className={styles.quantity}>{item.quantity}</span>
                         <button
                           type="button"
-                          className={styles.qtyButton}
+                          className={`${styles.qtyButton} dpmn-button dpmn-button-secondary dpmn-button-pill`}
                           disabled={isUpdating}
                           onClick={() => handleQuantityChange(item.productId, item.quantity + 1)}
                         >

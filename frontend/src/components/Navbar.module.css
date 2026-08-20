@@ -42,7 +42,7 @@
 }
 
 .logoImg {
-  width: 120px;
+  width: 100px;
   height: 120px;
   display: block;
   object-fit: contain;
@@ -50,7 +50,7 @@
 }
 
 .searchWrap {
-  flex: 0 1 340px;
+  flex: 0 1 250px;
   min-width: 200px;
   margin-right: var(--space-4, 16px);
 }
@@ -79,12 +79,19 @@
 .navLinks {
   display: flex;
   align-items: center;
+  justify-content: space-evenly;
   gap: var(--space-1, 4px);
   flex: 1;
+  min-width: 0;
+  /* .navItem refuses to shrink (see below) so its content can't be
+     squeezed to fit — clip here instead of letting it spill out and
+     overlap .navRight when there isn't room for every item at full size. */
+  overflow: hidden;
   margin-right: var(--space-4, 16px);
 }
 .navRight {
   display: flex;
+  flex-shrink: 0;
   align-items: center;
   gap: var(--space-3, 12px);
   margin-left: auto;
@@ -116,9 +123,6 @@
   color: #c55700;
 }
 
-.streakBadge span {
-  font-size: 13px;
-}
 .menuToggle {
   display: none;
   align-items: center;
@@ -217,6 +221,7 @@
 
 .navItem {
   display: flex;
+  flex-shrink: 0;
   align-items: center;
   gap: var(--space-2, 8px);
   padding: 10px 16px;
@@ -229,6 +234,7 @@
   background: transparent;
   border-bottom: 2px solid transparent;
   text-decoration: none;
+  white-space: nowrap;
 }
 .navItemActive {
   color: var(--nav-active, #ff006d);
@@ -302,11 +308,15 @@
   display: none;
 }
 
-/* Mid-width (tabs still visible as text, but room is tight): drop the
-   per-tab icons and tighten spacing to reclaim room, rather than letting
-   the row overflow and clip the balance/streak/avatar on the right. Those
-   three are pinned with flex-shrink: 0 so they're never what gives. */
-@media (max-width: 1170px) {
+/* Below this width the 6 full-size, never-shrinking nav items (plus logo,
+   search, and the Dopums/streak/avatar cluster) no longer all fit on one
+   row with their text labels. Rather than squeezing the text (which had
+   nowhere to go and either clipped a tab mid-word or spilled into
+   navRight, reading as the user section overlapping the tabs), drop the
+   labels and go icon-only — each icon-only item is a fixed, predictable
+   width regardless of label length, so this tier is safe down to a much
+   narrower point than text ever was. */
+@media (max-width: 1300px) {
   .navRow {
     padding-left: var(--space-4, 16px);
     padding-right: var(--space-4, 16px);
@@ -314,6 +324,14 @@
 
   .logoWrap {
     margin-right: var(--space-4, 16px);
+  }
+
+  .logoImg {
+    width: 80px;
+    height: 80px;
+    display: block;
+    object-fit: contain;
+    flex-shrink: 0;
   }
 
   .searchWrap {
@@ -327,30 +345,37 @@
   }
 
   .navItem {
-    padding: 10px 10px;
+    padding: 10px 12px;
   }
 
-  .navItem svg {
+  /* Scoped to .navLinks (the desktop row), not .navItem generally — the
+     mobile dropdown (.mobileMenu) renders the same NavItems with plenty of
+     room, and should keep showing labels instead of inheriting this
+     icon-only squeeze. */
+  .navLinks .navItem .navItemLabel {
     display: none;
   }
 
-  .navRight,
-  .playerStats,
-  .dopumBalance,
-  .streakBadge,
-  .accountMenuWrap,
-  .navAvatar {
-    flex-shrink: 0;
+  /* With the label gone, the icon is the whole tab — size it up so it
+     reads clearly instead of looking like a leftover fragment. */
+  .navLinks .navItem svg {
+    width: 20px;
+    height: 20px;
   }
 }
 
-@media (max-width: 950px) {
+/* Below this width even icon-only no longer fits alongside logo/search/the
+   user cluster — collapse to the hamburger menu, which has its own room to
+   show full icon+label items. */
+@media (max-width: 1000px) {
   .navLinks {
     display: none !important;
   }
+
   .menuToggle {
     display: flex;
   }
+
   .mobileMenu {
     display: flex;
     flex-direction: column;
@@ -361,14 +386,6 @@
   }
   .mobileMenu .navItem {
     width: 100%;
-  }
-
-  .logoImg {
-    width: 80px;
-    height: 80px;
-    display: block;
-    object-fit: contain;
-    flex-shrink: 0;
   }
 }
 

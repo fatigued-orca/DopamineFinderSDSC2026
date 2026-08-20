@@ -102,13 +102,10 @@
 }
 
 .quantityControls button {
+  min-height: 0;
   width: 34px;
   height: 34px;
-  border: 2px solid var(--border);
-  border-radius: 8px;
-  background: var(--card);
-  color: var(--foreground);
-  cursor: pointer;
+  padding: 0;
   font-weight: 900;
 }
 

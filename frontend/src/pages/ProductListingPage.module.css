@@ -9,7 +9,8 @@
 .main {
   position: relative;
   z-index: 1;
-  max-width: 1200px;
+  max-width: 1180px;
+  width: 100%;
   margin: 0 auto;
   padding: clamp(2rem, 5vw, 4.5rem) var(--space-7) var(--space-7);
 }

@@ -204,6 +204,7 @@ export default function CartPage() {
                     <div className={styles.quantityControls}>
                       <button
                         type="button"
+                        className="dpmn-button dpmn-button-secondary dpmn-button-pill"
                         onClick={() => handleQuantityChange(item.productId, Math.max(1, item.quantity - 1))}
                         disabled={isUpdating || item.quantity === 1}
                       >
@@ -212,6 +213,7 @@ export default function CartPage() {
                       <span>{item.quantity}</span>
                       <button
                         type="button"
+                        className="dpmn-button dpmn-button-secondary dpmn-button-pill"
                         onClick={() => handleQuantityChange(item.productId, item.quantity + 1)}
                         disabled={isUpdating}
                       >
