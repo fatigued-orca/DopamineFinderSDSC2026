@@ -7,10 +7,11 @@
 
 .main {
   max-width: 1180px;
+  width: 100%;
   position: relative;
   z-index: 1;
   margin: 0 auto;
-  padding: clamp(2rem, 5vw, 4.5rem) 24px 90px;
+  padding: clamp(2rem, 5vw, 4.5rem) var(--space-7) var(--space-7);
 }
 
 .backLink {
