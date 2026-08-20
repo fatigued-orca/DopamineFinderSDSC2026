@@ -430,7 +430,10 @@ export default function PurchaseHistoryPage() {
       )}
 
       {giftsReceived.length > 0 && (
-        <section className="gifts-panel-card dpmn-card dpmn-card-pink dpmn-card-playful card-2 scale-small">
+        <section className="gifts-panel-card dpmn-card dpmn-card-pink dpmn-card-playful card-2 scale-small"
+          onMouseEnter={() => setHoveredCardColor(DPMNcoloring.pink)}
+          onMouseLeave={() => setHoveredCardColor(null)}
+        >
           <header className="orders-card-heading">
             <div>
               <span className="dpmn-eyebrow dpmn-eyebrow-pink">Surprises</span>
@@ -461,7 +464,10 @@ export default function PurchaseHistoryPage() {
       )}
 
       {giftsSent.length > 0 && (
-        <section className="gifts-panel-card dpmn-card dpmn-card-gold dpmn-card-playful card-1 scale-small">
+        <section className="gifts-panel-card dpmn-card dpmn-card-gold dpmn-card-playful card-1 scale-small"
+          onMouseEnter={() => setHoveredCardColor(DPMNcoloring.gold)}
+          onMouseLeave={() => setHoveredCardColor(null)}
+        >
           <header className="orders-card-heading">
             <div>
               <span className="dpmn-eyebrow dpmn-eyebrow-gold">Given away</span>
