@@ -16,7 +16,8 @@ function ChangePassword() {
   const [error, setError] = useState("");
   const [isChanging, setIsChanging] = useState(false);
 
-  const handleChangePassword = async () => {
+  const handleChangePassword = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
     const token = searchParams.get("token");
     setMessage("");
     setError("");
@@ -28,6 +29,16 @@ function ChangePassword() {
 
     if (password !== confirmPassword) {
       setError("Passwords do not match.");
+      return;
+    }
+
+    if (password.length < 8 || password.length > 128) {
+      setError("Password must be between 8 and 128 characters.");
+      return;
+    }
+
+    if (!/[A-Za-z]/.test(password) || !/\d/.test(password)) {
+      setError("Password must contain at least one letter and one number.");
       return;
     }
 
@@ -75,46 +86,54 @@ function ChangePassword() {
             <h2>Change Password</h2>
             <p className="subtitle">Choose a new password for your account</p>
 
-            <label>New Password</label>
-            <div className="password-field">
-              <input
-                type={showPassword ? "text" : "password"}
-                placeholder="New Password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-              />
-              <button
-                className="password-toggle"
-                type="button"
-                onClick={() => setShowPassword((isVisible) => !isVisible)}
-              >
-                {showPassword ? "Hide" : "Show"}
+            <form onSubmit={handleChangePassword}>
+              <label htmlFor="new-password">New Password</label>
+              <div className="password-field">
+                <input
+                  id="new-password"
+                  type={showPassword ? "text" : "password"}
+                  placeholder="New Password"
+                  autoComplete="new-password"
+                  required
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                />
+                <button
+                  className="password-toggle"
+                  type="button"
+                  onClick={() => setShowPassword((isVisible) => !isVisible)}
+                >
+                  {showPassword ? "Hide" : "Show"}
+                </button>
+              </div>
+
+              <label htmlFor="confirm-password">Re-enter Password</label>
+              <div className="password-field">
+                <input
+                  id="confirm-password"
+                  type={showConfirmPassword ? "text" : "password"}
+                  placeholder="Re-enter Password"
+                  autoComplete="new-password"
+                  required
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                />
+                <button
+                  className="password-toggle"
+                  type="button"
+                  onClick={() => setShowConfirmPassword((isVisible) => !isVisible)}
+                >
+                  {showConfirmPassword ? "Hide" : "Show"}
+                </button>
+              </div>
+
+              {message && <p className="form-note">{message}</p>}
+              {error && <p className="form-error">{error}</p>}
+
+              <button type="submit" disabled={isChanging}>
+                {isChanging ? "Changing..." : "Change password"}
               </button>
-            </div>
-
-            <label>Re-enter Password</label>
-            <div className="password-field">
-              <input
-                type={showConfirmPassword ? "text" : "password"}
-                placeholder="Re-enter Password"
-                value={confirmPassword}
-                onChange={(e) => setConfirmPassword(e.target.value)}
-              />
-              <button
-                className="password-toggle"
-                type="button"
-                onClick={() => setShowConfirmPassword((isVisible) => !isVisible)}
-              >
-                {showConfirmPassword ? "Hide" : "Show"}
-              </button>
-            </div>
-
-            {message && <p className="form-note">{message}</p>}
-            {error && <p className="form-error">{error}</p>}
-
-            <button type="button" onClick={handleChangePassword} disabled={isChanging}>
-              {isChanging ? "Changing..." : "Change password"}
-            </button>
+            </form>
 
             <p className="signup-text">
               Remember your password? <Link to="/login">Login</Link>

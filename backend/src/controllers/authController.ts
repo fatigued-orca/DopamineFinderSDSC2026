@@ -12,8 +12,8 @@ import type { AuthenticatedRequest } from '../middleware/requireAuth';
 import { SESSION_COOKIE_NAME, SESSION_MAX_AGE_MS, createSessionToken } from '../utils/authSession';
 import { GUEST_COOKIE_NAME, readGuestToken } from '../utils/guestSession';
 
-function setSessionCookie(response: Response, userId: string): void {
-  response.cookie(SESSION_COOKIE_NAME, createSessionToken(userId), {
+function setSessionCookie(response: Response, userId: string, sessionVersion: number): void {
+  response.cookie(SESSION_COOKIE_NAME, createSessionToken(userId, sessionVersion), {
     httpOnly: true,
     sameSite: 'lax',
     secure: process.env.NODE_ENV === 'production',
@@ -44,16 +44,18 @@ async function adoptGuestCart(request: Request, response: Response, userId: stri
 
 export const register = asyncHandler(async (request: Request, response: Response) => {
   const user = await registerUser(request.body);
-  setSessionCookie(response, user.id);
+  setSessionCookie(response, user.id, user.sessionVersion);
   await adoptGuestCart(request, response, user.id);
-  response.status(201).json(user);
+  const { sessionVersion: _sessionVersion, ...publicUser } = user;
+  response.status(201).json(publicUser);
 });
 
 export const login = asyncHandler(async (request: Request, response: Response) => {
   const user = await loginUser(request.body);
-  setSessionCookie(response, user.id);
+  setSessionCookie(response, user.id, user.sessionVersion);
   await adoptGuestCart(request, response, user.id);
-  response.json(user);
+  const { sessionVersion: _sessionVersion, ...publicUser } = user;
+  response.json(publicUser);
 });
 
 export const getCurrentUser = asyncHandler(async (request: Request, response: Response) => {
@@ -78,6 +80,7 @@ export const forgotPassword = asyncHandler(async (request: Request, response: Re
 
 export const resetPassword = asyncHandler(async (request: Request, response: Response) => {
   const user = await changePassword(request.body);
-  setSessionCookie(response, user.id);
-  response.json(user);
+  setSessionCookie(response, user.id, user.sessionVersion);
+  const { sessionVersion: _sessionVersion, ...publicUser } = user;
+  response.json(publicUser);
 });
