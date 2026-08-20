@@ -185,7 +185,7 @@ export function Navbar({ activeItem = "Profile" }: NavbarProps) {
           {user && dopumBalance !== null && (
             <div className={styles.playerStats}>
               <div className={styles.dopumBalance} aria-label={`${dopumBalance.toFixed(2)} Dopum available`}>
-                {dopumBalance.toFixed(2)} Dopum
+                {dopumBalance.toFixed(2)} Dopums
               </div>
               <div
                 className={styles.streakBadge}

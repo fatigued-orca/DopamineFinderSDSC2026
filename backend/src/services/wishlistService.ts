@@ -157,6 +157,7 @@ export function toWishlistItemView(item: WishlistItemDocument, product: ProductD
     productDescription: product?.description,
     productPrice: product?.price,
     productImageURL: product?.listingImageURL,
+    productDepartment: product?.department,
     createdAt: item.createdAt,
     updatedAt: item.updatedAt,
   };

@@ -2,12 +2,13 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { Navbar } from '../components/Navbar';
 import { BackgroundStickers } from '../components/BackgroundStickers';
-import { BoxIcon, GiftIcon, HeartIcon, StarIcon } from '../components/icons';
+import { BoxIcon, GiftIcon, StarIcon } from '../components/icons';
 import { ApiError, getProductById } from '../api/products';
 import type { ProductView } from '../types/product';
 import styles from './ProductViewPage.module.css';
 import { useAuth } from '../hooks/useAuth';
 import { useWishlist } from '../hooks/useWishlist';
+import { WishlistBoardMenu } from '../components/WishlistBoardMenu';
 import { useToast, ToastStack } from '../components/Toast';
 import { ReviewModule } from '../components/ReviewModule';
 import { getReviewsByProductId } from '../api/reviews';
@@ -47,19 +48,6 @@ export function ProductViewPage() {
 		moveItem: moveWishlistItem,
 	} = useWishlist();
 	const { toasts, showToast } = useToast();
-	const [isWishlistMenuOpen, setIsWishlistMenuOpen] = useState(false);
-	const wishlistMenuRef = useRef<HTMLDivElement>(null);
-
-	useEffect(() => {
-		if (!isWishlistMenuOpen) return;
-		function handleClickOutside(e: MouseEvent) {
-			if (wishlistMenuRef.current && !wishlistMenuRef.current.contains(e.target as Node)) {
-				setIsWishlistMenuOpen(false);
-			}
-		}
-		document.addEventListener('mousedown', handleClickOutside);
-		return () => document.removeEventListener('mousedown', handleClickOutside);
-	}, [isWishlistMenuOpen]);
 
 	useEffect(() => {
 		const currentProductId = productId;
@@ -248,40 +236,6 @@ export function ProductViewPage() {
 
 	const wishlistEntry = product ? wishlistItems.find((item) => item.productId === product.id) : undefined;
 
-	function handleOpenWishlistMenu(): void {
-		if (!wishlistUserId) {
-			showToast('Log in to save items to your wishlist.');
-			return;
-		}
-		setIsWishlistMenuOpen((open) => !open);
-	}
-
-	async function handleSelectWishlistBoard(boardId: string): Promise<void> {
-		if (!product) {
-			return;
-		}
-
-		const board = wishlistBoards.find((b) => b.id === boardId);
-
-		if (wishlistEntry?.boardId === boardId) {
-			if (board) showToast(`Already on "${board.name}"`);
-			setIsWishlistMenuOpen(false);
-			return;
-		}
-
-		try {
-			if (wishlistEntry) {
-				await moveWishlistItem(wishlistEntry.id, boardId);
-			} else {
-				await addWishlistItem(product.id, boardId);
-			}
-			if (board) showToast(`Saved to "${board.name}"`);
-		} catch (error) {
-			showToast(error instanceof ApiError ? error.message : 'Something went wrong. Please try again.');
-		}
-		setIsWishlistMenuOpen(false);
-	}
-
 	// React Router gives the initial history entry (a fresh page load or a
 	// typed/shared URL) the key "default" — any other key means the user
 	// navigated here from somewhere else in the app, so going back one step
@@ -380,32 +334,21 @@ export function ProductViewPage() {
 									>
 										+
 									</button>
-									<div className={styles.wishlistMenuWrap} ref={wishlistMenuRef}>
-										<button
-											type="button"
-											className={`${styles.wishlistButton} dpmn-button dpmn-button-secondary dpmn-button-pill`}
-											onClick={handleOpenWishlistMenu}
-											aria-label="Move to board"
-										>
-											<HeartIcon color="#FF006D" size={13} />
-										</button>
-										{isWishlistMenuOpen && (
-											<div className={styles.wishlistMenu}>
-												<div className={styles.wishlistMenuLabel}>Move to board</div>
-												{wishlistBoards.map((board) => (
-													<button
-														key={board.id}
-														type="button"
-														className={`${styles.wishlistMenuItem} ${board.id === wishlistEntry?.boardId ? styles.wishlistMenuItemActive : ''}`}
-														onClick={() => handleSelectWishlistBoard(board.id)}
-													>
-														{board.name}
-														{board.id === wishlistEntry?.boardId && <span className={styles.wishlistMenuCheck}>✓</span>}
-													</button>
-												))}
-											</div>
-										)}
-									</div>
+									<WishlistBoardMenu
+										boards={wishlistBoards}
+										wishlistItem={wishlistEntry}
+										isLoggedIn={!!wishlistUserId}
+										onRequireLogin={() => showToast('Log in to save items to your wishlist.')}
+										onAddToBoard={(boardId) => addWishlistItem(product?.id ?? '', boardId)}
+										onMoveToBoard={(itemId, boardId) => moveWishlistItem(itemId, boardId)}
+										onAlreadyOnBoard={(name) => showToast(`Already on "${name}"`)}
+										onSaved={(name) => showToast(`Saved to "${name}"`)}
+										onError={(error) =>
+											showToast(error instanceof ApiError ? error.message : 'Something went wrong. Please try again.')
+										}
+										className={styles.wishlistMenuWrap}
+										toggleClassName={`${styles.wishlistButton} dpmn-button dpmn-button-secondary dpmn-button-pill`}
+									/>
 								</div>
 
 								<div className={styles.buttonRow}>
