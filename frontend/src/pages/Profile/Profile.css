@@ -19,9 +19,10 @@
 }
 
 .profile-page {
-  width: min(calc(100% - 3rem), 1180px);
-  margin-inline: auto;
-  padding-block: clamp(2rem, 5vw, 4.5rem);
+  max-width: 1180px;
+  width: 100%;
+  margin: 0 auto;
+  padding: clamp(2rem, 5vw, 4.5rem) var(--space-7) var(--space-7);
 }
 
 .profile-title-row {
