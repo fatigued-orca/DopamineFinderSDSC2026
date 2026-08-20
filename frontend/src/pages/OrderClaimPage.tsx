@@ -42,6 +42,7 @@ export function OrderClaimPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [filter, setFilter] = useState<FilterTab>("claimable");
+  const [searchTerm, setSearchTerm] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
   const [claimingShipmentId, setClaimingShipmentId] = useState<string | null>(null);
   const [isClaimingAll, setIsClaimingAll] = useState(false);
@@ -70,7 +71,22 @@ export function OrderClaimPage() {
 
   const claimable = useMemo(() => orderClaims.filter((o) => o.status === "claimable"), [orderClaims]);
   const expired = useMemo(() => orderClaims.filter((o) => o.status === "expired"), [orderClaims]);
-  const filtered = filter === "all" ? orderClaims : orderClaims.filter((o) => o.status === filter);
+
+  const filtered = useMemo(() => {
+    const statusFiltered = filter === "all" ? orderClaims : orderClaims.filter((order) => order.status === filter);
+    const normalizedSearch = searchTerm.trim().toLowerCase();
+
+    if (!normalizedSearch) {
+      return statusFiltered;
+    }
+
+    return statusFiltered.filter((order) => {
+      const matchesProductName = order.productName.toLowerCase().includes(normalizedSearch);
+      const matchesOrderId = order.orderId.toLowerCase().includes(normalizedSearch);
+      return (matchesProductName || matchesOrderId);
+    });
+  }, [orderClaims, filter, searchTerm]);
+
   const totalPages = Math.max(1, Math.ceil(filtered.length / ITEMS_PER_PAGE));
   const visibleOrders = filtered.slice((currentPage - 1) * ITEMS_PER_PAGE, currentPage * ITEMS_PER_PAGE);
   const claimingOrder = orderClaims.find((o) => o.shipmentId === claimingShipmentId) ?? null;
@@ -143,6 +159,10 @@ export function OrderClaimPage() {
     setCurrentPage((previousPage) => Math.min(totalPages, previousPage + 1));
     scrollToGrid();
   }
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [searchTerm]);
 
   if (isUserLoading) {
     return (
@@ -243,6 +263,36 @@ export function OrderClaimPage() {
               </div>
             </div>
           </div>
+
+          <section
+            className={`${styles.searchCard} dpmn-card dpmn-card-violet dpmn-card-interactive`}
+            onMouseEnter={() => setHoveredCardColor(DPMNcoloring.violet)}
+            onMouseLeave={() => setHoveredCardColor(null)}
+          >
+            <div className={styles.searchCopy}>
+              <span className={styles.searchIcon} aria-hidden="true">
+                ⌕
+              </span>
+
+              <div>
+                <h2>Looking for a specific order?</h2>
+                <p className="dpmn-supporting-text">
+                  Search your delivered orders.
+                </p>
+              </div>
+            </div>
+
+            <div className={styles.searchField}>
+              <input
+                id="order-claim-search"
+                className={`dpmn-input ${styles.searchInput}`}
+                type="search"
+                value={searchTerm}
+                onChange={(event) => setSearchTerm(event.target.value)}
+                placeholder="Search orders..."
+              />
+            </div>
+          </section>
 
           <div className={styles.tabs}>
             {TAB_DEFS.map((tab) => {

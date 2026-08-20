@@ -252,6 +252,65 @@
   text-align: center;
 }
 
+.searchCard {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(19rem, 0.9fr);
+  align-items: center;
+  gap: var(--space-6);
+  padding: var(--space-5);
+  margin-top: var(--space-5);
+  background: #eed9ff;
+}
+
+.searchCopy {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.searchCopy h2 {
+  margin-bottom: var(--space-2);
+  font-size: clamp(1.25rem, 2vw, 1.65rem);
+  letter-spacing: -0.02em;
+}
+
+.searchIcon {
+  display: grid;
+  width: 3.5rem;
+  aspect-ratio: 1;
+  flex-shrink: 0;
+  place-items: center;
+  color: var(--dpmn-violet);
+  background: var(--dpmn-violet-soft);
+  border: 1px solid rgb(143 0 255 / 25%);
+  border-radius: 1.25rem 0.75rem 1.25rem 0.75rem;
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  transform: rotate(-3deg);
+}
+
+.searchField {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.searchInput {
+  border-color: rgb(143 0 255 / 40%);
+  border-radius: 999px;
+}
+
+.searchInput:hover {
+  border: 2px solid var(--dpmn-violet);
+}
+
+.searchInput:focus {
+  border-color: var(--dpmn-violet);
+  box-shadow: 0 0 0 3px rgb(143 0 255 / 16%);
+}
+
 @keyframes fadeUp {
   from {
     opacity: 0;
@@ -261,6 +320,12 @@
   to {
     opacity: 1;
     transform: translateY(0);
+  }
+}
+
+@media (max-width: 800px) {
+  .searchCard {
+    grid-template-columns: 1fr;
   }
 }
 
