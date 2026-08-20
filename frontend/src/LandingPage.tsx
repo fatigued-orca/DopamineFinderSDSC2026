@@ -33,6 +33,7 @@ const CATEGORY_COLORS = [
   DPMNcoloring.violet,
 ];
 
+
 const TIER_BADGE_CLASS: Record<LeagueTier, string> = {
   Bronze: 'dpmn-badge-warning',
   Silver: 'dpmn-badge-neutral',
@@ -198,7 +199,7 @@ export default function LandingPage() {
 
           <section className={styles.section} ref={shopSectionRef} style={{ scrollMarginTop: 88 }}>
             <div className={styles.sectionHeader}>
-              <h2>Fresh in the catalog</h2>
+              <h2>Daily picks</h2>
               <Link to="/products" className={styles.sectionLink}>
                 See all products →
               </Link>
@@ -209,11 +210,20 @@ export default function LandingPage() {
               <p className="dpmn-supporting-text">No products yet — check back soon.</p>
             ) : (
               <div className={styles.rail}>
-                {products.map((product) => (
-                  <div className={styles.railItem} key={product.id}>
-                    <ProductCard product={product} />
-                  </div>
-                ))}
+                {products.map((product, index) => {
+                  const borderColor = CATEGORY_COLORS[index % CATEGORY_COLORS.length];
+                  return (
+                    <div className={styles.railItem} key={product.id}>
+                      <ProductCard
+                        key={product.id}
+                        product={product}
+                        borderColor={borderColor}
+                        rotateClass={`card-${(index % 4) + 1}`}
+                        onHoverChange={(isHovering) => setHoveredColor(isHovering ? borderColor : null)}
+                      />
+                    </div>
+                  );
+                })}
               </div>
             )}
           </section>

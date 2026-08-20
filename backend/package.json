@@ -15,6 +15,7 @@
     "refresh:daily-scavenger-hunt": "ts-node-dev --transpile-only src/cronJobs/refreshDailyScavengerHunt.ts",
     "refresh:daily-card-flip": "ts-node-dev --transpile-only src/cronJobs/refreshDailyCardFlip.ts",
     "refresh:weekly-leaderboard": "ts-node-dev --transpile-only src/cronJobs/refreshWeeklyLeaderboard.ts",
+    "refresh:shuffle-scores": "ts-node-dev --transpile-only src/cronJobs/refreshDailyProductShuffle.ts",
     "seed:delivered-order-claims": "ts-node-dev --transpile-only src/scripts/seedDeliveredOrderClaims.ts",
     "test": "vitest run"
   },
