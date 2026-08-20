@@ -316,7 +316,7 @@
    labels and go icon-only — each icon-only item is a fixed, predictable
    width regardless of label length, so this tier is safe down to a much
    narrower point than text ever was. */
-@media (max-width: 1300px) {
+@media (max-width: 1325px) {
   .navRow {
     padding-left: var(--space-4, 16px);
     padding-right: var(--space-4, 16px);
