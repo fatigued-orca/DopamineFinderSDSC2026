@@ -29,6 +29,38 @@ body {
 	padding: var(--space-6) var(--space-7) var(--space-7);
 }
 
+.backLink {
+	display: inline-flex;
+	width: fit-content;
+	align-items: center;
+	gap: var(--space-2);
+	padding: 0;
+	margin-bottom: var(--space-5);
+	color: var(--dpmn-pink);
+	background: transparent;
+	border: 0;
+	font-family: var(--font-display);
+	font-size: 1.1rem;
+	font-weight: var(--font-weight-semibold);
+	letter-spacing: 0.12em;
+	text-transform: uppercase;
+	cursor: pointer;
+	transition:
+		color var(--transition-fast),
+		transform var(--transition-fast);
+}
+
+.backLink:hover {
+	color: #b0004b;
+	transform: translateX(-3px);
+}
+
+.backLink:focus-visible {
+	outline: 3px solid var(--ring);
+	outline-offset: 5px;
+	border-radius: var(--radius-sm);
+}
+
 .grid {
 	display: grid;
 	grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -194,16 +226,47 @@ body {
 
 .buttonRow {
 	display: grid;
-	grid-template-columns: repeat(2, minmax(0, 1fr));
+	grid-template-columns: repeat(3, minmax(0, 1fr));
 	gap: var(--space-3);
 }
 
 .buyButton,
-.cartButton {
+.cartButton,
+.giftButton {
 	height: 52px;
 	min-height: 0;
 	font-size: 0.95rem;
 	letter-spacing: -0.01em;
+	cursor: pointer;
+	transition: transform 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+}
+
+.buyButton {
+	background: linear-gradient(135deg, #ff006d, #d1005a);
+	color: #ffffff;
+	box-shadow: 0 14px 24px rgba(255, 0, 109, 0.22);
+}
+
+.cartButton {
+	background: #0a0a0a;
+	color: #ffffff;
+	box-shadow: 0 14px 24px rgba(0, 0, 0, 0.12);
+}
+
+.giftButton {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	background: linear-gradient(135deg, #a236ff, #7d00f5);
+	color: #ffffff;
+	box-shadow: 0 14px 24px rgba(162, 54, 255, 0.22);
+}
+
+.buyButton:hover,
+.cartButton:hover,
+.giftButton:hover {
+	transform: translateY(-2px);
 }
 
 .buyButton.wide {

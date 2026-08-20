@@ -6,7 +6,7 @@
   "scripts": {
     "start": "tsx src/server.ts",
     "dev": "tsx watch --clear-screen=false src/server.ts",
-    "seed:products": "ts-node-dev --transpile-only src/scripts/productSeeder.ts",
+    "seed:products": "ts-node-dev --transpile-only src/scripts/updateProductSeeder.ts",
     "update:product-departments": "ts-node-dev --transpile-only src/scripts/updateProductDepartments.ts",
     "update:user-currencies": "ts-node-dev --transpile-only src/scripts/updateUserCurrencies.ts",
     "update-hints": "ts-node-dev --transpile-only src/scripts/hintUpdater.ts",
@@ -15,8 +15,9 @@
     "refresh:daily-scavenger-hunt": "ts-node-dev --transpile-only src/cronJobs/refreshDailyScavengerHunt.ts",
     "refresh:daily-card-flip": "ts-node-dev --transpile-only src/cronJobs/refreshDailyCardFlip.ts",
     "refresh:weekly-leaderboard": "ts-node-dev --transpile-only src/cronJobs/refreshWeeklyLeaderboard.ts",
+    "refresh:shuffle-scores": "ts-node-dev --transpile-only src/cronJobs/refreshDailyProductShuffle.ts",
     "seed:delivered-order-claims": "ts-node-dev --transpile-only src/scripts/seedDeliveredOrderClaims.ts",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "vitest run"
   },
   "keywords": [],
   "author": "",
@@ -31,7 +32,8 @@
     "@types/node": "^26.0.1",
     "ts-node-dev": "^2.0.0",
     "tsx": "^4.23.1",
-    "typescript": "^6.0.3"
+    "typescript": "^6.0.3",
+    "vitest": "^4.1.10"
   },
   "dependencies": {
     "@types/nodemailer": "^8.0.1",
@@ -41,6 +43,7 @@
     "dotenv": "^17.4.2",
     "express": "^5.2.1",
     "jsonwebtoken": "^9.0.3",
+    "mongodb-memory-server": "^11.2.0",
     "mongoose": "^9.7.3",
     "nodemailer": "^9.0.3"
   }

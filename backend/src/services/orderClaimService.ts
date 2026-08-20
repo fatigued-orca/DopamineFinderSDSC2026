@@ -21,6 +21,7 @@ export interface OrderClaimView {
   claimedAt: Date | null;
   rewardXp: number;
   status: OrderClaimStatus;
+  isGift: boolean;
 }
 
 function validateUserId(userId: string): Types.ObjectId {
@@ -74,6 +75,7 @@ function toOrderClaimView(
     claimedAt: shipment.claimedAt,
     rewardXp: shipment.claimRewardXp ?? 0,
     status: deriveClaimStatus(shipment, now),
+    isGift: shipment.giftId != null,
   };
 }
 

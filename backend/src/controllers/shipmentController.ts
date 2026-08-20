@@ -1,5 +1,6 @@
 import type { Request, Response } from 'express';
 import { createShipmentsForOrder, getShipmentByTrackingNumber, listAllShipments } from '../services/shipmentService';
+import type { AuthenticatedRequest } from '../middleware/requireAuth';
 import { HttpError } from '../utils/httpError';
 import { parsePagination } from '../utils/pagination';
 
@@ -18,7 +19,8 @@ export async function getShipmentByTrackingNumberHandler(request: Request, respo
 		throw new HttpError(400, 'Invalid tracking number.');
 	}
 
-	const shipment = await getShipmentByTrackingNumber(trackingNumber);
+	const userId = (request as AuthenticatedRequest).userId;
+	const shipment = await getShipmentByTrackingNumber(trackingNumber, userId);
 	response.json(shipment);
 }
 

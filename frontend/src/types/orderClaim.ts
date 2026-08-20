@@ -16,6 +16,7 @@ export interface OrderClaimView {
   claimedAt: string | null;
   rewardXp: number;
   status: OrderClaimStatus;
+  isGift: boolean;
 }
 
 export interface ClaimOrderResult extends OrderClaimView {
