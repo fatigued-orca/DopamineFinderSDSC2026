@@ -13,7 +13,7 @@
 
 /* dpmn-card-playful (see app.css) supplies its own hover transform/shadow
    via a colored border — this only applies to the plain, undecorated card
-   (e.g. LandingPage's "Fresh in the catalog" rail), so the two don't fight
+   (e.g. LandingPage's "Daily picks" rail), so the two don't fight
    over the transform property. */
 .card:hover:not(:global(.dpmn-card-playful)) {
   transform: translateY(-2px);
@@ -22,7 +22,7 @@
 
 .imageWrap {
   aspect-ratio: 1 / 1;
-  background: white;
+  background: #ffffff;
   display: flex;
   align-items: center;
   justify-content: center;

@@ -206,6 +206,20 @@
 
 .checkoutButton:disabled {
   opacity: 0.72;
+  cursor: not-allowed;
+}
+
+.checkoutPrompt {
+  margin: 12px 0 0;
+  color: #6b7280;
+  font-size: 14px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.checkoutPrompt a {
+  color: #ff006d;
+  font-weight: 900;
 }
 
 .emptyState {
