@@ -40,6 +40,7 @@ const CATEGORY_COLORS = [
   DPMNcoloring.violet,
 ];
 
+
 const TIER_BADGE_CLASS: Record<LeagueTier, string> = {
   Bronze: 'dpmn-badge-warning',
   Silver: 'dpmn-badge-neutral',
@@ -208,7 +209,7 @@ export default function LandingPage() {
 
           <section className={styles.section} ref={shopSectionRef} style={{ scrollMarginTop: 88 }}>
             <div className={styles.sectionHeader}>
-              <h2>Fresh in the catalog</h2>
+              <h2>Daily picks</h2>
               <Link to="/products" className={styles.sectionLink}>
                 See all products →
               </Link>

@@ -404,7 +404,7 @@
 }
 
 .railItem {
-  flex: 0 0 220px;
+  flex: 0 0 220px;  
   width: 220px;
   min-width: 220px;
   max-width: 220px;
