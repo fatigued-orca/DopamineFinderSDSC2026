@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Navbar } from "../../components/Navbar";
 import { BackgroundStickers } from "../../components/BackgroundStickers";
+import { GiftIcon } from "../../components/icons";
 import { listReceivedGifts, listSentGifts } from "../../api/gift";
 import type { GiftView } from "../../types/gift";
 import type { PurchaseHistoryOrder, PurchaseHistoryResponse } from "../../types/purchaseHistory";
@@ -598,7 +599,7 @@ function GiftRow({ gift, direction }: { gift: GiftView; direction: "received" | 
       <div className="gift-row-info">
         <div className="gift-row-badges">
           <span className="dpmn-badge dpmn-badge-pink gift-row-label" aria-hidden="true">
-            🎁 Gift
+            <GiftIcon color="#a60047" size={12} /> Gift
           </span>
           {direction === "sent" && <GiftStatusBadge status={gift.status} />}
           {direction === "received" && gift.deliveryStatus && (
