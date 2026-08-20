@@ -16,6 +16,8 @@ import { parsePagination } from '../utils/pagination';
 function parseProductListFilters(query: Request['query']) {
 	const { search, department } = query;
 
+	const { sort } = query;
+
 	if (search !== undefined && typeof search !== 'string') {
 		throw new HttpError(400, 'search query parameter must be a string.');
 	}
@@ -26,9 +28,18 @@ function parseProductListFilters(query: Request['query']) {
 		}
 	}
 
+	if (sort !== undefined && typeof sort !== 'string') {
+		throw new HttpError(400, 'sort query parameter must be a string.');
+	}
+
+	if (sort !== undefined && !['shuffle', 'newest'].includes(sort)) {
+		throw new HttpError(400, 'sort must be one of: shuffle, newest.');
+	}
+
 	return {
 		search: search as string | undefined,
 		department: department as DepartmentTypes | undefined,
+		sort: (sort as 'shuffle' | 'newest') | undefined,
 	};
 }
 
@@ -74,7 +85,9 @@ export const getProductsByNameFilter = asyncHandler(async (request: Request, res
 	}
 
 	const pagination = parsePagination(request.query);
-	const products = await listProductsByNameFilter(name, pagination);
+	// forward sort if provided
+	const sort = (request.query.sort as 'shuffle' | 'newest') | undefined;
+	const products = await listProductsByNameFilter(name, pagination, sort ?? 'shuffle');
 	response.json(products);
 });
 
@@ -97,7 +110,8 @@ export const getProductsByPriceRangeFilter = asyncHandler(async (request: Reques
 	}
 
 	const pagination = parsePagination(request.query);
-	const products = await listProductsByPriceRangeFilter(parsedMinPrice, parsedMaxPrice, pagination);
+	const sort = (request.query.sort as 'shuffle' | 'newest') | undefined;
+	const products = await listProductsByPriceRangeFilter(parsedMinPrice, parsedMaxPrice, pagination, sort ?? 'shuffle');
 	response.json(products);
 });
 
