@@ -145,7 +145,7 @@
 
 .profile-top-grid {
   display: grid;
-  grid-template-columns: minmax(17rem, 0.75fr) minmax(0, 1.65fr);
+  grid-template-columns: minmax(25rem, 0.75fr) minmax(0, 1.65fr);
   gap: var(--space-6);
   align-items: stretch;
   margin-bottom: var(--space-6);
