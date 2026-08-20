@@ -22,7 +22,7 @@
 
 .imageWrap {
   aspect-ratio: 1 / 1;
-  background: #f0f0f8;
+  background: white;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -33,7 +33,8 @@
 .image {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
+  padding: 10px;
 }
 
 .body {
