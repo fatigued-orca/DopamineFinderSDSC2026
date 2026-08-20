@@ -241,7 +241,7 @@ export default function CartPage() {
                 </Link>
                 ) : (
                   <>
-                    <button className={styles.checkoutButton} type="button" disabled>
+                    <button className={`${styles.checkoutButton} dpmn-button dpmn-button-lime`} type="button" disabled>
                       Checkout
                     </button>
                     <p className={styles.checkoutPrompt}>
