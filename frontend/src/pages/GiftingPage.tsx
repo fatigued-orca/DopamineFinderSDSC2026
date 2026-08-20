@@ -6,7 +6,7 @@ import { listFriends } from "../api/friends";
 import { createGift } from "../api/gift";
 import { BackgroundStickers } from "../components/BackgroundStickers";
 import { Navbar } from "../components/Navbar";
-import { ClockIcon, UsersIcon } from "../components/icons";
+import { ClockIcon, EnvelopeIcon, GiftIcon, UsersIcon } from "../components/icons";
 import {
   combineDateAndTime,
   formatTimeZoneAbbreviation,
@@ -15,6 +15,7 @@ import {
   toTimeInputValue,
 } from "../lib/format";
 import { publishCartCount } from "../lib/cartEvents";
+import { DPMNcoloring } from "../lib/dpmncoloring";
 import type { CartView } from "../types/cart";
 import type { FriendView } from "../types/friend";
 import styles from "./GiftingPage.module.css";
@@ -32,6 +33,7 @@ export function GiftingPage() {
   const [requiresLogin, setRequiresLogin] = useState(false);
   const [giftMessage, setGiftMessage] = useState("");
   const [removingProductId, setRemovingProductId] = useState<string | null>(null);
+  const [hoveredCardColor, setHoveredCardColor] = useState<string | null>(null);
   // A ref, not state: guards against double-submitting an overlapping
   // request without disabling the buttons, since toggling `disabled` on
   // every click flickered the cursor between pointer and not-allowed for
@@ -182,35 +184,38 @@ export function GiftingPage() {
 
   return (
     <div className={styles.page}>
-      <BackgroundStickers isDark={false}>
+      <BackgroundStickers isDark={false} hoverColor={hoveredCardColor}>
         <Navbar activeItem="Cart" />
 
         <main className={styles.main}>
-          <h1 className={styles.title}>Send a Gift</h1>
-          <p className={styles.subtitle}>Set the quantity, choose who it's for, and add a note — all in one place.</p>
+          <h1 className="dpmn-page-title">Send a Gift</h1>
+          <p className={`${styles.subtitle} dpmn-supporting-text`}>Set the quantity, choose who it's for, and add a note.</p>
 
           {isLoading ? (
-            <div className={styles.centeredMessage}>Loading your gift items…</div>
+            <div className={`${styles.centeredMessage} dpmn-card dpmn-card-multicolor`}>Loading your gift items…</div>
           ) : requiresLogin ? (
-            <div className={styles.accessMessage}>
+            <div className={`${styles.accessMessage} dpmn-card dpmn-card-multicolor`}>
               <h2>Log in to send a gift</h2>
               <p>Your cart and gift details are connected to your account.</p>
-              <Link to="/login" className={styles.loginLink}>Log in</Link>
+              <Link to="/login" className="dpmn-button dpmn-button-violet dpmn-button-pill">Log in</Link>
             </div>
           ) : !item ? (
-            <div className={styles.accessMessage}>
+            <div className={`${styles.accessMessage} dpmn-card dpmn-card-multicolor`}>
               <h2>No item selected yet</h2>
               <p>Pick a product, then choose "Add as Gift" to send it here.</p>
-              <Link to="/products" className={styles.loginLink}>Browse products</Link>
+              <Link to="/products" className="dpmn-button dpmn-button-violet dpmn-button-pill">Browse products</Link>
             </div>
           ) : (
             <>
               {error && <div className={styles.feedback}>{error}</div>}
 
-              <section className={`${styles.panel} ${styles.itemsPanel}`}>
+              <section className={`${styles.panel} dpmn-card dpmn-card-interactive dpmn-card-blue`}
+                onMouseEnter={() => setHoveredCardColor(DPMNcoloring.blue)}
+                onMouseLeave={() => setHoveredCardColor(null)}
+              >
                 <header className={styles.panelHeader}>
-                  <h2 className={styles.eyebrow}>
-                    <span aria-hidden="true">🎁</span> Gift item
+                  <h2 className="dpmn-eyebrow dpmn-eyebrow-blue">
+                    <GiftIcon color="var(--dpmn-blue)" size={14} /> Gift item
                   </h2>
                 </header>
 
@@ -233,7 +238,7 @@ export function GiftingPage() {
                       <div className={styles.itemQuantity}>
                         <button
                           type="button"
-                          className={styles.quantityButton}
+                          className={`${styles.quantityButton} dpmn-button dpmn-button-secondary dpmn-button-pill`}
                           onClick={() => void handleQuantityChange(item.productId, item.quantity - 1)}
                           disabled={item.quantity <= 1}
                           aria-label="Decrease quantity"
@@ -243,7 +248,7 @@ export function GiftingPage() {
                         <span className={styles.quantityValue}>{item.quantity}</span>
                         <button
                           type="button"
-                          className={styles.quantityButton}
+                          className={`${styles.quantityButton} dpmn-button dpmn-button-secondary dpmn-button-pill`}
                           onClick={() => void handleQuantityChange(item.productId, item.quantity + 1)}
                           aria-label="Increase quantity"
                         >
@@ -252,7 +257,7 @@ export function GiftingPage() {
                       </div>
                       <button
                         type="button"
-                        className={`${styles.ghostButton} ${styles.removeGiftButton}`}
+                        className={`${styles.removeGiftButton} dpmn-button dpmn-button-outline-pink dpmn-button-small`}
                         onClick={() => void handleRemoveItem(item.productId)}
                         disabled={removingProductId === item.productId}
                       >
@@ -263,10 +268,13 @@ export function GiftingPage() {
                 </ul>
               </section>
 
-              <section className={`${styles.panel} ${styles.recipientPanel}`}>
+              <section className={`${styles.panel} dpmn-card dpmn-card-interactive dpmn-card-violet`}
+                onMouseEnter={() => setHoveredCardColor(DPMNcoloring.violet)}
+                onMouseLeave={() => setHoveredCardColor(null)}
+              >
                 <header className={styles.panelHeader}>
-                  <h2 className={styles.eyebrow}>
-                    <UsersIcon color="#a236ff" size={14} /> Recipient
+                  <h2 className="dpmn-eyebrow dpmn-eyebrow-violet">
+                    <UsersIcon color="var(--dpmn-violet)" size={14} /> Recipient
                   </h2>
                 </header>
                 <div className={styles.recipientBody}>
@@ -289,7 +297,7 @@ export function GiftingPage() {
 
                   {recipientMode === "friend" ? (
                     <select
-                      className={styles.recipientSelect}
+                      className={`${styles.recipientSelect} dpmn-input`}
                       value={selectedFriendId}
                       onChange={(event) => setSelectedFriendId(event.target.value)}
                       aria-label="Choose a friend"
@@ -303,7 +311,7 @@ export function GiftingPage() {
                     </select>
                   ) : (
                     <input
-                      className={styles.recipientCodeInput}
+                      className={`${styles.recipientCodeInput} dpmn-input`}
                       value={friendCodeInput}
                       onChange={(event) => setFriendCodeInput(event.target.value)}
                       placeholder="Enter 8-digit friend code"
@@ -316,9 +324,14 @@ export function GiftingPage() {
                 </div>
               </section>
 
-              <section className={`${styles.panel} ${styles.messagePanel}`}>
+              <section className={`${styles.panel} dpmn-card dpmn-card-interactive dpmn-card-orange`}
+                onMouseEnter={() => setHoveredCardColor(DPMNcoloring.orange)}
+                onMouseLeave={() => setHoveredCardColor(null)}
+              >
                 <header className={styles.panelHeader}>
-                  <h2 className={styles.eyebrow}>Gift message</h2>
+                  <h2 className="dpmn-eyebrow dpmn-eyebrow-orange">
+                    <EnvelopeIcon color="var(--dpmn-orange)" size={14} /> Gift message
+                  </h2>
                   <span className={styles.panelHint}>
                     {giftMessage.length}/{MESSAGE_MAX_LENGTH}
                   </span>
@@ -333,10 +346,13 @@ export function GiftingPage() {
                 />
               </section>
 
-              <section className={`${styles.panel} ${styles.deliveryPanel}`}>
+              <section className={`${styles.panel} dpmn-card dpmn-card-interactive dpmn-card-gold`}
+                onMouseEnter={() => setHoveredCardColor(DPMNcoloring.gold)}
+                onMouseLeave={() => setHoveredCardColor(null)}
+              >
                 <header className={styles.panelHeader}>
-                  <h2 className={styles.eyebrow}>
-                    <ClockIcon color="#13b9ee" /> Delivery
+                  <h2 className="dpmn-eyebrow dpmn-eyebrow-gold">
+                    <ClockIcon color="var(--dpmn-gold)" /> Delivery
                   </h2>
                 </header>
                 <div className={styles.deliveryBody}>
@@ -368,7 +384,7 @@ export function GiftingPage() {
                       <div className={styles.deliveryFields}>
                         <input
                           type="date"
-                          className={styles.deliveryDateInput}
+                          className={`${styles.deliveryDateInput} dpmn-input`}
                           value={deliveryDate}
                           min={todayValue}
                           onChange={(event) => setDeliveryDate(event.target.value)}
@@ -376,7 +392,7 @@ export function GiftingPage() {
                         />
                         <input
                           type="time"
-                          className={styles.deliveryTimeInput}
+                          className={`${styles.deliveryTimeInput} dpmn-input`}
                           value={deliveryTime}
                           onChange={(event) => setDeliveryTime(event.target.value)}
                           aria-label="Delivery time"
@@ -399,7 +415,7 @@ export function GiftingPage() {
                 {submitError && <div className={styles.feedback}>{submitError}</div>}
                 <button
                   type="button"
-                  className={styles.continueButton}
+                  className={`${styles.continueButton} dpmn-button dpmn-button-lime dpmn-button-pill dpmn-button-large`}
                   disabled={!canSubmitGift || isSubmittingGift}
                   onClick={() => void handleContinueToPayment()}
                 >

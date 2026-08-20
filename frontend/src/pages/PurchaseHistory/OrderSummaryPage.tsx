@@ -289,7 +289,7 @@ export default function OrderSummaryPage() {
               Payment summary
             </span>
 
-            <h2>Order Total</h2>
+            <h2 className="dpmn-section-title">Order Total</h2>
           </div>
         </div>
 

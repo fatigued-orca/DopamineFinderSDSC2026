@@ -260,6 +260,15 @@ export function GiftIcon({ color, size = 16 }: { color: string; size?: number })
   );
 }
 
+export function EnvelopeIcon({ color, size = 16 }: { color: string; size?: number }) {
+  return (
+    <svg {...iconBase(size)} stroke={color}>
+      <rect x="3" y="5" width="18" height="14" rx="2" />
+      <polyline points="3 7 12 13 21 7" />
+    </svg>
+  );
+}
+
 export function CartIcon({ color, size = 16 }: { color: string; size?: number }) {
   return (
     <svg {...iconBase(size)} stroke={color} style={{ flexShrink: 0 }}>

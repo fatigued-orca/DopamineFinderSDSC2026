@@ -1,52 +1,44 @@
 .page {
   min-height: 100vh;
-  background: #f7f8fa;
-  color: #20242d;
+  background: var(--background);
+  color: var(--foreground);
   text-align: left;
+  transition: background var(--transition-standard);
 }
 
 .main {
   position: relative;
-  width: min(760px, calc(100% - 44px));
+  max-width: 1180px;
+  width: 100%;
   margin: 0 auto;
-  padding: 24px 0 68px;
-}
-
-.title {
-  margin: 0 0 6px;
-  color: #111827;
-  font-size: 28px;
-  font-weight: 850;
-  letter-spacing: -0.03em;
+  padding: clamp(2rem, 5vw, 4.5rem) var(--space-7) var(--space-7);
 }
 
 .subtitle {
-  margin: 0 0 24px;
-  color: #6b7280;
-  font-size: 14px;
-  font-weight: 600;
+  margin-bottom: var(--space-6);
+}
+
+.centeredMessage,
+.accessMessage,
+.feedback,
+.panel,
+.continueBar {
+  width: 100%;
+  max-width: 640px;
+  margin-inline: auto;
 }
 
 .centeredMessage,
 .accessMessage {
   position: relative;
   z-index: 1;
-  width: min(520px, 100%);
-  margin: 60px auto 0;
+  margin-top: 60px;
   padding: 40px 30px;
-  border: 1.5px solid #d8a3ff;
-  border-radius: 18px;
-  background: rgba(255, 255, 255, 0.94);
-  box-shadow: 5px 6px 0 #e7c8fb;
-  color: #777e8c;
   text-align: center;
 }
 
 .accessMessage h2 {
   margin: 0 0 10px;
-  color: #171b24;
-  font-size: 22px;
-  font-weight: 850;
 }
 
 .accessMessage p {
@@ -55,55 +47,21 @@
   font-size: 13px;
 }
 
-.loginLink {
-  display: inline-flex;
-  border-radius: 10px;
-  background: #8f00ff;
-  color: #fff;
-  padding: 10px 24px;
-  font-size: 13px;
-  font-weight: 800;
-  text-decoration: none;
-}
-
 .feedback {
   width: fit-content;
   margin-bottom: 16px;
-  border: 2px solid #ff006d;
-  border-radius: 999px;
-  background: rgba(255, 0, 109, 0.08);
-  color: #ff006d;
   padding: 8px 14px;
+  border-radius: 999px;
+  border: 2px solid var(--destructive);
+  background: rgb(217 45 32 / 8%);
+  color: var(--destructive);
   font-size: 13px;
-  font-weight: 800;
+  font-weight: var(--font-weight-semibold);
 }
 
 .panel {
   overflow: hidden;
   margin-bottom: 18px;
-  border: 1.5px solid;
-  border-radius: 15px;
-  background: rgba(255, 255, 255, 0.7);
-}
-
-.itemsPanel {
-  border-color: #a9e8ff;
-  box-shadow: 4px 5px 0 #d4f2fc;
-}
-
-.recipientPanel {
-  border-color: #d8a3ff;
-  box-shadow: 4px 5px 0 #e7c8fb;
-}
-
-.deliveryPanel {
-  border-color: #a9e8ff;
-  box-shadow: 4px 5px 0 #d4f2fc;
-}
-
-.messagePanel {
-  border-color: #ffcda9;
-  box-shadow: 4px 5px 0 #ffe2cc;
 }
 
 .panelHeader {
@@ -116,18 +74,8 @@
   border-bottom: 1px solid rgba(0, 0, 0, 0.08);
 }
 
-.eyebrow {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  margin: 0;
-  color: #20242d;
-  font-size: 13px;
-  font-weight: 850;
-}
-
 .panelHint {
-  color: #969caa;
+  color: var(--muted-foreground);
   font-size: 11px;
   font-weight: 700;
 }
@@ -157,7 +105,7 @@
   display: grid;
   place-items: center;
   border-radius: 10px;
-  background: #f9fafb;
+  background: var(--muted);
   overflow: hidden;
 }
 
@@ -170,7 +118,7 @@
 }
 
 .itemImage span {
-  color: #6b7280;
+  color: var(--muted-foreground);
   font-size: 18px;
   font-weight: 900;
 }
@@ -184,7 +132,7 @@
 
 .itemInfo strong {
   overflow: hidden;
-  color: #171b24;
+  color: var(--foreground);
   font-size: 13px;
   font-weight: 800;
   text-overflow: ellipsis;
@@ -192,7 +140,7 @@
 }
 
 .itemInfo span {
-  color: #969caa;
+  color: var(--muted-foreground);
   font-size: 11px;
   font-weight: 650;
 }
@@ -203,29 +151,6 @@
   gap: 6px;
 }
 
-.ghostButton {
-  border: 1.5px solid #e5e7eb;
-  border-radius: 999px;
-  background: #fff;
-  color: #6b7280;
-  padding: 6px 12px;
-  font-size: 11px;
-  font-weight: 800;
-  white-space: nowrap;
-  cursor: pointer;
-  transition: transform 0.15s ease, opacity 0.15s ease;
-}
-
-.ghostButton:hover:not(:disabled) {
-  transform: translateY(-1px);
-}
-
-.ghostButton:disabled {
-  cursor: not-allowed;
-  opacity: 0.6;
-  transform: none;
-}
-
 .itemQuantity {
   display: flex;
   align-items: center;
@@ -234,44 +159,26 @@
 }
 
 .quantityButton {
+  min-height: 0;
   width: 26px;
   height: 26px;
-  display: grid;
-  flex-shrink: 0;
-  place-items: center;
-  border: 1.5px solid #e5e7eb;
-  border-radius: 999px;
-  background: #fff;
-  color: #6b7280;
   padding: 0;
   font-size: 14px;
-  font-weight: 800;
   line-height: 1;
-  cursor: pointer;
-  transition: transform 0.15s ease, opacity 0.15s ease;
-}
-
-.quantityButton:hover:not(:disabled) {
-  transform: translateY(-1px);
-}
-
-.quantityButton:disabled {
-  cursor: not-allowed;
-  opacity: 0.5;
-  transform: none;
 }
 
 .quantityValue {
   min-width: 16px;
   text-align: center;
-  color: #171b24;
+  color: var(--foreground);
   font-size: 13px;
   font-weight: 800;
 }
 
 .removeGiftButton {
-  border-color: #ffc2dc;
-  color: #d1005a;
+  min-height: 0;
+  padding: 6px 12px;
+  font-size: 11px;
 }
 
 .recipientBody,
@@ -289,27 +196,11 @@
 .deliveryTimeInput {
   flex: 1 1 0;
   min-width: 0;
-  box-sizing: border-box;
-  border: 1.5px solid #a9e8ff;
-  border-radius: 10px;
-  background: #f0fbff;
-  padding: 10px 12px;
-  color: #16495c;
-  font: inherit;
-  font-size: 13px;
-  font-weight: 700;
-  outline: none;
-}
-
-.deliveryDateInput:focus,
-.deliveryTimeInput:focus {
-  border-color: #13b9ee;
-  box-shadow: 0 0 0 3px rgba(19, 185, 238, 0.14);
 }
 
 .deliveryError {
   margin: 10px 0 0;
-  color: #ff006d;
+  color: var(--dpmn-pink);
   font-size: 11px;
   font-weight: 700;
 }
@@ -319,14 +210,14 @@
   margin-bottom: 12px;
   padding: 3px;
   border-radius: 999px;
-  background: #eceef2;
+  background: var(--muted);
 }
 
 .recipientTab {
   border: 0;
   border-radius: 999px;
   background: transparent;
-  color: #777e8c;
+  color: var(--muted-foreground);
   padding: 7px 14px;
   font-size: 11px;
   font-weight: 750;
@@ -334,8 +225,8 @@
 }
 
 .recipientTabActive {
-  background: #fff;
-  color: #8b1cf1;
+  background: var(--card);
+  color: var(--dpmn-violet);
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.14);
 }
 
@@ -344,30 +235,15 @@
   display: block;
   width: 100%;
   box-sizing: border-box;
-  border: 1.5px solid #d4a8ff;
-  border-radius: 10px;
-  background: #f8f2ff;
-  padding: 11px 13px;
-  color: #4a2a70;
-  font: inherit;
-  font-size: 13px;
-  font-weight: 700;
-  outline: none;
 }
 
 .recipientCodeInput {
   letter-spacing: 0.1em;
 }
 
-.recipientSelect:focus,
-.recipientCodeInput:focus {
-  border-color: #a236ff;
-  box-shadow: 0 0 0 3px rgba(162, 54, 255, 0.12);
-}
-
 .recipientHint {
   margin: 10px 0 0;
-  color: #a1a6b1;
+  color: var(--muted-foreground);
   font-size: 11px;
   font-weight: 600;
 }
@@ -379,7 +255,7 @@
   padding: 14px 16px;
   border: 0;
   background: transparent;
-  color: #20242d;
+  color: var(--foreground);
   font: inherit;
   font-size: 13px;
   font-weight: 600;
@@ -388,7 +264,7 @@
 }
 
 .messageInput::placeholder {
-  color: #a1a6b1;
+  color: var(--muted-foreground);
 }
 
 .continueBar {
@@ -397,37 +273,9 @@
 
 .continueButton {
   width: 100%;
-  border: 0;
-  border-radius: 12px;
-  background: #9cff00;
-  color: #111111;
-  padding: 15px 18px;
-  font-size: 14px;
-  font-weight: 900;
-  cursor: pointer;
-  transition: transform 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
-}
-
-.continueButton:hover:not(:disabled) {
-  transform: translateY(-2px);
-  box-shadow: 0 10px 20px rgba(156, 255, 0, 0.35);
-}
-
-.continueButton:disabled {
-  cursor: not-allowed;
-  opacity: 0.55;
 }
 
 @media (max-width: 640px) {
-  .main {
-    width: min(100% - 26px, 520px);
-    padding-top: 20px;
-  }
-
-  .title {
-    font-size: 24px;
-  }
-
   .itemRow {
     grid-template-columns: 44px minmax(0, 1fr);
   }
