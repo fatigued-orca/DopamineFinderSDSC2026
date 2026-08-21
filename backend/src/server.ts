@@ -14,7 +14,6 @@ import { friendRoutes } from "./routes/friendRoutes";
 import { giftRoutes } from "./routes/giftRoutes";
 import { productRoutes } from "./routes/productRoutes";
 import { shipmentRoutes } from "./routes/shipmentRoutes";
-import { trainingNoteRoutes } from "./routes/trainingNoteRoutes";
 import { reviewRoutes } from "./routes/reviewRoutes";
 import { wishlistRoutes } from "./routes/wishlistRoutes";
 import { publicWishlistRoutes } from "./routes/publicWishlistRoutes";
@@ -64,7 +63,6 @@ async function startServer(): Promise<void> {
   app.use("/api/orders", orderRoutes);
   app.use("/api/order-claims", orderClaimRoutes);
   app.use("/api/reviews", reviewRoutes);
-  app.use("/api/training-notes", trainingNoteRoutes);
   app.use("/api/shipments", shipmentRoutes);
   app.use("/api/wishlist/public", publicWishlistRoutes);
   app.use("/api/wishlist", wishlistRoutes);

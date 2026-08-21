@@ -55,13 +55,28 @@ Suggested weekly cadence for the current leaderboard logic:
 
 The weekly script is idempotent by design and can be retried safely: stale cohorts are claimed via their `processed` flag and users are only assigned when `currentCohortId` is null.
 
-## Sample API
+## Dev routes
 
-The sample training-notes pathway is mounted at `/api/training-notes`.
+Everything under `/api/dev` is development/debug-only: unauthenticated and
+not meant to reach production. Delete this router (`backend/src/routes/devUserRoutes.ts`
+and its mount in `server.ts`) before deploying, or gate it behind a dev-only
+password/middleware if it needs to stay reachable.
 
-- `GET /api/training-notes` lists notes.
-- `GET /api/training-notes/:noteId` fetches a single note.
-- `POST /api/training-notes` creates a note.
+- `GET /api/dev/users` — lists all users.
+- `GET /api/dev/cohorts` — lists all leaderboard cohorts.
+- `GET /api/dev/shipments` — lists every shipment in the DB.
+- `GET /api/dev/scavenger-hunt/challenges` — dumps all ScavengerHunt documents, including the current challenge's answer.
+- `GET /api/dev/scavenger-hunt/completions` — lists every user's scavenger hunt completions.
+- `DELETE /api/dev/scavenger-hunt/completions/:id` — deletes a completion by ID.
+- `/api/dev/training-notes` — the sample training-notes pathway (see below).
+
+### Sample API
+
+The sample training-notes pathway is mounted at `/api/dev/training-notes`.
+
+- `GET /api/dev/training-notes` lists notes.
+- `GET /api/dev/training-notes/:noteId` fetches a single note.
+- `POST /api/dev/training-notes` creates a note.
 
 Example POST body:
 
