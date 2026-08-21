@@ -1,8 +1,9 @@
 import mongoose, { Types } from 'mongoose';
 import { CardFlipGameModel } from '../models/cardFlipGame';
 import { CardFlipGameCompletionModel } from '../models/cardFlipGameCompletion';
+import { UserModel } from '../models/user';
 import { HttpError } from '../utils/httpError';
-import { addCurrency } from './userCurrencyService';
+import { addCurrency, applyDopumMultiplier, getLevelFromExperience } from './userCurrencyService';
 
 const DEFAULT_REWARD_DOPUM = 500;
 
@@ -94,14 +95,25 @@ export async function playCardFlip(userId: string, selectedIndex: number) {
         return { completion: completedDuringRace, alreadyCompleted: true, currencyBalance: undefined };
       }
 
+      // Higher-level players win more from the same jackpot — the base
+      // rewardDopum (game.rewardDopum) is what's advertised on the game
+      // itself, while what actually gets credited scales with the player's
+      // current level.
+      let awardedDopum = 0;
+      if (won) {
+        const user = await UserModel.findById(userObjectId).select('experience').session(session).exec();
+        if (!user) throw new HttpError(404, 'User not found.');
+        awardedDopum = applyDopumMultiplier(game.rewardDopum, getLevelFromExperience(user.experience || 0));
+      }
+
       const [completion] = await CardFlipGameCompletionModel.create([{
         userId: userObjectId,
         gameId: game._id,
         selectedIndex,
         won,
-        rewardDopum: won ? game.rewardDopum : 0,
+        rewardDopum: awardedDopum,
       }], { session });
-      const currencyBalance = won ? await addCurrency(userId, game.rewardDopum, session) : undefined;
+      const currencyBalance = won ? await addCurrency(userId, awardedDopum, session) : undefined;
 
       return { completion, alreadyCompleted: false, currencyBalance };
     });

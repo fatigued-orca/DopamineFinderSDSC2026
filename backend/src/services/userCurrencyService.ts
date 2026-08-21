@@ -2,12 +2,9 @@ import { UserModel } from '../models/user';
 import { HttpError } from '../utils/httpError';
 import type { ClientSession } from 'mongoose';
 import { recordWeeklyXP } from './leaderboardService';
+import { getLevelFromExperience } from '../utils/leveling';
 
-// Reaching level n requires 100 + 200 + ... + 100 * (n - 1) total XP.
-export function getLevelFromExperience(experience: number): number {
-  const safeExperience = Math.max(0, experience);
-  return Math.floor((1 + Math.sqrt(1 + 0.08 * safeExperience)) / 2);
-}
+export { getLevelFromExperience };
 
 function cumulativeLevelReward(level: number): number {
   return 50 * level * (level - 1);
@@ -17,6 +14,28 @@ export function getDopumRewardForExperienceGain(currentExperience: number, newEx
   const currentLevel = getLevelFromExperience(currentExperience);
   const newLevel = getLevelFromExperience(newExperience);
   return cumulativeLevelReward(newLevel) - cumulativeLevelReward(currentLevel);
+}
+
+const DEFAULT_DOPUM_LEVEL_BONUS_RATE = 0.15;
+
+function getDopumLevelBonusRate(): number {
+  const configured = Number(process.env.DOPUM_LEVEL_BONUS_RATE);
+  return Number.isFinite(configured) && configured >= 0 ? configured : DEFAULT_DOPUM_LEVEL_BONUS_RATE;
+}
+
+// Higher-level players earn more Dopum from the same base reward, but with
+// diminishing returns (sqrt of level rather than level itself) so the bonus
+// keeps growing without running away at high levels. At the default rate, a
+// level-10 player's rewards are multiplied 1.45x (same as the old flat 5%/
+// level curve), but a level-100 player is 2.49x instead of the old 5.95x.
+// Level 1 is always 1x so nobody earns less than the base reward.
+export function getDopumMultiplier(level: number): number {
+  const safeLevel = Number.isFinite(level) && level > 1 ? level : 1;
+  return 1 + getDopumLevelBonusRate() * Math.sqrt(safeLevel - 1);
+}
+
+export function applyDopumMultiplier(baseAmount: number, level: number): number {
+  return Math.round(baseAmount * getDopumMultiplier(level) * 100) / 100;
 }
 
 export async function addCurrency(userId: string, amount: number, session?: ClientSession): Promise<number> {
@@ -29,11 +48,11 @@ export async function addCurrency(userId: string, amount: number, session?: Clie
     { $inc: { currencyBalance: amount } },
     { new: true, session }
   ).exec();
-  
+
   if (!updatedUser) {
     throw new HttpError(404, 'User not found.');
   }
-  
+
   return updatedUser.currencyBalance || 0;
 }
 
@@ -56,7 +75,14 @@ export async function spendCurrency(userId: string, amount: number): Promise<num
   throw new HttpError(409, 'Not enough Dopum to complete checkout.');
 }
 
-export async function addExperience(userId: string, amount: number): Promise<number> {
+export interface ExperienceAward {
+  experience: number;
+  level: number;
+  leveledUp: boolean;
+  levelsGained: number;
+}
+
+export async function addExperience(userId: string, amount: number): Promise<ExperienceAward> {
   // Experience should never be negative
   if (!Number.isFinite(amount) || amount < 0) {
     throw new HttpError(400, 'Experience amount cannot be negative.');
@@ -70,6 +96,7 @@ export async function addExperience(userId: string, amount: number): Promise<num
 
     const currentExperience = user.experience || 0;
     const newExperience = currentExperience + amount;
+    const previousLevel = getLevelFromExperience(currentExperience);
     const dopumReward = getDopumRewardForExperienceGain(currentExperience, newExperience);
     const experienceCondition = currentExperience === 0
       ? { $in: [0, null] }
@@ -85,7 +112,13 @@ export async function addExperience(userId: string, amount: number): Promise<num
 
     if (updatedUser) {
       await recordWeeklyXP(userId, amount);
-      return updatedUser.experience;
+      const level = getLevelFromExperience(updatedUser.experience);
+      return {
+        experience: updatedUser.experience,
+        level,
+        leveledUp: level > previousLevel,
+        levelsGained: level - previousLevel,
+      };
     }
   }
 
@@ -94,20 +127,18 @@ export async function addExperience(userId: string, amount: number): Promise<num
 
 export async function getUserCurrency(userId: string): Promise<number> {
   const user = await UserModel.findById(userId).exec();
-  
+
   if (!user) {
     throw new HttpError(404, 'User not found.');
   }
-  
+
   return user.currencyBalance || 0;
 }
 
 export async function getUserExperience(userId: string): Promise<number> {
-  const user = await UserModel.findById(userId).exec();
-  
+  const user = await UserModel.findById(userId).select('experience').exec();
   if (!user) {
     throw new HttpError(404, 'User not found.');
   }
-  
   return user.experience || 0;
 }

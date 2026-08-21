@@ -9,6 +9,7 @@ export interface LeaderboardEntryView {
   name: string | null;
   avatar: AvatarConfig;
   weeklyXP: number;
+  level: number;
   rank: number;
   zone: LeaderboardZone;
   isCurrentUser: boolean;
@@ -27,6 +28,7 @@ export interface FriendsLeaderboardEntryView {
   name: string | null;
   avatar: AvatarConfig;
   experience: number;
+  level: number;
   rank: number;
   isCurrentUser: boolean;
 }

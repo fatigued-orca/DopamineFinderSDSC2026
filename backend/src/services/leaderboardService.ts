@@ -11,6 +11,7 @@ import type {
 } from "../types/leaderboard";
 import { DEFAULT_AVATAR } from "../data/avatarCatalog";
 import { HttpError } from "../utils/httpError";
+import { getLevelFromExperience } from "../utils/leveling";
 
 // Baseline cohort size. Real cohorts can end up larger than this — see
 // computeCohortTargetSizes — so this is a floor/target, not a hard cap.
@@ -321,6 +322,7 @@ export async function getCohortLeaderboard(userId: string): Promise<LeaderboardC
       name: member.name ?? null,
       avatar: member.avatar ?? { ...DEFAULT_AVATAR },
       weeklyXP: member.weeklyXP || 0,
+      level: getLevelFromExperience(member.experience || 0),
       rank,
       zone: zoneForRank(rank, ranked.length),
       isCurrentUser: member.id === user.id,
@@ -355,6 +357,7 @@ export async function getFriendsLeaderboard(userId: string): Promise<FriendsLead
     name: member.name ?? null,
     avatar: member.avatar ?? { ...DEFAULT_AVATAR },
     experience: member.experience || 0,
+    level: getLevelFromExperience(member.experience || 0),
     rank: index + 1,
     isCurrentUser: member.id === user.id,
   }));
