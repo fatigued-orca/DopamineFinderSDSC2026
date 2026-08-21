@@ -254,7 +254,6 @@ export default function PurchaseHistoryPage() {
 
           <div>
             <h2 className="dpmn-section-title">Looking for something specific?</h2>
-            <h2>Looking for a specific order?</h2>
 
             <p className="dpmn-supporting-text">
               Search by an exact order ID or an item name.
