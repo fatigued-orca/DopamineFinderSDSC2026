@@ -287,6 +287,7 @@ export function FriendsPage() {
                       onBlur={closeFriendPreview} tabIndex={0}
                     >
                       {friend.name ?? "DPMN Friend"}
+                      <span className="dpmn-badge dpmn-badge-violet">Lvl {friend.level}</span>
                     </strong>
 
                     <Link
@@ -319,6 +320,9 @@ export function FriendsPage() {
                         </div>
 
                         <strong className={styles.friendPreviewName}>{friend.name ?? "DPMN Friend"}</strong>
+                        <span className={`dpmn-badge dpmn-badge-violet ${styles.friendPreviewLevelBadge}`}>
+                          Lvl {friend.level}
+                        </span>
                         <span className={styles.friendPreviewDuration}>
                           Friends for{" "}
                           {Math.max(0, Math.floor((Date.now() - new Date(friend.friendedAt).getTime()) / (1000 * 60 * 60 * 24)))}{" "}
