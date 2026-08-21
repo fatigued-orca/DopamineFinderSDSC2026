@@ -19,6 +19,7 @@ interface LeaderboardRow {
   userId: string;
   name: string | null;
   xp: number;
+  level: number;
   rank: number;
   isCurrentUser: boolean;
   avatar: AvatarConfig;
@@ -64,6 +65,7 @@ export function LeaderboardView({ scope }: LeaderboardViewProps) {
               name: entry.name,
               avatar: entry.avatar,
               xp: entry.weeklyXP,
+              level: entry.level,
               rank: entry.rank,
               isCurrentUser: entry.isCurrentUser,
               zone: entry.zone,
@@ -79,6 +81,7 @@ export function LeaderboardView({ scope }: LeaderboardViewProps) {
               name: entry.name,
               avatar: entry.avatar,
               xp: entry.experience,
+              level: entry.level,
               rank: entry.rank,
               isCurrentUser: entry.isCurrentUser,
             })),
@@ -174,6 +177,7 @@ export function LeaderboardView({ scope }: LeaderboardViewProps) {
             </div>
             <strong className={styles.name}>
               {row.name ?? "DPMN User"}
+              <span className="dpmn-badge dpmn-badge-violet">Lvl {row.level}</span>
               {row.isCurrentUser && <span className="dpmn-badge dpmn-badge-pink">You</span>}
             </strong>
             <span className={styles.xp}>{row.xp} XP</span>

@@ -76,6 +76,9 @@ export function OrderClaimPage() {
     setOrderClaims((prev) => prev.map((o) => (o.shipmentId === result.shipmentId ? result : o)));
     setClaimingShipmentId(null);
     showToast(`+${result.xpGained} XP claimed!`);
+    if (result.leveledUp) {
+      showToast(`Level up! You're now level ${result.newLevel}.`);
+    }
   }
 
   function handleClaimError(message: string) {
@@ -88,6 +91,9 @@ export function OrderClaimPage() {
     setIsClaimingAll(false);
     if (result.claims.length > 0) {
       showToast(`+${result.totalXpGained} XP claimed from ${result.claims.length} order${result.claims.length > 1 ? "s" : ""}!`);
+      if (result.leveledUp) {
+        showToast(`Level up! You're now level ${result.newLevel}.`);
+      }
     } else {
       // Can happen if another tab/session already claimed everything since
       // this tab last loaded — reload below brings this tab's stale
