@@ -136,7 +136,7 @@ export function CheckoutPage() {
 
       if (result.userCompletedChallenge) {
         const productName = result.scavengerHuntProductName ?? 'Unknown product';
-        setPendingScavengerHuntToast(`You found today's scavenger hunt item: ${productName}!`);
+        setPendingScavengerHuntToast(`You found today's scavenger hunt item!`);
         console.log(
           `SUCCESS: Checkout response confirmed the daily scavenger hunt target: ${productName}`,
         );    
