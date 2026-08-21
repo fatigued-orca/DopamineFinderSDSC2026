@@ -113,6 +113,7 @@ export default function Profile() {
           .slice(0, 4)
           .map<Purchase>((purchase) => ({
             id: purchase.shipmentId,
+            productId: purchase.productId,
             trackingNumber: purchase.trackingNumber,
             name: purchase.productName,
             imageURL: purchase.productImageURL,
@@ -248,7 +249,13 @@ export default function Profile() {
 
   return (
     <ProfilePageFrame hoverColor={hoveredCardColor}>
-      { avatar && (<ProfileHeader avatar={avatar} onEditAvatar={() => setIsAvatarEditorOpen(true)} />) }
+      { avatar && (
+        <ProfileHeader
+          avatar={avatar}
+          experience={currentUser?.experience ?? 0}
+          onEditAvatar={() => setIsAvatarEditorOpen(true)}
+        />
+      ) }
 
       <section className="profile-top-grid">
         <ProfileInfoCard 

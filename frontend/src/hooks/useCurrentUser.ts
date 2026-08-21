@@ -10,6 +10,7 @@ export interface CurrentUser {
   avatar: AvatarConfig;
   currencyBalance: number;
   experience: number;
+  level: number;
   loginStreak: number;
 }
 

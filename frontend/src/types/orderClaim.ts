@@ -21,9 +21,13 @@ export interface OrderClaimView {
 
 export interface ClaimOrderResult extends OrderClaimView {
   xpGained: number;
+  leveledUp: boolean;
+  newLevel: number;
 }
 
 export interface ClaimAllOrdersResult {
-  claims: ClaimOrderResult[];
+  claims: (OrderClaimView & { xpGained: number })[];
   totalXpGained: number;
+  leveledUp: boolean;
+  newLevel: number | null;
 }

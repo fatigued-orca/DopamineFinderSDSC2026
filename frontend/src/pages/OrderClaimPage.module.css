@@ -180,12 +180,136 @@
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr));
   gap: var(--space-4);
   margin-bottom: var(--space-5);
+  scroll-margin-top: 100px;
 }
 
 .gridItem {
   display: flex;
   flex-direction: column;
   animation: fadeUp 0.3s ease both;
+}
+
+.pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-4);
+  margin-top: var(--space-2);
+  margin-bottom: var(--space-5);
+}
+
+.paginationButton {
+  display: inline-flex;
+  min-width: 6.5rem;
+  height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  padding-inline: var(--space-4);
+  color: var(--dpmn-pink);
+  background: var(--card);
+  border: 1px solid var(--dpmn-pink);
+  border-radius: var(--radius-md);
+  font-family: var(--font-display);
+  font-weight: var(--font-weight-semibold);
+  cursor: pointer;
+  transition:
+    transform var(--transition-fast),
+    box-shadow var(--transition-fast),
+    color var(--transition-standard),
+    background-color var(--transition-standard),
+    opacity var(--transition-fast);
+}
+
+.paginationButton:hover:not(:disabled) {
+  transform: translate(-2px, -2px);
+  box-shadow: 3px 3px 0 #17171a;
+}
+
+.paginationButton:active:not(:disabled) {
+  transform: translate(0, 0);
+  box-shadow: none;
+}
+
+.paginationButton:focus-visible {
+  outline: 3px solid var(--ring);
+  outline-offset: 3px;
+}
+
+.paginationButton:disabled {
+  color: var(--muted-foreground);
+  background: var(--secondary);
+  border-color: var(--border);
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.paginationStatus {
+  min-width: 7rem;
+  color: var(--foreground);
+  font-family: var(--font-display);
+  font-size: 0.9rem;
+  font-weight: var(--font-weight-medium);
+  text-align: center;
+}
+
+.searchCard {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(19rem, 0.9fr);
+  align-items: center;
+  gap: var(--space-6);
+  padding: var(--space-5);
+  margin-top: var(--space-5);
+  background: #eed9ff;
+}
+
+.searchCopy {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.searchCopy h2 {
+  margin-bottom: var(--space-2);
+  font-size: clamp(1.25rem, 2vw, 1.65rem);
+  letter-spacing: -0.02em;
+}
+
+.searchIcon {
+  display: grid;
+  width: 3.5rem;
+  aspect-ratio: 1;
+  flex-shrink: 0;
+  place-items: center;
+  color: var(--dpmn-violet);
+  background: var(--dpmn-violet-soft);
+  border: 1px solid rgb(143 0 255 / 25%);
+  border-radius: 1.25rem 0.75rem 1.25rem 0.75rem;
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  transform: rotate(-3deg);
+}
+
+.searchField {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.searchInput {
+  border-color: rgb(143 0 255 / 40%);
+  border-radius: 999px;
+}
+
+.searchInput:hover {
+  border: 2px solid var(--dpmn-violet);
+}
+
+.searchInput:focus {
+  border-color: var(--dpmn-violet);
+  box-shadow: 0 0 0 3px rgb(143 0 255 / 16%);
 }
 
 @keyframes fadeUp {
@@ -197,6 +321,12 @@
   to {
     opacity: 1;
     transform: translateY(0);
+  }
+}
+
+@media (max-width: 800px) {
+  .searchCard {
+    grid-template-columns: 1fr;
   }
 }
 
@@ -212,5 +342,19 @@
   .headerActions {
     align-items: flex-start;
     width: 100%;
+  }
+
+  .pagination {
+    gap: var(--space-3);
+  }
+
+  .paginationButton {
+    min-width: 5.75rem;
+    padding-inline: var(--space-3);
+  }
+
+  .paginationStatus {
+    min-width: auto;
+    font-size: 0.85rem;
   }
 }

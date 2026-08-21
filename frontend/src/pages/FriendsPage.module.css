@@ -225,6 +225,9 @@
 
 .friendName {
   min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2, 8px);
   cursor: default;
   outline: none;
 }
@@ -302,6 +305,10 @@
   font-family: var(--font-display);
   font-size: 0.9rem;
   font-weight: var(--font-weight-semibold);
+}
+
+.friendPreviewLevelBadge {
+  margin-top: 3px;
 }
 
 .friendPreviewDuration {

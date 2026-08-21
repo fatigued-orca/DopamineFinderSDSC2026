@@ -79,7 +79,9 @@ export async function createOrder(userId: string, shippingAddress: Address, item
             hasScavengerHuntTarget: false,
             scavengerHuntProductName: null,
             scavengerHuntProductImageURL: null,
-            userCompletedChallenge: false
+            userCompletedChallenge: false,
+            leveledUp: false,
+            newLevel: null as number | null,
         };
     }
 
@@ -88,6 +90,8 @@ export async function createOrder(userId: string, shippingAddress: Address, item
     let scavengerHuntProductName = null;
     let scavengerHuntProductImageURL = null;
     let userCompletedChallenge = false;
+    let leveledUp = false;
+    let newLevel: number | null = null;
 
     // If the order contains the scavenger hunt target, fetch the product details and record the completion
     if (currentChallenge) {
@@ -98,11 +102,14 @@ export async function createOrder(userId: string, shippingAddress: Address, item
             scavengerHuntProductName = product.name;
             scavengerHuntProductImageURL = product.listingImageURL;
         }
-        
+
         const expReward = currentChallenge.rewardXP;
         // attempt to record the scavenger hunt completion for the user
         console.log(`User ${userId} has checked out scavenger hunt item from challenge ${currentChallenge._id}.`);
-        userCompletedChallenge = await recordScavengerHuntCompletion(userId, currentChallenge._id.toString(), expReward);
+        const completionResult = await recordScavengerHuntCompletion(userId, currentChallenge._id.toString(), expReward);
+        userCompletedChallenge = completionResult.recorded;
+        leveledUp = completionResult.leveledUp;
+        newLevel = completionResult.newLevel;
     }
 
     //return the order summary, shipments, and scavenger hunt details
@@ -112,7 +119,9 @@ export async function createOrder(userId: string, shippingAddress: Address, item
         hasScavengerHuntTarget: !!currentChallenge,
         scavengerHuntProductName,
         scavengerHuntProductImageURL,
-        userCompletedChallenge
+        userCompletedChallenge,
+        leveledUp,
+        newLevel,
     };
 }
 

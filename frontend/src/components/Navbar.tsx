@@ -206,7 +206,7 @@ export function Navbar({ activeItem = "Profile" }: NavbarProps) {
             >
               {user && navbarAvatar ? (
                 <Avatar avatar={navbarAvatar} className={styles.navAvatarRenderer}/>
-                ) : (avatarInitial ?? (<UsersIcon color="currentColor" size={14} />))
+                ) : (avatarInitial ?? (<UsersIcon color="currentColor" size={20} />))
               }
             </button>
 
