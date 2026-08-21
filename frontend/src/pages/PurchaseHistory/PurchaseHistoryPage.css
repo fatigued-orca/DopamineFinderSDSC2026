@@ -999,8 +999,15 @@
   border-bottom: 0;
 }
 
-.gift-row:hover {
+/* Gifts received */
+.dpmn-card-pink .gift-row:hover {
   background: var(--dpmn-pink-soft);
+  transform: translateX(3px);
+}
+
+/* Gifts sent */
+.dpmn-card-gold .gift-row:hover {
+  background: var(--dpmn-gold-soft);
   transform: translateX(3px);
 }
 
