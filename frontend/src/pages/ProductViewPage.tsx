@@ -426,7 +426,7 @@ export function ProductViewPage() {
 									</button>
 									<button
 										type="button"
-										className={`${styles.giftButton} dpmn-button dpmn-button-pill`}
+										className={`${styles.giftButton} dpmn-button dpmn-button-violet dpmn-button-pill`}
 										onClick={handleAddAsGift}
 									>
 										<GiftIcon color="#ffffff" size={16} />
