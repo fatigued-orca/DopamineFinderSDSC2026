@@ -5,6 +5,7 @@ export interface FriendView {
   name: string | null;
   friendedAt: string;
   avatar: AvatarConfig;
+  level: number;
 }
 
 export interface FriendCodeView {
