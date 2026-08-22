@@ -2,6 +2,7 @@ import type { NextFunction, Request, Response } from 'express';
 import { Types } from 'mongoose';
 import { SESSION_COOKIE_NAME, readSessionToken } from '../utils/authSession';
 import { GUEST_COOKIE_NAME, GUEST_MAX_AGE_MS, createGuestToken, readGuestToken } from '../utils/guestSession';
+import { UserModel } from '../models/user';
 
 export interface CartIdentityRequest extends Request {
   userId: string;
@@ -21,16 +22,19 @@ function setGuestCookie(response: Response, guestId: string): void {
 // Unlike requireAuth, this never rejects the request — it resolves a real
 // user id when logged in, otherwise a persistent guest id, so cart/checkout
 // routes work identically for both without a fork in cartController/cartService.
-export function resolveCartIdentity(request: Request, response: Response, next: NextFunction): void {
+export async function resolveCartIdentity(request: Request, response: Response, next: NextFunction): Promise<void> {
   const sessionToken = request.cookies?.[SESSION_COOKIE_NAME];
 
   if (typeof sessionToken === 'string') {
     try {
-      const userId = readSessionToken(sessionToken);
-      (request as CartIdentityRequest).userId = userId;
-      (request as CartIdentityRequest).isGuest = false;
-      next();
-      return;
+      const identity = readSessionToken(sessionToken);
+      const user = await UserModel.findById(identity.userId).select({ sessionVersion: 1 }).lean().exec();
+      if (user && (user.sessionVersion ?? 0) === identity.sessionVersion) {
+        (request as CartIdentityRequest).userId = identity.userId;
+        (request as CartIdentityRequest).isGuest = false;
+        next();
+        return;
+      }
     } catch {
       // Fall through to guest resolution below.
     }

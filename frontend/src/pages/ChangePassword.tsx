@@ -19,7 +19,8 @@ function ChangePassword() {
   const [isChanging, setIsChanging] = useState(false);
   const [hoveredCardColor, setHoveredCardColor] = useState<string | null>(null);
 
-  const handleChangePassword = async () => {
+  const handleChangePassword = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
     const token = searchParams.get("token");
     setMessage("");
     setError("");
@@ -31,6 +32,16 @@ function ChangePassword() {
 
     if (password !== confirmPassword) {
       setError("Passwords do not match.");
+      return;
+    }
+
+    if (password.length < 8 || password.length > 128) {
+      setError("Password must be between 8 and 128 characters.");
+      return;
+    }
+
+    if (!/[A-Za-z]/.test(password) || !/\d/.test(password)) {
+      setError("Password must contain at least one letter and one number.");
       return;
     }
 
@@ -77,12 +88,16 @@ function ChangePassword() {
             <h2 className="dpmn-section-title">Change Password</h2>
             <p className="subtitle dpmn-supporting-text">Choose a new password for your account</p>
 
-            <label className="dpmn-label">New Password</label>
+            <form onSubmit={handleChangePassword}>
+            <label className="dpmn-label" htmlFor="new-password">New Password</label>
             <div className="password-field">
               <input
+                id="new-password"
                 className="dpmn-input"
                 type={showPassword ? "text" : "password"}
                 placeholder="New Password"
+                autoComplete="new-password"
+                required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
               />
@@ -95,12 +110,15 @@ function ChangePassword() {
               </button>
             </div>
 
-            <label className="dpmn-label">Re-enter Password</label>
+            <label className="dpmn-label" htmlFor="confirm-password">Re-enter Password</label>
             <div className="password-field">
               <input
+                id="confirm-password"
                 className="dpmn-input"
                 type={showConfirmPassword ? "text" : "password"}
                 placeholder="Re-enter Password"
+                autoComplete="new-password"
+                required
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
               />
@@ -118,12 +136,12 @@ function ChangePassword() {
 
             <button
               className="dpmn-button dpmn-button-lime"
-              type="button"
-              onClick={handleChangePassword}
+              type="submit"
               disabled={isChanging}
             >
               {isChanging ? "Changing..." : "Change password"}
             </button>
+            </form>
 
             <p className="signup-text">
               Remember your password? <Link to="/login">Login</Link>

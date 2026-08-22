@@ -14,7 +14,8 @@ function ForgotPassword() {
   const [isSending, setIsSending] = useState(false);
   const [hoveredCardColor, setHoveredCardColor] = useState<string | null>(null);
 
-  const handleReset = async () => {
+  const handleReset = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
     setMessage("");
     setError("");
     setIsSending(true);
@@ -56,21 +57,26 @@ function ForgotPassword() {
               Enter your email and we&apos;ll send reset instructions
             </p>
 
-            <label className="dpmn-label">Email</label>
-            <input
-              className="dpmn-input"
-              type="email"
-              placeholder="Email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-            />
+            <form onSubmit={handleReset}>
+              <label className="dpmn-label" htmlFor="reset-email">Email</label>
+              <input
+                id="reset-email"
+                className="dpmn-input"
+                type="email"
+                placeholder="Email"
+                autoComplete="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+              />
 
-            {message && <p className="form-note">{message}</p>}
-            {error && <p className="form-error">{error}</p>}
+              {message && <p className="form-note">{message}</p>}
+              {error && <p className="form-error">{error}</p>}
 
-            <button className="dpmn-button dpmn-button-lime" type="button" onClick={handleReset} disabled={isSending}>
-              {isSending ? "Sending..." : "Send reset link"}
-            </button>
+              <button className="dpmn-button dpmn-button-lime" type="submit" disabled={isSending}>
+                {isSending ? "Sending..." : "Send reset link"}
+              </button>
+            </form>
 
             <p className="signup-text">
               Remember your password? <Link to="/login">Login</Link>
