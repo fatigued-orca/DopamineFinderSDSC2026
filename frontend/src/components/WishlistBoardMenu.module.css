@@ -1,0 +1,65 @@
+.wrap {
+  position: relative;
+}
+
+/* No border/background/padding reset here — every caller supplies real
+   dpmn-button-* classes via toggleClassName for those, and this file is a
+   plain (unlayered) CSS Module, so anything set here would beat app.css's
+   @layer components rules regardless of class order and silently swallow
+   the shared hover look this button is supposed to have. */
+.toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.menu {
+  position: absolute;
+  bottom: calc(100% + var(--space-2));
+  right: 0;
+  z-index: 5;
+  min-width: 160px;
+  background: var(--card);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+  border: 1px solid var(--border);
+  padding: var(--space-1) 0;
+}
+
+.menuLabel {
+  padding: var(--space-2) var(--space-3);
+  font-size: 0.625rem;
+  font-weight: var(--font-weight-semibold);
+  color: var(--muted-foreground);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.menuItem {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  font-size: 0.8125rem;
+  color: var(--foreground);
+  background: none;
+  border: none;
+  cursor: pointer;
+  text-align: left;
+  transition: background-color var(--transition-fast);
+}
+
+.menuItem:hover {
+  background: var(--muted);
+}
+
+.menuItemActive {
+  font-weight: var(--font-weight-semibold);
+}
+
+.menuCheck {
+  margin-left: auto;
+  color: var(--dpmn-pink);
+  font-weight: var(--font-weight-semibold);
+}

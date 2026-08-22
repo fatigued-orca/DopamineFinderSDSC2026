@@ -6,8 +6,11 @@ import { ProductCard } from './components/ProductCard';
 import { LeagueProgression } from './components/LeagueProgression';
 import { LeaderboardView } from './components/LeaderboardView';
 import { LoginRequired } from './components/LoginRequired';
+import { ToastStack, useToast } from './components/Toast';
 import { useCurrentUser } from './hooks/useCurrentUser';
 import { useProducts } from './hooks/useProducts';
+import { useWishlist } from './hooks/useWishlist';
+import { ApiError } from './api/wishlist';
 import { getCurrencyBalance } from './api/currency';
 import { getCohortLeaderboard } from './api/leaderboard';
 import { getCardFlipStatus, type CardFlipStatus } from './api/cardFlip';
@@ -16,6 +19,10 @@ import type { LeaderboardEntryView, LeagueTier } from './types/leaderboard';
 import { DPMNcoloring } from './lib/dpmncoloring';
 import { JoystickIcon, SparklesIcon, UsersIcon, ZapIcon } from './components/icons';
 import styles from './LandingPage.module.css';
+
+function errorMessage(error: unknown): string {
+  return error instanceof ApiError ? error.message : 'Something went wrong. Please try again.';
+}
 
 const TICKER_ITEMS = [
   'Shop everything using Dopums you earn — no card required.',
@@ -61,6 +68,8 @@ export default function LandingPage() {
   const [hoveredColor, setHoveredColor] = useState<string | null>(null);
 
   const { result: productsResult, isLoading: productsLoading } = useProducts({ page: 1, limit: 10 });
+  const { userId: wishlistUserId, boards: wishlistBoards, items: wishlistItems, addItem: addWishlistItem, moveItem: moveWishlistItem } = useWishlist();
+  const { toasts, showToast } = useToast();
 
   // The hero widget needs a few different account-scoped facts at once —
   // fetch them together rather than making the reader wait on one before
@@ -107,6 +116,7 @@ export default function LandingPage() {
 
   return (
     <div className={styles.pageWrapper}>
+      <ToastStack toasts={toasts} />
       <Navbar activeItem="Home" />
 
       {/* Rotating strip of real feature callouts — decorative, but every
@@ -210,20 +220,24 @@ export default function LandingPage() {
               <p className="dpmn-supporting-text">No products yet — check back soon.</p>
             ) : (
               <div className={styles.rail}>
-                {products.map((product, index) => {
-                  const borderColor = CATEGORY_COLORS[index % CATEGORY_COLORS.length];
-                  return (
-                    <div className={styles.railItem} key={product.id}>
-                      <ProductCard
-                        key={product.id}
-                        product={product}
-                        borderColor={borderColor}
-                        rotateClass={`card-${(index % 4) + 1}`}
-                        onHoverChange={(isHovering) => setHoveredColor(isHovering ? borderColor : null)}
-                      />
-                    </div>
-                  );
-                })}
+                {products.map((product) => (
+                  <div className={styles.railItem} key={product.id}>
+                    <ProductCard
+                      product={product}
+                      wishlist={{
+                        boards: wishlistBoards,
+                        wishlistItem: wishlistItems.find((item) => item.productId === product.id),
+                        isLoggedIn: !!wishlistUserId,
+                        onRequireLogin: () => showToast('Log in to save items to your wishlist.'),
+                        onAddToBoard: (boardId) => addWishlistItem(product.id, boardId),
+                        onMoveToBoard: (itemId, boardId) => moveWishlistItem(itemId, boardId),
+                        onAlreadyOnBoard: (name) => showToast(`Already on "${name}"`),
+                        onSaved: (name) => showToast(`Saved to "${name}"`),
+                        onError: (error) => showToast(errorMessage(error)),
+                      }}
+                    />
+                  </div>
+                ))}
               </div>
             )}
           </section>

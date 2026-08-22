@@ -1,4 +1,5 @@
 .card {
+  position: relative;
   display: flex;
   flex-direction: column;
   width: 100%;
@@ -6,7 +7,6 @@
   box-sizing: border-box;
   border: 1px solid rgba(0, 0, 0, 0.1);
   border-radius: 14px;
-  overflow: hidden;
   background: #fff;
   transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
@@ -20,14 +20,58 @@
   box-shadow: 4px 4px 0px #ffdd00;
 }
 
+/* Corners are rounded here, not on .card — .card stays overflow: visible so
+   the wishlist heart's "move to board" popover (anchored bottom-right of the
+   whole card) can float above the card instead of being clipped. */
 .imageWrap {
+  position: relative;
   aspect-ratio: 1 / 1;
+  border-radius: 14px 14px 0 0;
   background: #ffffff;
   display: flex;
   align-items: center;
   justify-content: center;
   overflow: hidden;
   min-width: 0;
+}
+
+.removeOverlay {
+  position: absolute;
+  top: var(--space-2);
+  left: var(--space-2);
+  z-index: 2;
+  width: 28px;
+  height: 28px;
+  border: none;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 85%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color var(--transition-fast);
+}
+
+.removeOverlay:hover {
+  background: #ffffff;
+}
+
+/* Sizing only — the dpmn-button-secondary/dpmn-button-pill classes this is
+   paired with (see ProductCard.tsx) own the actual look and hover state,
+   so this can't set background/border/hover of its own without silently
+   overriding them (unlayered CSS Modules always beat @layer components). */
+.heartToggle {
+  min-height: 0;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+}
+
+.cornerBadge {
+  position: absolute;
+  top: var(--space-2);
+  right: var(--space-2);
+  z-index: 2;
 }
 
 .image {
@@ -69,6 +113,13 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   min-width: 0;
+}
+
+.priceRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
 }
 
 .price {
