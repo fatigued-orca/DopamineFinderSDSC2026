@@ -21,7 +21,7 @@ const productSchema = new Schema<Product>(
             type: String,
             required: true,
             trim: true,
-            maxlength: 120,
+            maxlength: 150,
         },
         description: {
             type: String,
