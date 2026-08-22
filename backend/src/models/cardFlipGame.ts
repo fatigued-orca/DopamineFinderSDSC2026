@@ -1,7 +1,7 @@
 import { Schema, model, type HydratedDocument } from 'mongoose';
 
 export interface CardFlipGame {
-  jackpotIndex: number;
+  jackpotSeed: string;
   rewardDopum: number;
   expiresAt: Date;
   createdAt: Date;
@@ -12,7 +12,7 @@ export type CardFlipGameDocument = HydratedDocument<CardFlipGame>;
 
 const cardFlipGameSchema = new Schema<CardFlipGame>(
   {
-    jackpotIndex: { type: Number, required: true, min: 0, max: 2 },
+    jackpotSeed: { type: String, required: true },
     rewardDopum: { type: Number, required: true, min: 0 },
     expiresAt: { type: Date, required: true },
   },
