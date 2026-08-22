@@ -136,10 +136,11 @@ export function CheckoutPage() {
 
       if (result.userCompletedChallenge) {
         const productName = result.scavengerHuntProductName ?? 'Unknown product';
-        setPendingScavengerHuntToast(`You found today's scavenger hunt item!`);
+        const levelUpSuffix = result.leveledUp ? `\n Level up! You're now level ${result.newLevel}.` : '';
+        setPendingScavengerHuntToast(`You found today's scavenger hunt item: ${productName}!${levelUpSuffix}`);
         console.log(
           `SUCCESS: Checkout response confirmed the daily scavenger hunt target: ${productName}`,
-        );    
+        );
       }
       
       setPlacedOrder(result.order);

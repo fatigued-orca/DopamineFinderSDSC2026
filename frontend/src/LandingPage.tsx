@@ -16,7 +16,6 @@ import type { LeaderboardEntryView, LeagueTier } from './types/leaderboard';
 import { DPMNcoloring } from './lib/dpmncoloring';
 import { JoystickIcon, SparklesIcon, UsersIcon, ZapIcon } from './components/icons';
 import styles from './LandingPage.module.css';
-import { id } from 'date-fns/locale/id';
 
 const TICKER_ITEMS = [
   'Shop everything using Dopums you earn — no card required.',

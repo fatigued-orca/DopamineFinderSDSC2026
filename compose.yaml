@@ -1,0 +1,22 @@
+services:
+  backend:
+    image: dpmn-backend:latest
+    container_name: dpmn-backend
+    env_file:
+      - ./backend/.env
+    expose:
+      - "4000"
+    restart: unless-stopped
+
+  frontend:
+    image: dpmn-frontend:latest
+    container_name: dpmn-frontend
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - /var/www/certbot:/var/www/certbot:ro
+      - /etc/letsencrypt:/etc/letsencrypt:ro
+    depends_on:
+      - backend
+    restart: unless-stopped

@@ -17,7 +17,6 @@ async function run() {
       console.log('Card flip game created successfully!');
       console.log(`Challenge ID: ${cardFlipChallenge._id}`);
       console.log(`Expires At: ${cardFlipChallenge.expiresAt}`);
-      console.log(`Win Index: ${cardFlipChallenge.jackpotIndex}`);
       console.log(`Reward Dopums: ${cardFlipChallenge.rewardDopum}`);
     } else {
       console.log('No card flip game created.');

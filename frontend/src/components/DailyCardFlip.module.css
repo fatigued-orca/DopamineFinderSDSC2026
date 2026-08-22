@@ -34,7 +34,6 @@
 .preview:focus-visible {
   transform:
     translate(var(--card-hover-x), var(--card-hover-y))
-    rotate(var(--card-hover-rotate))
     scale(var(--card-hover-scale));
   box-shadow: 8px 11px 0 #dcb8ff;
   outline: none;
@@ -183,7 +182,7 @@
 
 .card:hover:not(:disabled) .cardInner,
 .card:focus-visible .cardInner {
-  transform: translateY(-7px) rotate(-1deg);
+  transform: translateY(-7px);
 }
 
 .card.flipped .cardInner {
