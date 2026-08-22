@@ -23,6 +23,7 @@ export interface WishlistItemView {
   productDescription?: string;
   productPrice?: number;
   productImageURL?: string;
+  productDepartment?: string;
   createdAt: string;
   updatedAt: string;
 }

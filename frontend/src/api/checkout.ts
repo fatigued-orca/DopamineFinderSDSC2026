@@ -10,6 +10,8 @@ export interface CheckoutResult {
   scavengerHuntProductName?: string;
   scavengerHuntProductImageURL?: string;
   userCompletedChallenge?: boolean;
+  leveledUp?: boolean;
+  newLevel?: number | null;
   currencyBalance: number;
   amountSpent: number;
 }

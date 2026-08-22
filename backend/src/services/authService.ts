@@ -43,6 +43,7 @@ function toUserResponse(user: {
     currencyBalance: user.currencyBalance,
     hasReceivedDopumGrant: user.hasReceivedDopumGrant,
     experience: user.experience,
+    level: getLevelFromExperience(user.experience),
     avatar: user.avatar ?? { ...DEFAULT_AVATAR },
     loginStreak: user.loginStreak,
     lastLoginRewardDate: user.lastLoginRewardDate,

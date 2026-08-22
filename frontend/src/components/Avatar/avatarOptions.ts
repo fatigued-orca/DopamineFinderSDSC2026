@@ -5,7 +5,8 @@ import baseOrange from "../../assets/avatar/base/base-orange.png";
 import basePink from "../../assets/avatar/base/base-pink.png";
 import baseViolet from "../../assets/avatar/base/base-violet.png";
 
-import jeans from "../../assets/avatar/bottom/jeans.png";
+import jeansBlue from "../../assets/avatar/bottom/jeans-blue.png";
+import jeansGrey from "../../assets/avatar/bottom/jeans-grey.png";
 import pantsBlack from "../../assets/avatar/bottom/pants-black.png";
 import pantsGrey from "../../assets/avatar/bottom/pants-grey.png";
 import shorts from "../../assets/avatar/bottom/shorts.png";
@@ -21,18 +22,25 @@ import worryFace from "../../assets/avatar/face/worry.png";
 
 import backHairOne from "../../assets/avatar/hair-back/back-hair-1.png";
 import backHairTwo from "../../assets/avatar/hair-back/back-hair-2.png";
+import backHairThree from "../../assets/avatar/hair-back/back-hair-3.png";
+import backHairFour from "../../assets/avatar/hair-back/back-hair-4.png";
 import backHairEmpty from "../../assets/avatar/hair-back/back-hair-empty.png";
 import frontHairOne from "../../assets/avatar/hair-front/front-hair-1.png";
 import frontHairTwo from "../../assets/avatar/hair-front/front-hair-2.png";
+import frontHairThree from "../../assets/avatar/hair-front/front-hair-3.png";
 
 import creditCard from "../../assets/avatar/item/credit-card.png";
 import dollarBill from "../../assets/avatar/item/dollar-bill.png";
 
+import bomberBrown from "../../assets/avatar/top/bomber-brown.png";
 import dpmnHoodie from "../../assets/avatar/top/DPMN-hoodie.png";
 import dpmnShirt from "../../assets/avatar/top/DPMN-shirt.png";
+import dpmnVarsity from "../../assets/avatar/top/DPMN-varsity-jacket.png";
 import shirtBlack from "../../assets/avatar/top/shirt-black.png";
 import stripedPJTop from "../../assets/avatar/top/striped-pj-top.png";
 import suit from "../../assets/avatar/top/suit.png";
+import tanktopRibbed from "../../assets/avatar/top/tanktop-ribbed.png";
+import tanktopSpag from "../../assets/avatar/top/tanktop-spaghetti.png";
 
 import type { AvatarOption, HairOption, SkinOption } from "../../types/avatar";
 
@@ -93,6 +101,18 @@ export const hairOptions: HairOption[] = [
         label: "Hair 3",
         backImage: backHairEmpty,
         frontImage: frontHairTwo
+    },
+    {
+        id: "hair-4",
+        label: "Hair 4",
+        backImage: backHairThree,
+        frontImage: frontHairThree
+    },
+    {
+        id: "hair-5",
+        label: "Hair 5",
+        backImage: backHairFour,
+        frontImage: null
     }
 ];
 
@@ -141,9 +161,14 @@ export const bottomOptions: AvatarOption[] = [
         image: pantsGrey
     },
     {
-        id: "jeans",
-        label: "Jeans",
-        image: jeans
+        id: "jeans-blue",
+        label: "Blue Jeans",
+        image: jeansBlue
+    },
+    {
+        id: "jeans-grey",
+        label: "Grey Jeans",
+        image: jeansGrey
     },
     {
         id: "shorts",
@@ -164,6 +189,11 @@ export const bottomOptions: AvatarOption[] = [
 
 export const topOptions: AvatarOption[] = [
     {
+        id: "bomber-brown",
+        label: "Brown Bomber Jacket",
+        image: bomberBrown
+    },
+    {
         id: "dpmn-hoodie",
         label: "DPMN Hoodie",
         image: dpmnHoodie
@@ -172,6 +202,11 @@ export const topOptions: AvatarOption[] = [
         id: "dpmn-shirt",
         label: "DPMN Shirt",
         image: dpmnShirt
+    },
+    {
+        id: "dpmn-varsity",
+        label: "DPMN Varsity Jacket",
+        image: dpmnVarsity
     },
     {
         id: "shirt-black",
@@ -187,6 +222,16 @@ export const topOptions: AvatarOption[] = [
         id: "suit",
         label: "Suit",
         image: suit
+    },
+    {
+        id: "tanktop-ribbed",
+        label: "Ribbed Tank Top",
+        image: tanktopRibbed
+    },
+    {
+        id: "tanktop-spaghetti",
+        label: "Spaghetti Strap Tank Top",
+        image: tanktopSpag
     }
 ];
 

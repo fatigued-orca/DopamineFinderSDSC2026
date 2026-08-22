@@ -3,6 +3,8 @@ import { isAxiosError } from "axios";
 import { api } from "../api/axios";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { getSafeRedirect } from "../lib/authRedirect";
+import { BackgroundStickers } from "../components/BackgroundStickers";
+import { DPMNcoloring } from "../lib/dpmncoloring";
 import dpmnLogo from "../assets/dpmn_logo.png";
 import "./Login.css";
 
@@ -14,6 +16,7 @@ function Login() {
     const [showPassword, setShowPassword] = useState(false);
     const [loginError, setLoginError] = useState("");
     const [isLoggingIn, setIsLoggingIn] = useState(false);
+    const [hoveredCardColor, setHoveredCardColor] = useState<string | null>(null);
     const navigate = useNavigate();
     const [searchParams] = useSearchParams();
     const redirectTo = getSafeRedirect(searchParams.get("redirect"));
@@ -56,7 +59,8 @@ function Login() {
       };
 
     return (
-        <main className="login-page">
+        <BackgroundStickers isDark={false} hoverColor={hoveredCardColor}>
+        <main className="login-page login-page--sky">
           <Link className="auth-brand" to="/" aria-label="DPMN home">
             <span className="auth-logo">
               <img src={dpmnLogo} alt="DPMN" />
@@ -65,36 +69,36 @@ function Login() {
 
           <section className="login-shell" aria-label="DPMN login">
             <div className="login-stage">
-              <span className="decor decor-star">✦</span>
-              <span className="decor decor-bolt">ϟ</span>
-              <span className="decor decor-spark">✦</span>
-
-              <div className="login-card">
-                <div className="sparkle">✦</div>
-      
-                <h2>Welcome Back</h2>
-                <p className="subtitle">
+              <div
+                className="login-card dpmn-card dpmn-card-multicolor"
+                onMouseEnter={() => setHoveredCardColor(DPMNcoloring.pink)}
+                onMouseLeave={() => setHoveredCardColor(null)}
+              >
+                <h2 className="dpmn-section-title">Welcome Back</h2>
+                <p className="subtitle dpmn-supporting-text">
                   Log in to your account
                 </p>
-      
-                <label>Email</label>
+
+                <label className="dpmn-label">Email</label>
                 <input
+                  className="dpmn-input"
                   type="email"
                   placeholder="Email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                 />
-      
-                <label>Password</label>
+
+                <label className="dpmn-label">Password</label>
                 <div className="password-field">
                   <input
+                    className="dpmn-input"
                     type={showPassword ? "text" : "password"}
                     placeholder="Password"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                   />
                   <button
-                    className="password-toggle"
+                    className="password-toggle dpmn-button dpmn-button-outline-pink dpmn-button-small"
                     type="button"
                     onClick={() => setShowPassword((isVisible) => !isVisible)}
                   >
@@ -114,11 +118,16 @@ function Login() {
                 </div>
 
                 {loginError && <p className="form-error">{loginError}</p>}
-      
-                <button type="button" onClick={handleLogin} disabled={isLoggingIn}>
+
+                <button
+                  className="dpmn-button dpmn-button-lime"
+                  type="button"
+                  onClick={handleLogin}
+                  disabled={isLoggingIn}
+                >
                   {isLoggingIn ? "Logging in..." : "Login"}
                 </button>
-      
+
                 <p className="signup-text">
                   Don't have an account?{" "}
                   <Link to={redirectTo ? `/register?redirect=${encodeURIComponent(redirectTo)}` : "/register"}>Sign up</Link>
@@ -127,6 +136,7 @@ function Login() {
             </div>
           </section>
         </main>
+        </BackgroundStickers>
       );
   }
   

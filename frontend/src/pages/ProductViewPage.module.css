@@ -23,10 +23,10 @@ body {
 .main {
 	position: relative;
 	z-index: 1;
-	max-width: 1200px;
+	max-width: 1180px;
 	width: 100%;
 	margin: 0 auto;
-	padding: var(--space-6) var(--space-7) var(--space-7);
+	padding: clamp(2rem, 5vw, 4.5rem) var(--space-7) var(--space-7);
 }
 
 .backLink {
@@ -35,7 +35,7 @@ body {
 	align-items: center;
 	gap: var(--space-2);
 	padding: 0;
-	margin-bottom: var(--space-5);
+	margin-top: var(--space-4);
 	color: var(--dpmn-pink);
 	background: transparent;
 	border: 0;
@@ -87,7 +87,6 @@ body {
 	display: flex;
 	align-items: center;
 	justify-content: center;
-	transition: background var(--transition-standard);
 }
 
 .productImage {
@@ -128,7 +127,6 @@ body {
 	display: flex;
 	flex-direction: column;
 	gap: var(--space-4);
-	transition: background var(--transition-standard);
 }
 
 .quantityRow {
@@ -173,57 +171,6 @@ body {
 	margin-left: auto;
 }
 
-.wishlistMenu {
-	position: absolute;
-	bottom: calc(100% + var(--space-2));
-	right: 0;
-	z-index: 5;
-	min-width: 160px;
-	background: var(--card);
-	border-radius: var(--radius-md);
-	box-shadow: var(--shadow-md);
-	border: 1px solid var(--border);
-	padding: var(--space-1) 0;
-}
-
-.wishlistMenuLabel {
-	padding: var(--space-2) var(--space-3);
-	font-size: 0.625rem;
-	font-weight: var(--font-weight-semibold);
-	color: var(--muted-foreground);
-	text-transform: uppercase;
-	letter-spacing: 0.08em;
-}
-
-.wishlistMenuItem {
-	width: 100%;
-	display: flex;
-	align-items: center;
-	gap: var(--space-2);
-	padding: var(--space-2) var(--space-3);
-	font-size: 0.8125rem;
-	color: var(--foreground);
-	background: none;
-	border: none;
-	cursor: pointer;
-	text-align: left;
-	transition: background-color var(--transition-fast);
-}
-
-.wishlistMenuItem:hover {
-	background: var(--muted);
-}
-
-.wishlistMenuItemActive {
-	font-weight: var(--font-weight-semibold);
-}
-
-.wishlistMenuCheck {
-	margin-left: auto;
-	color: var(--dpmn-pink);
-	font-weight: var(--font-weight-semibold);
-}
-
 .buttonRow {
 	display: grid;
 	grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -237,36 +184,13 @@ body {
 	min-height: 0;
 	font-size: 0.95rem;
 	letter-spacing: -0.01em;
-	cursor: pointer;
-	transition: transform 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
-}
-
-.buyButton {
-	background: linear-gradient(135deg, #ff006d, #d1005a);
-	color: #ffffff;
-	box-shadow: 0 14px 24px rgba(255, 0, 109, 0.22);
-}
-
-.cartButton {
-	background: #0a0a0a;
-	color: #ffffff;
-	box-shadow: 0 14px 24px rgba(0, 0, 0, 0.12);
 }
 
 .giftButton {
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
-	gap: 8px;
-	background: linear-gradient(135deg, #a236ff, #7d00f5);
-	color: #ffffff;
-	box-shadow: 0 14px 24px rgba(162, 54, 255, 0.22);
-}
-
-.buyButton:hover,
-.cartButton:hover,
-.giftButton:hover {
-	transform: translateY(-2px);
+	gap: var(--space-2);
 }
 
 .buyButton.wide {
@@ -288,7 +212,6 @@ body {
 	display: flex;
 	flex-direction: column;
 	gap: var(--space-5);
-	transition: background var(--transition-standard);
 }
 
 .department {
@@ -298,6 +221,22 @@ body {
 
 .title {
 	margin: 0;
+	font-size: clamp(1.75rem, 3vw, 2.5rem);
+}
+
+.reviewFormSection {
+	width: 100%;
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-4);
+}
+
+.reviewFormHeader {
+	margin: 0;
+	font-family: var(--font-display);
+	font-size: 1.25rem;
+	font-weight: var(--font-weight-semibold);
+	color: var(--foreground);
 }
 
 .ratingRow {
@@ -335,6 +274,7 @@ body {
 	letter-spacing: 0.14em;
 	text-transform: uppercase;
 	color: var(--muted-foreground);
+	margin-bottom: 7px;
 }
 
 .detailValue {
@@ -545,6 +485,10 @@ body {
 @media (max-width: 1024px) {
 	.main {
 		padding: var(--space-5);
+	}
+
+	.page :global(.dpmn-card-playful:hover) {
+		transform: translate(-2px, -2px);
 	}
 
 	.grid {

@@ -289,7 +289,7 @@ export default function OrderSummaryPage() {
               Payment summary
             </span>
 
-            <h2>Order Total</h2>
+            <h2 className="dpmn-section-title">Order Total</h2>
           </div>
         </div>
 
@@ -340,10 +340,10 @@ function formatDate(date: string): string {
 }
 
 function formatCurrency(value: number): string {
-  return value.toLocaleString("en-US", {
-    style: "currency",
-    currency: "USD",
-  });
+  return `${value.toLocaleString("en-US", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  })} Dopums`;
 }
 
 function formatShipmentStatus(status: string): string {

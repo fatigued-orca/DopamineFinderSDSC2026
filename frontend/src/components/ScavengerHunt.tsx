@@ -137,6 +137,9 @@ export function ScavengerHunt({ onMouseEnter, onMouseLeave }: { onMouseEnter?: (
                   {hint}
                 </p>
               </div>
+              <p className="text-center font-bold">
+                Buy the item to complete the scavenger hunt for 500 XP!
+              </p>
             </>
           )}
         </div>
@@ -164,12 +167,12 @@ export function ScavengerHunt({ onMouseEnter, onMouseLeave }: { onMouseEnter?: (
               className="w-32 h-32 object-contain mb-2"
             />
           ) : null}
-          <p className="font-bold">
+          <p className="font-bold flox flex-col items-center text-center">
             {completedHuntItem}
           </p>
         </div>
         <p className="text-center">
-          Come back tomorrow for the next scavenger hunt!
+          Come back in {timeRemaining?.hours ?? 24} hours, {timeRemaining?.minutes ?? 0} minutes for the next scavenger hunt!
         </p>
       </div>
     </div>

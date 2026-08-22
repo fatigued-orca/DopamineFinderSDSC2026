@@ -1,23 +1,21 @@
 .page {
   min-height: 100vh;
-  background: #f7f8fa;
+  background: var(--background);
   color: #20242d;
   text-align: left;
+  transition: background var(--transition-standard);
 }
 
 .main {
   position: relative;
-  width: min(1200px, calc(100% - 44px));
+  max-width: 1180px;
+  width: 100%;
   margin: 0 auto;
-  padding: 24px 0 68px;
+  padding: clamp(2rem, 5vw, 4.5rem) var(--space-7) var(--space-7);
 }
 
 .title {
-  margin: 0 0 22px;
-  color: #111827;
-  font-size: 25px;
-  font-weight: 850;
-  letter-spacing: -0.03em;
+  margin-bottom: var(--space-5);
 }
 
 .codeGrid,
@@ -39,21 +37,14 @@
 
 .panel {
   overflow: hidden;
-  border: 1.5px solid;
-  border-radius: 15px;
-  background: rgba(255, 255, 255, 0.68);
 }
 
 .codePanel {
   padding: 14px 16px 15px;
-  border-color: #a9e8ff;
-  box-shadow: 4px 5px 0 #d4f2fc;
 }
 
 .addPanel {
   padding: 14px 16px 15px;
-  border-color: #ffcda9;
-  box-shadow: 4px 5px 0 #ffe2cc;
 }
 
 .eyebrow {
@@ -83,13 +74,9 @@
 .friendCodeRow code {
   flex: 1;
   min-width: 0;
-  border: 1.5px dashed #d4a8ff;
-  border-radius: 10px;
-  background: #f8f2ff;
-  color: #7718dc;
+  border-width: 1.5px;
+  border-style: dashed;
   padding: 11px 13px;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 14px;
   font-weight: 850;
   letter-spacing: 0.1em;
 }
@@ -97,26 +84,6 @@
 .copyButton,
 .addForm button {
   flex: 0 0 auto;
-  border: 0;
-  border-radius: 10px;
-  color: #fff;
-  padding: 0 15px;
-  font-size: 12px;
-  font-weight: 800;
-  cursor: pointer;
-}
-
-.copyButton,
-.addForm button,
-.scopeToggle button {
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-}
-
-.copyButton,
-.addForm button {
-  display: inline-flex;
 }
 
 .buttonIcon {
@@ -130,36 +97,14 @@
   stroke-linejoin: round;
 }
 
-.copyButton {
-  background: #f90068;
-}
-
 .addForm input {
   min-width: 0;
   flex: 1;
-  border: 1.5px solid #ffd0ae;
-  border-radius: 10px;
-  background: #f8f8f9;
-  padding: 11px 13px;
-  color: #252a34;
-  font: inherit;
-  font-size: 12px;
-  font-weight: 700;
-  outline: none;
 }
 
 .addForm input:focus {
-  border-color: #ff7d00;
-  box-shadow: 0 0 0 3px rgba(255, 125, 0, 0.12);
-}
-
-.addForm button {
-  background: #ff7900;
-}
-
-.copyButton:hover,
-.addForm button:hover {
-  filter: brightness(0.94);
+  border-color: var(--dpmn-orange);
+  box-shadow: 0 0 0 3px rgb(255 125 0 / 12%);
 }
 
 .formMessage {
@@ -169,16 +114,9 @@
   font-weight: 700;
 }
 
-.activityPanel {
-  border-color: #d8a3ff;
-  box-shadow: 4px 5px 0 #e7c8fb;
-}
-
 .friendsPanel {
   position: relative;
   overflow: visible;
-  border-color: #ffb2cd;
-  box-shadow: 4px 5px 0 #ffd1df;
 }
 
 .panelHeader {
@@ -231,8 +169,6 @@
   align-items: center;
   justify-content: center;
   border-radius: 50%;
-  background: #e3f7ff;
-  color: #25bdf0;
 }
 
 .activityIcon .buttonIcon {
@@ -258,15 +194,17 @@
   font-weight: 650;
 }
 
+/* dpmn-badge's own min-height/padding are overridden below to keep this a
+   small circle rather than its default pill shape; the !important on color
+   is needed because .panelHeader > span (above) has higher specificity and
+   would otherwise win over this plain class selector. */
 .count {
   min-width: 20px;
   height: 20px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+  min-height: 20px;
+  padding: 0;
   border-radius: 50%;
-  background: #ffe9f1;
-  color: #ff287d !important;
+  color: var(--dpmn-pink) !important;
 }
 
 .friendList li {
@@ -287,6 +225,9 @@
 
 .friendName {
   min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2, 8px);
   cursor: default;
   outline: none;
 }
@@ -366,6 +307,10 @@
   font-weight: var(--font-weight-semibold);
 }
 
+.friendPreviewLevelBadge {
+  margin-top: 3px;
+}
+
 .friendPreviewDuration {
   display: block;
   margin-top: 3px;
@@ -413,21 +358,8 @@
   transform: translateX(-50%);
 }
 
-.wishlistButton {
-  border: 1px solid #ffbfd5;
-  border-radius: 999px;
-  background: #fff3f7;
-  color: #f72578;
-  padding: 5px 10px;
-  font-size: 10px;
-  font-weight: 800;
-  text-decoration: none;
-}
-
 .leaderboardPanel {
   min-height: 440px;
-  border-color: #f5dc70;
-  box-shadow: 4px 5px 0 #fff2b8;
 }
 
 .leaderboardPanel .panelHeader {
@@ -438,7 +370,7 @@
   display: flex;
   padding: 3px;
   border-radius: 999px;
-  background: #eceef2;
+  background: var(--muted);
 }
 
 .scopeToggle button {
@@ -455,7 +387,7 @@
 
 .scopeToggle .activeScope {
   background: #fff;
-  color: #8b1cf1;
+  color: var(--dpmn-violet);
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.14);
 }
 
@@ -485,8 +417,8 @@
 
 @media (max-width: 640px) {
   .main {
-    width: min(100% - 26px, 520px);
-    padding-top: 20px;
+    width: 100%;
+    padding: var(--space-5) var(--space-4) var(--space-7);
   }
 
   .codeGrid {

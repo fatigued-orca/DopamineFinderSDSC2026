@@ -19,9 +19,10 @@
 }
 
 .profile-page {
-  width: min(calc(100% - 3rem), 1180px);
-  margin-inline: auto;
-  padding-block: clamp(2rem, 5vw, 4.5rem);
+  max-width: 1180px;
+  width: 100%;
+  margin: 0 auto;
+  padding: clamp(2rem, 5vw, 4.5rem) var(--space-7) var(--space-7);
 }
 
 .profile-title-row {
@@ -97,6 +98,11 @@
   transform: rotate(-3deg);
 } */
 
+.avatar-header-wrap {
+  position: relative;
+  flex-shrink: 0;
+}
+
 .avatar-header {
   position: relative;
   width: clamp(4.5rem, 8vw, 6.75rem);
@@ -109,6 +115,70 @@
   box-shadow:6px 6px 0 var(--dpmn-lime), 10px 10px 0 var(--dpmn-blue);
 
   transform: rotate(-3deg);
+}
+
+.profile-level-badge {
+  position: absolute;
+  right: -10px;
+  bottom: -6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 1.75rem;
+  padding: 0 0.55rem;
+  white-space: nowrap;
+  background: var(--dpmn-violet);
+  color: #ffffff;
+  border: 2px solid #ffffff;
+  border-radius: 999px;
+  font-family: var(--font-display);
+  font-size: 0.78rem;
+  font-weight: var(--font-weight-bold);
+  line-height: 1;
+  box-shadow: 0 2px 0 rgb(0 0 0 / 15%);
+  cursor: default;
+}
+
+.profile-level-tooltip {
+  position: absolute;
+  bottom: calc(100% + 10px);
+  left: 50%;
+  min-width: 150px;
+  padding: 8px 12px;
+  background: #1a1a1a;
+  color: #ffffff;
+  border: none;
+  border-radius: 10px;
+  font-family: var(--font-body, inherit);
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.4;
+  text-align: center;
+  white-space: normal;
+  box-shadow: 0 12px 28px -8px rgb(0 0 0 / 35%);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateX(-50%) translateY(-4px);
+  transition: opacity 0.15s ease, transform 0.15s ease, visibility 0.15s;
+  pointer-events: none;
+  z-index: 20;
+}
+
+.profile-level-tooltip::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  border: 6px solid transparent;
+  border-top-color: #1a1a1a;
+}
+
+.profile-level-badge:hover .profile-level-tooltip,
+.profile-level-badge:focus-visible .profile-level-tooltip {
+  opacity: 1;
+  visibility: visible;
+  transform: translateX(-50%) translateY(0);
 }
 
 .profile-header-avatar {
@@ -144,7 +214,7 @@
 
 .profile-top-grid {
   display: grid;
-  grid-template-columns: minmax(17rem, 0.75fr) minmax(0, 1.65fr);
+  grid-template-columns: minmax(25rem, 0.75fr) minmax(0, 1.65fr);
   gap: var(--space-6);
   align-items: stretch;
   margin-bottom: var(--space-6);
@@ -525,6 +595,29 @@
 
 .purchase-empty-state h3 {
   margin-top: var(--space-3);
+}
+
+.purchase-product-link {
+  padding: 0;
+  background: transparent;
+  border: 0;
+  font: inherit;
+  font-weight: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.purchase-product-link:hover {
+  color: var(--dpmn-pink);
+  text-decoration: underline;
+  text-decoration-thickness: 0.1em;
+  text-underline-offset: 0.18em;
+}
+
+.purchase-product-link:focus-visible {
+  outline: 3px solid var(--ring);
+  outline-offset: 3px;
+  border-radius: var(--radius-sm);
 }
 
 .profile-message {

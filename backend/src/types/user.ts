@@ -19,6 +19,7 @@ export interface RegisterUserInput {
     currencyBalance: number;
     hasReceivedDopumGrant: boolean;
     experience: number;
+    level: number;
     avatar: AvatarConfig;
     loginStreak: number;
     lastLoginRewardDate?: string;

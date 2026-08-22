@@ -2,6 +2,7 @@ import { useNavigate } from "react-router-dom";
 
 export type Purchase = {
   id: string;
+  productId: string;
   trackingNumber: string;
   name: string;
   imageURL?: string;
@@ -111,7 +112,15 @@ export default function PurchaseHistory({ purchases, onHoverChange }: PurchaseHi
               </div>
 
               <div className="purchase-details">
-                <h3>{purchase.name}</h3>
+                <h3>
+                  <button
+                    type="button"
+                    className="purchase-product-link"
+                    onClick={() => navigate(`/product/${purchase.productId}`)}
+                  >
+                    {purchase.name}
+                  </button>
+                </h3>
                 <p>
                   {purchase.date}
                   <span aria-hidden="true"> · </span>
@@ -127,9 +136,10 @@ export default function PurchaseHistory({ purchases, onHoverChange }: PurchaseHi
               <div className="purchase-actions">
                 <strong>
                   {purchase.price.toLocaleString("en-US", {
-                    style: "currency",
-                    currency: "USD",
-                  })}
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2,
+                  })}{" "}
+                  Dopums
                 </strong>
 
                 <button

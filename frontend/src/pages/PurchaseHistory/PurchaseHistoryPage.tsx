@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Navbar } from "../../components/Navbar";
 import { BackgroundStickers } from "../../components/BackgroundStickers";
+import { GiftIcon } from "../../components/icons";
 import { listReceivedGifts, listSentGifts } from "../../api/gift";
 import type { GiftView } from "../../types/gift";
 import type { PurchaseHistoryOrder, PurchaseHistoryResponse } from "../../types/purchaseHistory";
@@ -170,7 +171,7 @@ export default function PurchaseHistoryPage() {
   if (isUserLoading) {
     return (
         <PurchaseHistoryPageFrame>
-            <div className="purchase-access-message">
+            <div className="purchase-access-message dpmn-card dpmn-card-multicolor">
                 Checking your purchase history...
             </div>
         </PurchaseHistoryPageFrame>
@@ -189,26 +190,9 @@ export default function PurchaseHistoryPage() {
   }
 
   if (isLoading) {
-    // return (
-    //   <PurchaseHistoryPageFrame hoverColor={hoveredCardColor}>
-    //     <div className="purchase-page-message-wrapper">
-    //       <section className="purchase-page-message dpmn-card dpmn-card-multicolor">
-    //         <span className="purchase-message-icon" aria-hidden="true">
-    //           ✦
-    //         </span>
-
-    //         <h1 className="dpmn-page-title">Loading purchase history</h1>
-
-    //         <p className="dpmn-supporting-text">
-    //           Gathering your previous orders...
-    //         </p>
-    //       </section>
-    //     </div>
-    //   </PurchaseHistoryPageFrame>
-    // );
     return (
         <PurchaseHistoryPageFrame>
-            <div className="purchase-access-message">
+            <div className="purchase-access-message dpmn-card dpmn-card-multicolor">
                 Gathering your previous orders...
             </div>
         </PurchaseHistoryPageFrame>
@@ -216,24 +200,9 @@ export default function PurchaseHistoryPage() {
   }
 
   if (error) {
-    // return (
-    //   <PurchaseHistoryPageFrame hoverColor={hoveredCardColor}>
-    //     <div className="purchase-page-message-wrapper">
-    //       <section className="purchase-page-message dpmn-card dpmn-card-pink">
-    //         <span className="purchase-message-icon purchase-message-icon-error" aria-hidden="true">
-    //           !
-    //         </span>
-
-    //         <h1 className="dpmn-page-title">Purchase history unavailable</h1>
-
-    //         <p className="dpmn-supporting-text">{error}</p>
-    //       </section>
-    //     </div>
-    //   </PurchaseHistoryPageFrame>
-    // );
     return (
         <PurchaseHistoryPageFrame>
-            <div className="profile-access-message">
+            <div className="purchase-access-message dpmn-card dpmn-card-multicolor">
                 <span aria-hidden="true">?</span>
                 <h4>No purchase history</h4>
                 <p className="dpmn-supporting-text">Purchase history data is currently unavailable.</p>
@@ -284,7 +253,7 @@ export default function PurchaseHistoryPage() {
           </span>
 
           <div>
-            <h2>Looking for something specific?</h2>
+            <h2 className="dpmn-section-title">Looking for something specific?</h2>
 
             <p className="dpmn-supporting-text">
               Search by an exact order ID or an item name.
@@ -430,7 +399,10 @@ export default function PurchaseHistoryPage() {
       )}
 
       {giftsReceived.length > 0 && (
-        <section className="gifts-panel-card dpmn-card dpmn-card-pink dpmn-card-playful card-2 scale-small">
+        <section className="gifts-panel-card dpmn-card dpmn-card-pink dpmn-card-playful card-2 scale-small"
+          onMouseEnter={() => setHoveredCardColor(DPMNcoloring.pink)}
+          onMouseLeave={() => setHoveredCardColor(null)}
+        >
           <header className="orders-card-heading">
             <div>
               <span className="dpmn-eyebrow dpmn-eyebrow-pink">Surprises</span>
@@ -461,7 +433,10 @@ export default function PurchaseHistoryPage() {
       )}
 
       {giftsSent.length > 0 && (
-        <section className="gifts-panel-card dpmn-card dpmn-card-gold dpmn-card-playful card-1 scale-small">
+        <section className="gifts-panel-card dpmn-card dpmn-card-gold dpmn-card-playful card-1 scale-small"
+          onMouseEnter={() => setHoveredCardColor(DPMNcoloring.gold)}
+          onMouseLeave={() => setHoveredCardColor(null)}
+        >
           <header className="orders-card-heading">
             <div>
               <span className="dpmn-eyebrow dpmn-eyebrow-gold">Given away</span>
@@ -515,7 +490,7 @@ function PaginationNav({
     <nav className="history-pagination" aria-label={ariaLabel}>
       <button
         type="button"
-        className="pagination-button pagination-navigation-button"
+        className="pagination-button pagination-navigation-button dpmn-button dpmn-button-outline-pink"
         disabled={currentPage === 1}
         onClick={onPrevious}
       >
@@ -532,7 +507,7 @@ function PaginationNav({
 
       <button
         type="button"
-        className="pagination-button pagination-navigation-button"
+        className="pagination-button pagination-navigation-button dpmn-button dpmn-button-outline-pink"
         disabled={currentPage === totalPages}
         onClick={onNext}
       >
@@ -624,7 +599,7 @@ function GiftRow({ gift, direction }: { gift: GiftView; direction: "received" | 
       <div className="gift-row-info">
         <div className="gift-row-badges">
           <span className="dpmn-badge dpmn-badge-pink gift-row-label" aria-hidden="true">
-            🎁 Gift
+            <GiftIcon color="#a60047" size={12} /> Gift
           </span>
           {direction === "sent" && <GiftStatusBadge status={gift.status} />}
           {direction === "received" && gift.deliveryStatus && (

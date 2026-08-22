@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import {
   getUserCurrencyBalance,
-  getUserExperiencePoints
+  getUserExperiencePoints,
 } from '../controllers/userCurrencyController';
 import { requireAuth } from '../middleware/requireAuth';
 

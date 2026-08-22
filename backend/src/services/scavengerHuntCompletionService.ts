@@ -37,8 +37,19 @@ export async function getActiveScavengerHuntCompletionForUser(userId: string) {
   return await scavengerHuntCompletionModel.findById(completion._id)
 }
 
-// Record a scavenger hunt completion for a user. false if completion exists already
-export async function recordScavengerHuntCompletion(userId: string, challengeId: string, expReward: number) {
+export interface ScavengerHuntCompletionResult {
+  recorded: boolean;
+  leveledUp: boolean;
+  newLevel: number | null;
+}
+
+// Record a scavenger hunt completion for a user. recorded: false if the
+// completion already existed, or if something went wrong.
+export async function recordScavengerHuntCompletion(
+  userId: string,
+  challengeId: string,
+  expReward: number,
+): Promise<ScavengerHuntCompletionResult> {
   try {
     // Check if user has already completed this challenge
     const existingCompletion = await scavengerHuntCompletionModel.findOne({
@@ -48,7 +59,7 @@ export async function recordScavengerHuntCompletion(userId: string, challengeId:
 
     if (existingCompletion) {
       // User has already completed this challenge, don't duplicate
-      return false;
+      return { recorded: false, leveledUp: false, newLevel: null };
     }
 
     // Create new completion record
@@ -57,12 +68,11 @@ export async function recordScavengerHuntCompletion(userId: string, challengeId:
       ScavengerHuntId: new Types.ObjectId(challengeId)
     });
 
-    await addExperience(userId, expReward); // Add 100 XP to the user for completing the scavenger hunt challenge
+    const xpAward = await addExperience(userId, expReward);
 
-    //true return means the completion is not a duplicate and was successfully recorded
-    return true;
+    return { recorded: true, leveledUp: xpAward.leveledUp, newLevel: xpAward.level };
   } catch (error) {
     console.error('Error recording scavenger hunt completion:', error);
-    return false;
+    return { recorded: false, leveledUp: false, newLevel: null };
   }
 }

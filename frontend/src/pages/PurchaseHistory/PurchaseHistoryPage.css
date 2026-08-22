@@ -20,9 +20,10 @@
 
 .purchase-history-page,
 .order-summary-page {
-  width: min(calc(100% - 3rem), 1180px);
-  margin-inline: auto;
-  padding-block: clamp(2rem, 5vw, 4.5rem);
+  max-width: 1180px;
+  width: 100%;
+  margin: 0 auto;
+  padding: clamp(2rem, 5vw, 4.5rem) var(--space-7) var(--space-7);
   color: var(--foreground);
 }
 
@@ -40,10 +41,6 @@
   margin: 90px auto 0;
   padding: 40px 30px;
   color: #777e8c;
-  background: rgb(255 255 255 / 94%);
-  border: 1.5px solid #d8a3ff;
-  border-radius: 18px;
-  box-shadow: 5px 6px 0 #e7c8fb;
   font-size: 16px;
   text-align: center;
 }
@@ -454,48 +451,7 @@
 }
 
 .pagination-button {
-  display: inline-flex;
   min-width: 6.5rem;
-  height: 2.75rem;
-  align-items: center;
-  justify-content: center;
-  padding-inline: var(--space-4);
-  color: var(--dpmn-pink);
-  background: var(--card);
-  border: 1px solid var(--dpmn-pink);
-  border-radius: var(--radius-md);
-  font-family: var(--font-display);
-  font-weight: var(--font-weight-semibold);
-  cursor: pointer;
-  transition:
-    transform var(--transition-fast),
-    box-shadow var(--transition-fast),
-    color var(--transition-standard),
-    background-color var(--transition-standard),
-    opacity var(--transition-fast);
-}
-
-.pagination-button:hover:not(:disabled) {
-  transform: translate(-2px, -2px);
-  box-shadow: 3px 3px 0 #17171a;
-}
-
-.pagination-button:active:not(:disabled) {
-  transform: translate(0, 0);
-  box-shadow: none;
-}
-
-.pagination-button:focus-visible {
-  outline: 3px solid var(--ring);
-  outline-offset: 3px;
-}
-
-.pagination-button:disabled {
-  color: var(--muted-foreground);
-  background: var(--secondary);
-  border-color: var(--border);
-  opacity: 0.55;
-  cursor: not-allowed;
 }
 
 .pagination-page-status {
@@ -521,9 +477,6 @@
   flex-direction: column;
   gap: var(--space-2);
   padding: var(--space-4);
-  background: #eed9ff;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
 }
 
 .order-summary-metadata span {
@@ -999,8 +952,15 @@
   border-bottom: 0;
 }
 
-.gift-row:hover {
+/* Gifts received */
+.dpmn-card-pink .gift-row:hover {
   background: var(--dpmn-pink-soft);
+  transform: translateX(3px);
+}
+
+/* Gifts sent */
+.dpmn-card-gold .gift-row:hover {
+  background: var(--dpmn-gold-soft);
   transform: translateX(3px);
 }
 
