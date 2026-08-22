@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { getCart } from "../api/cart";
 import styles from "./Navbar.module.css";
-import { CartIcon, CloseIcon, HeartIcon, HomeIcon, JoystickIcon, MenuIcon, UsersIcon } from "./icons";
+import { CartIcon, CloseIcon, FireIcon, HeartIcon, HomeIcon, IdCardIcon, JoystickIcon, MenuIcon, UsersIcon } from "./icons";
 import { useCurrentUser } from "../hooks/useCurrentUser";
 import dpmnLogo from "../assets/dpmn_logo.png";
 import { subscribeToCartCount } from "../lib/cartEvents";
@@ -175,9 +175,9 @@ export function Navbar({ activeItem = "Profile" }: NavbarProps) {
           aria-expanded={isMobileMenuOpen}
         >
           {isMobileMenuOpen ? (
-            <CloseIcon color="currentColor" size={20} />
+            <CloseIcon color="currentColor" size={14} />
           ) : (
-            <MenuIcon color="currentColor" size={20} />
+            <MenuIcon color="currentColor" size={14} />
           )}
         </button>
 
@@ -185,13 +185,13 @@ export function Navbar({ activeItem = "Profile" }: NavbarProps) {
           {user && dopumBalance !== null && (
             <div className={styles.playerStats}>
               <div className={styles.dopumBalance} aria-label={`${dopumBalance.toFixed(2)} Dopum available`}>
-                {dopumBalance.toFixed(2)} Dopum
+                {dopumBalance.toFixed(2)} Dopums
               </div>
               <div
                 className={styles.streakBadge}
                 aria-label={`${Math.max(0, user.loginStreak)}-day login streak`}
               >
-                <span aria-hidden="true">🔥</span>
+                <FireIcon color="currentColor" size={14} />
                 {Math.max(0, user.loginStreak)}
               </div>
             </div>
@@ -279,11 +279,11 @@ function NavItem({
     <>
       {label === "Home" && <HomeIcon color="currentColor" size={14} />}
       {label === "Cart" && <CartIcon color="currentColor" size={14} />}
-      {label === "Profile" && <UsersIcon color="currentColor" size={14} />}
+      {label === "Profile" && <IdCardIcon color="currentColor" size={18} />}
       {label === "Wishlist" && <HeartIcon color="currentColor" size={14} />}
       {label === "Friends" && <UsersIcon color="currentColor" size={14} />}
       {label === "Games" && <JoystickIcon color="currentColor" size={14} />}
-      {label}
+      <span className={styles.navItemLabel}>{label}</span>
       {label === "Cart" && cartCount > 0 && (
         <span className={styles.cartCount} aria-label={`${cartCount} items in cart`}>
           {cartCount > 99 ? "99+" : cartCount}

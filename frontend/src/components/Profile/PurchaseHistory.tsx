@@ -136,9 +136,10 @@ export default function PurchaseHistory({ purchases, onHoverChange }: PurchaseHi
               <div className="purchase-actions">
                 <strong>
                   {purchase.price.toLocaleString("en-US", {
-                    style: "currency",
-                    currency: "USD",
-                  })}
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2,
+                  })}{" "}
+                  Dopums
                 </strong>
 
                 <button

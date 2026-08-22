@@ -386,7 +386,7 @@ function HeroRunCard({ data, isLoading, onFlip }: { data: HeroData; isLoading: b
         <>
           <div className={styles.heroStats}>
             <div className={styles.heroStat} style={{ background: 'var(--dpmn-gold-soft)' }}>
-              <span className={styles.heroStatValue}>${(currencyBalance ?? 0).toLocaleString()}</span>
+              <span className={styles.heroStatValue}>{(currencyBalance ?? 0).toLocaleString()}</span>
               <span className={styles.heroStatLabel}>Dopums</span>
             </div>
             <div className={styles.heroStat} style={{ background: 'var(--dpmn-blue-soft)' }}>

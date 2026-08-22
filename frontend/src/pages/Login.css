@@ -1,14 +1,35 @@
+/* Column flex (not the old absolutely-positioned logo over a centered grid)
+   so the logo occupies a real row above the card — on short/narrow
+   viewports the centered card could otherwise grow up into the same
+   corner the logo floated over and overlap it. */
 .login-page {
   min-height: 100svh;
   width: 100vw;
   position: relative;
-  display: grid;
-  place-items: center;
+  display: flex;
+  flex-direction: column;
   box-sizing: border-box;
   margin-left: calc(50% - 50vw);
-  padding: 32px;
-  background-color: #fbfbfb;
-  color: #141414;
+  padding: var(--space-6);
+  background-color: var(--background);
+  color: var(--foreground);
+}
+
+/* Pages that wrap this in <BackgroundStickers> (Login, LoggedIn) let its sky
+   layer show through instead of this page's own flat background, and rely
+   on its animated cloud/sticker layer instead of the static ✦/ϟ/✿ sigils
+   below — those stay for the other auth pages, which don't use BackgroundStickers. */
+.login-page.login-page--sky {
+  background-color: transparent;
+}
+
+.login-page--sky::before,
+.login-page--sky::after,
+.login-page--sky .login-shell::before,
+.login-page--sky .login-shell::after,
+.login-page--sky .login-stage::before,
+.login-page--sky .login-stage::after {
+  content: none;
 }
 
 .login-page::before,
@@ -24,27 +45,8 @@
   pointer-events: none;
 }
 
-.login-page::before {
-  content: "ϟ";
-  top: 21%;
-  left: 3%;
-  color: #ffe04f;
-  font-size: 44px;
-  transform: rotate(8deg);
-}
-
-.login-page::after {
-  content: "✦";
-  right: 5%;
-  bottom: 24%;
-  color: #ef3d83;
-  font-size: 40px;
-}
-
 .auth-brand {
-  position: absolute;
-  top: 28px;
-  left: 32px;
+  align-self: flex-start;
   z-index: 2;
   display: inline-flex;
   align-items: center;
@@ -58,7 +60,7 @@
 
 .auth-logo {
   width: 150px;
-  height: 150px;
+  height: 50px;
   display: inline-grid;
   place-items: center;
   box-sizing: border-box;
@@ -73,26 +75,15 @@
 
 .login-shell {
   width: min(100%, 1040px);
-  min-height: calc(100svh - 64px);
+  flex: 1;
+  margin-inline: auto;
   position: relative;
   display: grid;
-  place-items: center;
-}
-
-.login-shell::before {
-  content: "✦";
-  top: 12%;
-  left: 12%;
-  color: #ef3d83;
-  font-size: 34px;
-}
-
-.login-shell::after {
-  content: "✿";
-  right: 8%;
-  top: 23%;
-  color: #9747ff;
-  font-size: 38px;
+  justify-items: center;
+  /* start, not center — .login-shell fills all the remaining vertical space
+     below the logo, so centering here put the card in the middle of the
+     whole viewport instead of just below the logo. */
+  align-items: start;
 }
 
 .login-stage {
@@ -100,25 +91,8 @@
   display: grid;
   place-items: center;
   min-height: 0;
-  padding: 64px 28px;
+  padding: 28px 28px;
   box-sizing: border-box;
-}
-
-.login-stage::before {
-  content: "✦";
-  left: -14%;
-  bottom: 18%;
-  color: #9cff00;
-  font-size: 32px;
-}
-
-.login-stage::after {
-  content: "ϟ";
-  right: -18%;
-  top: 9%;
-  color: #55c8ff;
-  font-size: 42px;
-  transform: rotate(8deg);
 }
 
 .login-card {
@@ -128,36 +102,22 @@
   box-sizing: border-box;
   padding: 52px 44px 42px;
   text-align: left;
-  background: #ffffff;
-  border: 2px solid #bcecff;
-  border-right: 5px solid #ff9bd1;
-  border-bottom: 5px solid #ffdf35;
-  border-radius: 16px;
-  box-shadow: 0 12px 26px rgba(13, 13, 18, 0.07);
 }
 
 .login-card h2 {
   margin: 0;
   text-align: center;
-  color: #151515;
-  font-size: 34px;
-  line-height: 1.05;
-  font-weight: 800;
 }
 
 .subtitle {
   margin: 12px 0 36px;
   text-align: center;
-  color: #858585;
   font-size: 17px;
 }
 
 .login-card label {
   display: block;
   margin: 0 0 9px;
-  color: #555555;
-  font-size: 15px;
-  font-weight: 800;
 }
 
 .login-card input {
@@ -166,22 +126,15 @@
   display: block;
   box-sizing: border-box;
   margin: 0 0 24px;
-  padding: 0 17px;
-  border: 2px solid #e4e4e4;
-  border-radius: 12px;
-  background: #ffffff;
-  color: #181818;
-  font-size: 16px;
 }
 
 .login-card input::placeholder {
-  color: #adadad;
+  color: var(--muted-foreground);
 }
 
 .login-card input:focus {
-  outline: none;
-  border-color: #ff2f84;
-  box-shadow: 0 0 0 4px rgba(255, 47, 132, 0.12);
+  border-color: var(--dpmn-pink);
+  box-shadow: 0 0 0 4px rgb(255 47 132 / 12%);
 }
 
 .password-field {
@@ -192,27 +145,23 @@
   padding-right: 80px;
 }
 
+/* The general ".login-card button" rule below (width:100%/height:52px/
+   display:block/margin-top) still applies to this button for whatever
+   properties this more-specific rule doesn't itself set — so every one of
+   those needs an explicit override here too, not just position/sizing. */
 .login-card .password-toggle {
-  width: auto;
-  height: 34px;
   position: absolute;
   top: 9px;
   right: 9px;
+  width: auto;
+  height: 34px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   margin: 0;
   padding: 0 12px;
-  border: 2px solid #eeeeee;
-  border-radius: 9px;
-  background: #ffffff;
-  color: #ff2f84;
   font-size: 12px;
-  font-weight: 900;
-}
-
-.login-card .password-toggle:hover {
-  background: #fff5fa;
+  white-space: nowrap;
 }
 
 .login-card button {
@@ -220,27 +169,11 @@
   height: 52px;
   display: block;
   margin-top: 8px;
-  border: none;
-  border-radius: 12px;
-  background: #9cff00;
-  color: #111111;
-  font-size: 17px;
-  font-weight: 800;
-  cursor: pointer;
-}
-
-.login-card button:hover {
-  background: #8df000;
 }
 
 .login-card button:disabled {
   opacity: 0.65;
   cursor: not-allowed;
-}
-
-.login-card button:focus-visible {
-  outline: 3px solid rgba(255, 47, 132, 0.35);
-  outline-offset: 3px;
 }
 
 .login-options {
@@ -269,7 +202,7 @@
   display: inline-block;
   margin: 0;
   padding: 0;
-  accent-color: #ff2f84;
+  accent-color: var(--dpmn-pink);
   cursor: pointer;
 }
 
@@ -282,7 +215,7 @@
   border: 0;
   border-radius: 0;
   background: transparent;
-  color: #ff2f84;
+  color: var(--dpmn-pink);
   font-size: 12px;
   font-weight: 800;
   cursor: pointer;
@@ -302,7 +235,7 @@
 }
 
 .signup-text a {
-  color: #ff2f84;
+  color: var(--dpmn-pink);
   font-weight: 800;
   text-decoration: none;
 }
@@ -313,7 +246,7 @@
 
 .form-error {
   margin: -12px 0 18px;
-  color: #ff2f84;
+  color: var(--dpmn-pink);
   font-size: 14px;
   font-weight: 800;
   text-align: left;
@@ -338,42 +271,6 @@
   text-align: center;
 }
 
-.sparkle,
-.decor {
-  position: absolute;
-  font-weight: 900;
-  line-height: 1;
-  pointer-events: none;
-}
-
-.sparkle {
-  top: -34px;
-  left: -34px;
-  color: #ffe04f;
-  font-size: 38px;
-}
-
-.decor-star {
-  top: 8%;
-  left: -10%;
-  color: #ffe04f;
-  font-size: 34px;
-}
-
-.decor-bolt {
-  bottom: 9%;
-  left: -18%;
-  color: #8a3ffc;
-  font-size: 44px;
-  transform: rotate(11deg);
-}
-
-.decor-spark {
-  top: 22%;
-  right: -14%;
-  color: #ef3d83;
-  font-size: 36px;
-}
 
 @media (max-width: 720px) {
   .login-page {
@@ -381,22 +278,16 @@
   }
 
   .auth-brand {
-    top: 18px;
-    left: 18px;
     font-size: 18px;
   }
 
   .auth-logo {
-    width: 150px;
-    height: 150px;
-  }
-
-  .login-shell {
-    min-height: calc(100svh - 32px);
+    width: 120px;
+    height: 50px;
   }
 
   .login-stage {
-    padding: 46px 18px;
+    padding: 18px 18px;
   }
 
   .login-page::before,

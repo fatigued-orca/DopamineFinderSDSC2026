@@ -1,9 +1,17 @@
-import { useState, useEffect, type ImgHTMLAttributes } from "react";
+import { useState, useEffect, useMemo, type ImgHTMLAttributes } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { useShipment } from "../hooks/useShipment";
 import { useCurrentUser } from "../hooks/useCurrentUser";
 import { buildLoginPath } from "../lib/authRedirect";
-import { catmullRomToBezierPath, scaleStop } from "../lib/routePath";
+import {
+  generateStreetNetwork,
+  assignRouteStops,
+  buildRoutePath,
+  pointAlongPath,
+  roadPathD,
+} from "../lib/streetNetwork";
+import { pickMapDecoration } from "../lib/mapDecoration";
+import { computeRouteProgress } from "../lib/shipmentProgress";
 import { buildTimeline, type TimelineStep } from "../lib/timeline";
 import { daysAway, formatDayMonth, formatDateTime, formatDeliveryWindow } from "../lib/format";
 import type { ShipmentStatus } from "../types/shipment";
@@ -14,17 +22,20 @@ import { BoxIcon, ClockIcon, LocationIcon, TruckIcon, TruckMiniIcon, StarIcon } 
 import { DPMNcoloring } from "../lib/dpmncoloring";
 
 // ── Map colors ────────────────────────────────────────────────────────────────
-// There's no dark/light toggle wired up anywhere in the app, so unlike the old
-// per-page theme object, this only holds the handful of accents that are
-// genuinely unique to this page's map/timeline visualization — everything
-// else (surfaces, text, borders, badges, card shadows) reads app.css's
-// global tokens directly from the module CSS.
 const MAP_COLORS = {
-  mapBg: "#F0FBFF",
+  mapBg: "#ffffff",
+  terrainAccent: "#F2ECDC",
+  landOpen: "#F2E6E3",
+  roadColor: "#5c5b57",
+  roofA: "#DFD6C4",
+  roofB: "#DAD8D2",
+  roofC: "#E2D8C0",
+  treeDark: "#6FA85B",
+  treeLight: "#A9D19A",
   routeLine: DPMNcoloring.blue,
   routeWidth: "1.5",
   courierMarker: DPMNcoloring.pink,
-  courierRing: DPMNcoloring.blue,
+  courierRing: DPMNcoloring.pink,
   stopDot: DPMNcoloring.orange,
   stopLabel: "#6e6e73",
   windowAccent: DPMNcoloring.orange,
@@ -33,18 +44,11 @@ const MAP_COLORS = {
 type MapColors = typeof MAP_COLORS;
 
 // ── Map viewBox ───────────────────────────────────────────────────────────────
-// The backend sends route-stop coordinates normalized to 0-1 (see
-// lib/routePath.ts's scaleStop), so any viewBox size works — this one is
-// kept from the original design.
+// Map templates (lib/mapTemplates.ts) author their road/stop coordinates
+// directly in this space, so any viewBox size works — this one is kept from
+// the original design.
 const VBW = 660;
 const VBH = 190;
-
-// scaleStop maps 0-1 stop coordinates straight onto [0, VBW] x [0, VBH], so a
-// stop at the edge of its normalized range renders right at the canvas edge
-// with no room for its label. These margins shrink the usable drawing area
-// so waypoints (and their labels) sit inset from the card's sides instead.
-const MAP_MARGIN_X = 70;
-const MAP_MARGIN_Y = 34;
 
 const STATUS_LABELS: Record<ShipmentStatus, string> = {
   order_placed: "Order placed",
@@ -102,17 +106,41 @@ export function TrackShipmentPage() {
   const pulseR = 7 + pulse * 10;
   const pulseOp = (1 - pulse) * 0.5;
 
-  // The backend sends route stops and the courier's position normalized to
-  // 0-1; scaleStop maps them into this map's pixel viewBox, and
-  // catmullRomToBezierPath draws a smooth line through however many stops
-  // this particular shipment has (2-6 stops, not a fixed number).
-  const insetStop = (stop: { x: number; y: number }) => {
-    const p = scaleStop(stop, VBW - MAP_MARGIN_X * 2, VBH - MAP_MARGIN_Y * 2);
-    return { x: p.x + MAP_MARGIN_X, y: p.y + MAP_MARGIN_Y };
-  };
-  const routePoints = shipment ? shipment.route.map(insetStop) : [];
-  const routeD = catmullRomToBezierPath(routePoints);
-  const courierPos = shipment ? insetStop(shipment.courierPosition) : { x: 0, y: 0 };
+  // The street network + decoration flavor this shipment shows — both
+  // deterministic from the tracking number, so they're stable across
+  // reloads/polls without needing to store a choice anywhere. The backend's
+  // own route x/y aren't used for drawing: positions come entirely from the
+  // generated network's nodes, and the delivery route is a real shortest
+  // path found through it (lib/streetNetwork.ts).
+  const network = useMemo(() => generateStreetNetwork(shipment?.trackingNumber ?? ""), [shipment?.trackingNumber]);
+  const decoration = useMemo(
+    () => pickMapDecoration(shipment?.trackingNumber ?? ""),
+    [shipment?.trackingNumber],
+  );
+  const stopNodeIds = useMemo(
+    () => (shipment ? assignRouteStops(shipment.route, shipment.trackingNumber) : []),
+    [shipment],
+  );
+  const stopPoints = useMemo(() => stopNodeIds.map((id) => network.nodes[id]), [stopNodeIds, network]);
+  const routePath = useMemo(
+    () => (stopNodeIds.length ? buildRoutePath(network, stopNodeIds) : { points: [], stopPointIndex: [] }),
+    [network, stopNodeIds],
+  );
+  const routeD = useMemo(() => roadPathD(routePath.points), [routePath]);
+
+  // Recomputed every render (the pulse-ring interval above already re-renders
+  // every 40ms, so this naturally animates) — see lib/shipmentProgress.ts.
+  const routeProgress = shipment ? computeRouteProgress(shipment.route, new Date()) : null;
+  const courierPos =
+    routeProgress && routePath.stopPointIndex.length
+      ? pointAlongPath(
+          routePath.points.slice(
+            routePath.stopPointIndex[routeProgress.fromIndex],
+            routePath.stopPointIndex[routeProgress.toIndex] + 1,
+          ),
+          routeProgress.fraction,
+        )
+      : { x: 0, y: 0 };
 
   return (
     <div className={styles.page}>
@@ -172,7 +200,7 @@ export function TrackShipmentPage() {
 
               {/* ── Map card ── */}
               <div
-                className={`${styles.mapOuter} dpmn-card-interactive dpmn-card-pink`}
+                className={`${styles.mapOuter} dpmn-card dpmn-card-interactive dpmn-card-pink`}
                 onMouseEnter={() => setHoveredCardColor(DPMNcoloring.pink)}
                 onMouseLeave={() => setHoveredCardColor(null)}
               >
@@ -194,18 +222,97 @@ export function TrackShipmentPage() {
                         <feMergeNode in="SourceGraphic" />
                       </feMerge>
                     </filter>
+                    <clipPath id="mapClip">
+                      <rect x="10" y="8" width={VBW - 20} height={VBH - 16} rx="10" />
+                    </clipPath>
+                    <filter id="grain" x="-10%" y="-10%" width="120%" height="120%">
+                      <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="7" result="noise" />
+                      <feColorMatrix in="noise" type="saturate" values="0" />
+                    </filter>
+                    <radialGradient id="mapVignette" cx="50%" cy="50%" r="75%">
+                      <stop offset="55%" stopColor="#1a1a1a" stopOpacity="0" />
+                      <stop offset="100%" stopColor="#1a1a1a" stopOpacity="0.05" />
+                    </radialGradient>
                   </defs>
 
                   {/* Map bg */}
                   <rect x="10" y="8" width={VBW - 20} height={VBH - 16} rx="10" fill={MAP_COLORS.mapBg} />
+                  <g clipPath="url(#mapClip)">
+                    {/* Terrain variation patches */}
+                    {decoration.terrainPatches.map((patch, i) => (
+                      <path key={i} d={patch.d} fill={MAP_COLORS[patch.tone]} fillOpacity={patch.opacity} />
+                    ))}
 
-                  {/* Route glow layer */}
+                    {/* Every generated street — texture only, distinct from the dashed
+                  delivery route below, which traces a real path through this same graph */}
+                    {network.edges.map((edge, i) => {
+                      const a = network.nodes[edge.a];
+                      const b = network.nodes[edge.b];
+                      return (
+                        <line
+                          key={i}
+                          x1={a.x}
+                          y1={a.y}
+                          x2={b.x}
+                          y2={b.y}
+                          stroke={MAP_COLORS.roadColor}
+                          strokeWidth="2"
+                          strokeLinecap="round"
+                          opacity="0.35"
+                        />
+                      );
+                    })}
+
+                    {/* Rooftop clusters — small, irregularly rotated, muted earth tones */}
+                    {decoration.rooftops.map((r, i) => (
+                      <rect
+                        key={i}
+                        x={r.x}
+                        y={r.y}
+                        width={r.w}
+                        height={r.h}
+                        rx="2"
+                        fill={MAP_COLORS[r.tone]}
+                        fillOpacity="0.5"
+                        transform={`rotate(${r.rot} ${r.x + r.w / 2} ${r.y + r.h / 2})`}
+                      />
+                    ))}
+
+                    {/* Tree canopy clusters — overlapping soft blobs, not a single ellipse */}
+                    {decoration.treeClusters.map((cluster, ci) =>
+                      cluster.map((t, ti) => (
+                        <circle
+                          key={`${ci}-${ti}`}
+                          cx={t.cx}
+                          cy={t.cy}
+                          r={t.r}
+                          fill={t.tone === "dark" ? MAP_COLORS.treeDark : MAP_COLORS.treeLight}
+                          fillOpacity="0.45"
+                        />
+                      )),
+                    )}
+                    
+                    <rect
+                      x="10"
+                      y="8"
+                      width={VBW - 20}
+                      height={VBH - 16}
+                      filter="url(#grain)"
+                      opacity="0.05"
+                      style={{ mixBlendMode: "overlay" }}
+                    />
+                    <rect x="10" y="8" width={VBW - 20} height={VBH - 16} fill="url(#mapVignette)" />
+                  </g>
+
+                  {/* Route glow layer — the shortest path actually found through the
+                generated street network, stop to stop (lib/streetNetwork.ts) */}
                   <path
                     d={routeD}
                     fill="none"
                     stroke={MAP_COLORS.routeLine}
                     strokeWidth="3.5"
                     strokeLinecap="round"
+                    strokeLinejoin="round"
                     opacity="0.15"
                   />
                   {/* Route main — gradient */}
@@ -216,16 +323,19 @@ export function TrackShipmentPage() {
                     strokeWidth={MAP_COLORS.routeWidth}
                     strokeDasharray="5 4"
                     strokeLinecap="round"
+                    strokeLinejoin="round"
                   />
 
-                  {/* Stop nodes — however many stops this shipment's route has (2-6) */}
+                  {/* Stop nodes — however many stops this shipment's route has (6-8),
+                mapped onto real intersections of the generated street network
+                (lib/streetNetwork.ts) */}
                   {shipment.route.map((stop, i) => (
                     <StopNode
                       key={stop.key}
-                      x={routePoints[i].x}
-                      y={routePoints[i].y}
+                      x={stopPoints[i].x}
+                      y={stopPoints[i].y}
                       label={stop.label}
-                      labelPos={i % 2 === 0 ? "below" : "above"}
+                      labelPos={stop.key === "your_door" ? "below" : i % 2 === 0 ? "below" : "above"}
                       tk={MAP_COLORS}
                       icon={stop.key === "warehouse" ? "warehouse" : stop.key === "your_door" ? "house" : undefined}
                     />
@@ -282,7 +392,7 @@ export function TrackShipmentPage() {
               <div className={styles.tripleGrid}>
               {/* ── Timeline ── */}
               <div
-                className={`${styles.timelineCard} dpmn-card-playful card-4`}
+                className={`${styles.timelineCard} dpmn-card dpmn-card-playful dpmn-card-gold card-4`}
                 onMouseEnter={() => setHoveredCardColor(DPMNcoloring.gold)}
                 onMouseLeave={() => setHoveredCardColor(null)}
               >
@@ -293,7 +403,7 @@ export function TrackShipmentPage() {
 
                 {/* Courier card */}
                 <div
-                  className={`${styles.courierCard} dpmn-card-playful dpmn-card-orange`}
+                  className="dpmn-card dpmn-card-padded dpmn-card-playful dpmn-card-orange"
                   onMouseEnter={() => setHoveredCardColor(DPMNcoloring.orange)}
                   onMouseLeave={() => setHoveredCardColor(null)}
                 >
@@ -319,7 +429,7 @@ export function TrackShipmentPage() {
 
                 {/* Delivery window card */}
                 <div
-                  className={`${styles.windowCard} dpmn-card-playful card-3 dpmn-card-lime`}
+                  className="dpmn-card dpmn-card-padded dpmn-card-playful card-3 dpmn-card-lime"
                   onMouseEnter={() => setHoveredCardColor(DPMNcoloring.lime)}
                   onMouseLeave={() => setHoveredCardColor(null)}
                 >
@@ -342,7 +452,7 @@ export function TrackShipmentPage() {
                   )}
 
                   {/* Time window: so this window is derived as ±2h around that real timestamp rather than a fixed clock range unrelated to the actual date. */}
-                  <div className={styles.windowPill}>
+                  <div className={`${styles.windowPill} dpmn-background-gold dpmn-border-gold`}>
                     <ClockIcon color={MAP_COLORS.windowAccent} />
                     <div>
                       <p className={styles.windowPillTime}>{formatDeliveryWindow(shipment.estimatedDeliveryAt)}</p>

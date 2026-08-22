@@ -32,7 +32,7 @@ export function ProductCard({ product, dopumBalance, borderColor, rotateClass, o
         <div className={styles.body}>
           <span className={styles.department}>{product.department}</span>
           <p className={styles.name}>{product.name}</p>
-          <p className={styles.price}>{product.price.toFixed(2)} Dopum</p>
+          <p className={styles.price}>{product.price.toFixed(2)} Dopums</p>
           {shortfall !== null && (
             <span className={shortfall === 0 ? styles.affordable : styles.unaffordable}>
               {shortfall === 0 ? "You can afford this" : `Need ${shortfall.toFixed(2)} more`}
