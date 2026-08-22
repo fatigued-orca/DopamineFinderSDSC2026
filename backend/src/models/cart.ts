@@ -30,7 +30,7 @@ const cartItemSchema = new Schema<CartItem>(
 			type: String,
 			required: true,
 			trim: true,
-			maxlength: 120,
+			maxlength: 150,
 		},
 		price: {
 			type: Number,
