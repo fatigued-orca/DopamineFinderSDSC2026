@@ -20,6 +20,14 @@ const MID_STOPS = [
 const MIN_MID_STOPS = 4;
 const MAX_MID_STOPS = 6;
 
+// Mid stops are picked from MID_STOPS' fixed x positions above, which aren't
+// evenly spaced and can land right next to warehouse/your_door (e.g. stop_f
+// at 0.9 vs your_door at 0.94) — close enough for their map labels to
+// overlap. So the x each mid stop actually renders at is recomputed here:
+// warehouse/your_door keep a margin bigger than any gap between mid stops,
+// and the mid stops themselves are spread evenly across what's left.
+const MID_STOP_X_MARGIN = 0.19;
+
 const COURIERS: Courier[] = [
   { name: "Marcus", vehicle: "Ford Transit Cargo Van 5", rating: 4.92, deliveryCount: 412 },
   { name: "Priya", vehicle: "Mercedes Sprinter Van", rating: 4.98, deliveryCount: 587 },
@@ -71,13 +79,18 @@ export function generateRoute(shippedAt: Date, estimatedDeliveryAt: Date): Route
 
   const stops: RouteStop[] = [{ ...WAREHOUSE, label: "Warehouse", scheduledAt: shippedAt }];
 
+  const xStart = WAREHOUSE.x + MID_STOP_X_MARGIN;
+  const xEnd = YOUR_DOOR.x - MID_STOP_X_MARGIN;
+
   midStops.forEach((stop, index) => {
     const baseFraction = (index + 1) / segmentCount;
     const jitter = (Math.random() - 0.5) * 0.08;
     const fraction = Math.min(0.95, Math.max(0.05, baseFraction + jitter));
+    const x = xStart + (index / (midStops.length - 1)) * (xEnd - xStart);
 
     stops.push({
       ...stop,
+      x,
       label: `Stop ${index + 1}`,
       scheduledAt: new Date(shippedAt.getTime() + totalDurationMs * fraction),
     });
