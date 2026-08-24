@@ -1,5 +1,6 @@
 import mongoose, { Types, type ClientSession } from "mongoose";
 import { ShipmentModel, type Shipment, type ShipmentDocument } from "../models/shipment";
+import { OrderModel } from "../models/orderModel";
 import { ProductModel, type ProductDocument } from "../models/productModel";
 import type { Address } from "../types/address";
 import type { CreateShipmentsInput, ShipmentItemInput } from "../types/shipment";
@@ -57,6 +58,7 @@ async function createShipmentForItem(
   product: ProductDocument,
   placedAt: Date,
   session: ClientSession,
+  giftId: Types.ObjectId | null,
 ): Promise<ShipmentDocument> {
   const shippedAt = new Date(placedAt.getTime() + randomBetween(MIN_SHIP_DELAY_MS, MAX_SHIP_DELAY_MS));
   const transitDays = randomBetween(MIN_TRANSIT_DAYS, MAX_TRANSIT_DAYS);
@@ -78,6 +80,7 @@ async function createShipmentForItem(
         shippedAt,
         estimatedDeliveryAt,
         deliveredAt: null,
+        giftId,
       },
     ],
     { session },
@@ -107,6 +110,7 @@ export async function createShipmentsForOrder(input: CreateShipmentsInput) {
   }
 
   const placedAt = new Date();
+  const giftId = input.giftId ? new Types.ObjectId(input.giftId) : null;
 
   const session = await mongoose.startSession();
 
@@ -125,6 +129,7 @@ export async function createShipmentsForOrder(input: CreateShipmentsInput) {
             products.get(normalizedProductId)!,
             placedAt,
             txnSession,
+            giftId,
           ),
         );
       }
@@ -210,7 +215,7 @@ export async function ensureDeliveryFieldsPersisted(shipment: ShipmentDocument, 
   return updated ?? (await ShipmentModel.findById(shipment._id).exec()) ?? shipment;
 }
 
-export async function getShipmentByTrackingNumber(trackingNumber: string) {
+export async function getShipmentByTrackingNumber(trackingNumber: string, requestingUserId: string) {
   if (!TRACKING_NUMBER_PATTERN.test(trackingNumber)) {
     throw new HttpError(400, "Invalid tracking number.");
   }
@@ -218,6 +223,20 @@ export async function getShipmentByTrackingNumber(trackingNumber: string) {
   const shipment = await ShipmentModel.findOne({ trackingNumber }).exec();
 
   if (!shipment) {
+    throw new HttpError(404, "Shipment not found.");
+  }
+
+  // Shipment has no back-reference to a user (see orderModel.ts) — ownership
+  // is only knowable via the Order that references this shipment. Scoping
+  // the existence check itself (rather than fetching then comparing) means a
+  // non-owner gets the same 404 as a bogus tracking number, not a 403 that
+  // would confirm the tracking number is real.
+  const owningOrder = await OrderModel.findOne({
+    shipments: shipment._id,
+    userId: new Types.ObjectId(requestingUserId),
+  }).exec();
+
+  if (!owningOrder) {
     throw new HttpError(404, "Shipment not found.");
   }
 

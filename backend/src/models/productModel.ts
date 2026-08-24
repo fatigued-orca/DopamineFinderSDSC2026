@@ -5,6 +5,7 @@ export interface Product {
     name: string;
     description: string;
     price: number;
+    shuffleScore: number;
     listingImageURL?: string;
     department: DepartmentTypes;
     hint?: string;
@@ -48,6 +49,11 @@ const productSchema = new Schema<Product>(
             trim: true,
             maxlength: 500,
         },
+        shuffleScore: {
+            type: Number,
+            required: true,
+            default: () => Math.random(),
+        },
     },
     {
         timestamps: true,
@@ -58,5 +64,6 @@ productSchema.index({ department: 1 });
 productSchema.index({ price: 1 });
 productSchema.index({ name: 1 });
 productSchema.index({ createdAt: -1 });
+productSchema.index({ shuffleScore: 1 });
 
 export const ProductModel = model<Product>('Product', productSchema);

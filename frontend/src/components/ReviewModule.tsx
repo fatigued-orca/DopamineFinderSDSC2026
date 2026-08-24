@@ -110,8 +110,8 @@ export function ReviewModule({ productId, isLoggedIn, onNewReview }: ReviewModul
 
   // Show review form if logged in
   return (
-    <div className={styles.infoCard}>
-      <h3 className={styles.reviewsHeader}>Write a Review</h3>
+    <div className={styles.reviewFormSection}>
+      <h3 className={styles.reviewFormHeader}>Write a Review</h3>
       
       <form onSubmit={handleSubmit}>
         <div className={styles.detailBlock}>

@@ -21,6 +21,7 @@ export interface OrderClaimView {
   claimedAt: Date | null;
   rewardXp: number;
   status: OrderClaimStatus;
+  isGift: boolean;
 }
 
 function validateUserId(userId: string): Types.ObjectId {
@@ -74,6 +75,7 @@ function toOrderClaimView(
     claimedAt: shipment.claimedAt,
     rewardXp: shipment.claimRewardXp ?? 0,
     status: deriveClaimStatus(shipment, now),
+    isGift: shipment.giftId != null,
   };
 }
 
@@ -112,7 +114,10 @@ export async function listOrderClaims(userId: string): Promise<OrderClaimView[]>
     .sort((a, b) => b.deliveredAt.getTime() - a.deliveredAt.getTime());
 }
 
-export async function claimOrder(userId: string, shipmentId: string): Promise<OrderClaimView & { xpGained: number }> {
+export async function claimOrder(
+  userId: string,
+  shipmentId: string,
+): Promise<OrderClaimView & { xpGained: number; leveledUp: boolean; newLevel: number }> {
   const validUserId = validateUserId(userId);
 
   if (!Types.ObjectId.isValid(shipmentId)) {
@@ -151,19 +156,24 @@ export async function claimOrder(userId: string, shipmentId: string): Promise<Or
   }
 
   const rewardXp = claimed.claimRewardXp ?? 0;
-  await addExperience(userId, rewardXp);
+  const xpAward = await addExperience(userId, rewardXp);
 
   const productMap = await getProductMap([claimed]);
   const view = toOrderClaimView(claimed, order.orderId, productMap.get(claimed.productId.toString()), now);
 
-  return { ...view, xpGained: rewardXp };
+  return { ...view, xpGained: rewardXp, leveledUp: xpAward.leveledUp, newLevel: xpAward.level };
 }
 
 // Claims every currently-claimable shipment across all of this user's
 // orders in one pass, granting XP as a single addExperience call rather than
 // one per shipment. Mirrors listOrderClaims (for finding candidates) and
 // claimOrder (for the atomic per-shipment claim guard).
-export async function claimAllOrders(userId: string): Promise<{ claims: (OrderClaimView & { xpGained: number })[]; totalXpGained: number }> {
+export async function claimAllOrders(userId: string): Promise<{
+  claims: (OrderClaimView & { xpGained: number })[];
+  totalXpGained: number;
+  leveledUp: boolean;
+  newLevel: number | null;
+}> {
   const validUserId = validateUserId(userId);
 
   const orders = await OrderModel.find({ userId: validUserId })
@@ -217,9 +227,7 @@ export async function claimAllOrders(userId: string): Promise<{ claims: (OrderCl
   }
 
   const totalXpGained = claimedEntries.reduce((sum, entry) => sum + entry.xpGained, 0);
-  if (totalXpGained > 0) {
-    await addExperience(userId, totalXpGained);
-  }
+  const xpAward = totalXpGained > 0 ? await addExperience(userId, totalXpGained) : null;
 
   const productMap = await getProductMap(claimedEntries.map((entry) => entry.shipment));
   const claims = claimedEntries.map((entry) => ({
@@ -227,5 +235,10 @@ export async function claimAllOrders(userId: string): Promise<{ claims: (OrderCl
     xpGained: entry.xpGained,
   }));
 
-  return { claims, totalXpGained };
+  return {
+    claims,
+    totalXpGained,
+    leveledUp: xpAward?.leveledUp ?? false,
+    newLevel: xpAward?.level ?? null,
+  };
 }

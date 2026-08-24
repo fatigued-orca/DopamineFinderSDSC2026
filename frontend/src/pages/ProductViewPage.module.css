@@ -29,6 +29,38 @@ body {
 	padding: var(--space-6) var(--space-7) var(--space-7);
 }
 
+.backLink {
+	display: inline-flex;
+	width: fit-content;
+	align-items: center;
+	gap: var(--space-2);
+	padding: 0;
+	margin-top: var(--space-4);
+	color: var(--dpmn-pink);
+	background: transparent;
+	border: 0;
+	font-family: var(--font-display);
+	font-size: 1.1rem;
+	font-weight: var(--font-weight-semibold);
+	letter-spacing: 0.12em;
+	text-transform: uppercase;
+	cursor: pointer;
+	transition:
+		color var(--transition-fast),
+		transform var(--transition-fast);
+}
+
+.backLink:hover {
+	color: #b0004b;
+	transform: translateX(-3px);
+}
+
+.backLink:focus-visible {
+	outline: 3px solid var(--ring);
+	outline-offset: 5px;
+	border-radius: var(--radius-sm);
+}
+
 .grid {
 	display: grid;
 	grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -55,7 +87,6 @@ body {
 	display: flex;
 	align-items: center;
 	justify-content: center;
-	transition: background var(--transition-standard);
 }
 
 .productImage {
@@ -96,7 +127,6 @@ body {
 	display: flex;
 	flex-direction: column;
 	gap: var(--space-4);
-	transition: background var(--transition-standard);
 }
 
 .quantityRow {
@@ -194,16 +224,24 @@ body {
 
 .buttonRow {
 	display: grid;
-	grid-template-columns: repeat(2, minmax(0, 1fr));
+	grid-template-columns: repeat(3, minmax(0, 1fr));
 	gap: var(--space-3);
 }
 
 .buyButton,
-.cartButton {
+.cartButton,
+.giftButton {
 	height: 52px;
 	min-height: 0;
 	font-size: 0.95rem;
 	letter-spacing: -0.01em;
+}
+
+.giftButton {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: var(--space-2);
 }
 
 .buyButton.wide {
@@ -225,7 +263,6 @@ body {
 	display: flex;
 	flex-direction: column;
 	gap: var(--space-5);
-	transition: background var(--transition-standard);
 }
 
 .department {
@@ -235,6 +272,22 @@ body {
 
 .title {
 	margin: 0;
+	font-size: clamp(1.75rem, 3vw, 2.5rem);
+}
+
+.reviewFormSection {
+	width: 100%;
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-4);
+}
+
+.reviewFormHeader {
+	margin: 0;
+	font-family: var(--font-display);
+	font-size: 1.25rem;
+	font-weight: var(--font-weight-semibold);
+	color: var(--foreground);
 }
 
 .ratingRow {
@@ -272,6 +325,7 @@ body {
 	letter-spacing: 0.14em;
 	text-transform: uppercase;
 	color: var(--muted-foreground);
+	margin-bottom: 7px;
 }
 
 .detailValue {
@@ -482,6 +536,10 @@ body {
 @media (max-width: 1024px) {
 	.main {
 		padding: var(--space-5);
+	}
+
+	.page :global(.dpmn-card-playful:hover) {
+		transform: translate(-2px, -2px);
 	}
 
 	.grid {

@@ -30,12 +30,14 @@ interface ProductCatalogProps {
   // landing page's storefront section is meant to mirror its default
   // (unfiltered) grid, so this defaults to hidden there.
   showDepartmentFilter?: boolean;
+  // Forwarded to ProductGrid — see its own doc comment.
+  onHoverColorChange?: (color: string | null) => void;
 }
 
 // Shared by ProductListingPage and LandingPage so both render identical
 // fetching/grid/pagination behavior off the current route's own URL params —
 // each route's useSearchParams is independent, so the two never collide.
-export function ProductCatalog({ showDepartmentFilter = false }: ProductCatalogProps) {
+export function ProductCatalog({ showDepartmentFilter = false, onHoverColorChange }: ProductCatalogProps) {
   const [searchParams, setSearchParams] = useSearchParams();
   const query = useMemo(() => parseQuery(searchParams), [searchParams]);
   const { result, isLoading, error } = useProducts(query);
@@ -68,6 +70,7 @@ export function ProductCatalog({ showDepartmentFilter = false }: ProductCatalogP
         isLoading={isLoading}
         error={error}
         dopumBalance={user?.currencyBalance}
+        onHoverColorChange={onHoverColorChange}
       />
 
       <PaginationControls

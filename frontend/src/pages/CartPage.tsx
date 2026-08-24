@@ -3,10 +3,10 @@ import { Link } from "react-router-dom";
 import { clearCart, getCart, removeCartItem, updateCartItem } from "../api/cart";
 import { BackgroundStickers } from "../components/BackgroundStickers";
 import { Navbar } from "../components/Navbar";
-import { LoginRequired } from "../components/LoginRequired";
 import { ToastStack, useToast } from "../components/Toast";
 import { useCurrentUser } from "../hooks/useCurrentUser";
 import { publishCartCount } from "../lib/cartEvents";
+import { restoreStashedCartItems } from "../lib/cartStash";
 import type { CartView } from "../types/cart";
 import styles from "./CartPage.module.css";
 
@@ -37,17 +37,22 @@ export default function CartPage() {
 
   useEffect(() => {
     if (isUserLoading) return;
-
-    if (!user) {
-      setCart(null);
-      setError("");
-      setIsLoading(false);
-      publishCartCount(0);
-      return;
-    }
-
     void loadCart();
   }, [isUserLoading, user, loadCart]);
+
+  // Safety net for an abandoned gift flow: if "Add as Gift" stashed the
+  // user's real cart and they never made it back through checkout to
+  // restore it, put it back the next time they land on their actual cart.
+  useEffect(() => {
+    if (isUserLoading || !user) return;
+
+    restoreStashedCartItems().then((restoredCart) => {
+      if (restoredCart) {
+        setCart(restoredCart);
+        publishCartCount(restoredCart.itemCount);
+      }
+    });
+  }, [isUserLoading, user]);
 
   const handleQuantityChange = async (productId: string, quantity: number) => {
     setIsUpdating(true);
@@ -124,14 +129,8 @@ export default function CartPage() {
             )}
           </header>
 
-          {isUserLoading || (user && isLoading) ? (
+          {isUserLoading || isLoading ? (
             <section className={styles.emptyState}>Loading cart...</section>
-          ) : !user ? (
-            <LoginRequired
-              title="Log in to view your cart"
-              description="Log in before adding products so your cart stays private and connected to your account."
-              redirectTo="/cart"
-            />
           ) : !cart || cart.items.length === 0 ? (
             <section className={styles.emptyState}>
               {error ? (
@@ -210,9 +209,20 @@ export default function CartPage() {
                   <span>Subtotal</span>
                   <strong>${cart.subtotal.toFixed(2)}</strong>
                 </div>
-                <Link className={styles.checkoutButton} to="/checkout">
-                  Checkout
-                </Link>
+                {user ? (
+                  <Link className={styles.checkoutButton} to="/checkout">
+                    Checkout
+                  </Link>
+                ) : (
+                  <>
+                    <button className={styles.checkoutButton} type="button" disabled>
+                      Checkout
+                    </button>
+                    <p className={styles.checkoutPrompt}>
+                      <Link to="/login?redirect=/cart">Log in</Link> to continue to checkout.
+                    </p>
+                  </>
+                )}
               </aside>
             </section>
           )}

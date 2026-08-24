@@ -40,6 +40,7 @@ For local development, `npm run dev` uses the same TypeScript entrypoint with re
 - `npm run refresh:daily-card-flip`: creates the next card-flip challenge.
 - `npm run refresh:daily-challenges`: runs both daily refresh jobs in sequence.
 - `npm run refresh:weekly-leaderboard`: processes stale leaderboard cohorts, applies promotion/demotion, resets weekly XP, and pre-assigns users into current-week cohorts.
+- `npm run refresh:shuffle-scores`: shuffles the scores of the products to randomize the order in which they appear.
 
 ### Cloud cron scheduling
 

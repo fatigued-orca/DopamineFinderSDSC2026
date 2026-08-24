@@ -1,6 +1,8 @@
 import { useState, useEffect, type ImgHTMLAttributes } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { useShipment } from "../hooks/useShipment";
+import { useCurrentUser } from "../hooks/useCurrentUser";
+import { buildLoginPath } from "../lib/authRedirect";
 import { catmullRomToBezierPath, scaleStop } from "../lib/routePath";
 import { buildTimeline, type TimelineStep } from "../lib/timeline";
 import { daysAway, formatDayMonth, formatDateTime, formatDeliveryWindow } from "../lib/format";
@@ -60,9 +62,23 @@ type TrackShipmentOrigin = { from: "profile" } | { from: "order-summary"; orderI
 
 export function TrackShipmentPage() {
   const { trackingNumber } = useParams<{ trackingNumber: string }>();
-  const { shipment, isLoading, error } = useShipment(trackingNumber);
   const location = useLocation();
   const navigate = useNavigate();
+  const { user, isLoading: isUserLoading } = useCurrentUser();
+
+  // The tracking endpoint requires a logged-in owner of the order, so a
+  // logged-out visitor (typed/shared URL, expired session, etc.) gets sent
+  // to log in and back rather than a raw 401. Withholding trackingNumber
+  // until we know who's asking also avoids an unauthorized fetch firing
+  // before the redirect happens.
+  useEffect(() => {
+    if (!isUserLoading && !user) {
+      navigate(buildLoginPath(location.pathname, location.search), { replace: true });
+    }
+  }, [isUserLoading, user, navigate, location.pathname, location.search]);
+
+  const { shipment, isLoading: isShipmentLoading, error } = useShipment(user ? trackingNumber : undefined);
+  const isLoading = isUserLoading || (Boolean(user) && isShipmentLoading);
 
   const [pulse, setPulse] = useState(0);
   const [hoveredCardColor, setHoveredCardColor] = useState<string | null>(null);
@@ -112,8 +128,8 @@ export function TrackShipmentPage() {
             </button>
           )}
 
-          {isLoading && <CenteredMessage text="Loading shipment…" />}
-          {!isLoading && (error || !shipment) && <CenteredMessage text={error ?? "Shipment not found."} />}
+          {(isLoading || !user) && <CenteredMessage text="Loading shipment…" />}
+          {!isLoading && user && (error || !shipment) && <CenteredMessage text={error ?? "Shipment not found."} />}
           {!isLoading && shipment && (
             <>
               {/* ── Header ── */}

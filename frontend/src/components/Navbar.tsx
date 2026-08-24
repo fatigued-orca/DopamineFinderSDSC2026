@@ -10,6 +10,7 @@ import Avatar from "./Avatar/Avatar";
 import type { AvatarConfig } from "../types/avatar";
 import { subscribeToAvatarUpdated } from "../lib/avatarEvents";
 import { subscribeToDopumBalance } from "../lib/dopumEvents";
+import { buildLoginPath } from "../lib/authRedirect";
 
 const PRODUCT_LISTING_PATH = "/products";
 
@@ -205,7 +206,7 @@ export function Navbar({ activeItem = "Profile" }: NavbarProps) {
             >
               {user && navbarAvatar ? (
                 <Avatar avatar={navbarAvatar} className={styles.navAvatarRenderer}/>
-                ) : (avatarInitial ?? (<UsersIcon color="currentColor" size={16} />))
+                ) : (avatarInitial ?? (<UsersIcon color="currentColor" size={20} />))
               }
             </button>
 
@@ -222,7 +223,7 @@ export function Navbar({ activeItem = "Profile" }: NavbarProps) {
                   <>
                     <Link
                       className={styles.accountMenuItem}
-                      to="/login"
+                      to={buildLoginPath(location.pathname, location.search)}
                       onClick={() => setIsAccountMenuOpen(false)}
                     >
                       Log In

@@ -81,6 +81,7 @@
   align-items: center;
   gap: var(--space-1, 4px);
   flex: 1;
+  margin-right: var(--space-4, 16px);
 }
 .navRight {
   display: flex;
@@ -142,7 +143,7 @@
   justify-content: center;
   font-size: 14px;
   font-weight: 800;
-  color: var(--avatar-text, #ffffff);
+  color: var(--avatar-text, #c02bff);
   letter-spacing: 0.04em;
   flex-shrink: 0;
   border: 2px solid var(--avatar-ring, rgba(130, 0, 205, 0.3));
@@ -252,56 +253,53 @@
   box-sizing: border-box;
 }
 
-/* Currency badge — sits immediately left of the profile avatar and shows
-   the authenticated user's spendable balance, fetched via GET /currency. */
-.currencyBadge {
-  display: flex;
-  align-items: center;
-  gap: 3px;
-  height: 38px;
-  padding: 0 var(--space-4, 16px);
-  border-radius: 999px;
-  background: var(--dpmn-gold-soft, rgba(255, 221, 0, 0.14));
-  border: 1.5px solid var(--dpmn-gold, #ffdd00);
-  color: #8a7500;
-  font-weight: 800;
-  font-size: 15px;
-  letter-spacing: -0.01em;
-  flex-shrink: 0;
-  white-space: nowrap;
-}
-
-.currencySymbol {
-  opacity: 0.8;
-}
-
-.currencyAmount {
-  font-variant-numeric: tabular-nums;
-}
-
-.currencySkeleton {
-  display: inline-block;
-  width: 30px;
-  height: 12px;
-  border-radius: 999px;
-  background: rgba(138, 117, 0, 0.28);
-  animation: currencyPulse 1.2s ease-in-out infinite;
-}
-
-@keyframes currencyPulse {
-  0%, 100% {
-    opacity: 0.35;
-  }
-  50% {
-    opacity: 1;
-  }
-}
-
 .mobileMenu {
   display: none;
 }
 
-@media (max-width: 900px) {
+/* Mid-width (tabs still visible as text, but room is tight): drop the
+   per-tab icons and tighten spacing to reclaim room, rather than letting
+   the row overflow and clip the balance/streak/avatar on the right. Those
+   three are pinned with flex-shrink: 0 so they're never what gives. */
+@media (max-width: 1170px) {
+  .navRow {
+    padding-left: var(--space-4, 16px);
+    padding-right: var(--space-4, 16px);
+  }
+
+  .logoWrap {
+    margin-right: var(--space-4, 16px);
+  }
+
+  .searchWrap {
+    flex: 0 1 220px;
+    min-width: 140px;
+    margin-right: var(--space-3, 12px);
+  }
+
+  .navLinks {
+    margin-right: var(--space-3, 12px);
+  }
+
+  .navItem {
+    padding: 10px 10px;
+  }
+
+  .navItem svg {
+    display: none;
+  }
+
+  .navRight,
+  .playerStats,
+  .dopumBalance,
+  .streakBadge,
+  .accountMenuWrap,
+  .navAvatar {
+    flex-shrink: 0;
+  }
+}
+
+@media (max-width: 950px) {
   .navLinks {
     display: none !important;
   }
@@ -318,5 +316,73 @@
   }
   .mobileMenu .navItem {
     width: 100%;
+  }
+
+  .logoImg {
+    width: 80px;
+    height: 80px;
+    display: block;
+    object-fit: contain;
+    flex-shrink: 0;
+  }
+}
+
+/* Phone-width: logo, search, hamburger, Dopum balance, streak, and the
+   profile photo all need to stay on one row (nothing hidden), so everything
+   here shrinks instead of any piece dropping off. Comes after the 900px
+   block so it wins on the properties both share. */
+@media (max-width: 480px) {
+  .navRow {
+    padding-left: var(--space-3, 12px);
+    padding-right: var(--space-3, 12px);
+  }
+
+  .logoWrap {
+    gap: var(--space-1, 4px);
+    margin-right: var(--space-2, 8px);
+  }
+
+  .logoImg {
+    width: 54px;
+    height: 54px;
+  }
+
+  .searchWrap {
+    flex: 1 1 auto;
+    min-width: 0;
+    margin-right: var(--space-2, 8px);
+  }
+
+  .searchInput {
+    height: 38px;
+    padding: 0 var(--space-3, 12px);
+    font-size: 13px;
+  }
+
+  .menuToggle {
+    width: 36px;
+    height: 36px;
+    margin-right: var(--space-2, 8px);
+  }
+
+  .navRight {
+    gap: var(--space-2, 8px);
+  }
+
+  .dopumBalance,
+  .streakBadge {
+    padding: 4px 7px;
+    gap: 4px;
+    font-size: 9.5px;
+  }
+
+  .navAvatar {
+    width: 36px;
+    height: 36px;
+  }
+
+  .navAvatar .navAvatarRenderer {
+    width: 91px;
+    top: -17px;
   }
 }

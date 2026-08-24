@@ -11,7 +11,7 @@ async function testHintField(): Promise<void> {
             name: "Test Product with Hint",
             description: "This is a test product to verify hint field functionality",
             price: 29.99,
-            department: "Beauty And Personal Care",
+            department: "Beauty & Personal Care",
             hint: "This is a test hint for the scavenger hunt"
         });
 
