@@ -1,5 +1,7 @@
 import { useEffect, useLayoutEffect, useRef } from "react";
 import { BrowserRouter as Router, Navigate, Route, Routes, useLocation, useNavigationType } from "react-router-dom";
+import { useState } from "react";
+import WelcomeScreen from "./pages/WelcomeScreen/WelcomeScreen";
 import LandingPage from "./LandingPage";
 import CartPage from "./pages/CartPage";
 import { CheckoutPage } from "./pages/CheckoutPage";
@@ -142,7 +144,22 @@ function ScrollToTop() {
   return null;
 }
 
+const WELCOME_SESSION_KEY = "dpmnWelcomeCompleted";
+
 function App() {
+    const [showWelcomeScreen, setShowWelcomeScreen] = useState(() => {
+      return sessionStorage.getItem(WELCOME_SESSION_KEY) !== "true";
+    });
+
+    function handleStartShopping() {
+      sessionStorage.setItem(WELCOME_SESSION_KEY, "true");
+      setShowWelcomeScreen(false);
+    }
+
+    if (showWelcomeScreen) {
+      return <WelcomeScreen onStartShopping={handleStartShopping} />;
+    }
+
   return (
     <Router>
       <ScrollToTop />
