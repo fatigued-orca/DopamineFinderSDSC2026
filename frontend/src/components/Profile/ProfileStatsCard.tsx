@@ -89,10 +89,10 @@ export default function ProfileStatsCard({
 }: ProfileStatsCardProps) {
   const navigate = useNavigate();
 
-  const formattedTotal = totalSpent.toLocaleString("en-US", { style: "currency", currency: "USD" });
+  const formattedTotal = `${totalSpent.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} Dopums`;
 
   const formattedItemPrice = itemPrice === null
-      ? null : itemPrice.toLocaleString("en-US", { style: "currency", currency: "USD" });
+      ? null : `${itemPrice.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} Dopums`;
 
   const hasMostExpensiveItem = Boolean(productId && itemPrice !== null);
 

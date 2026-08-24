@@ -294,13 +294,17 @@
 }
 
 /* --- Generic section --- */
+/* Matches the same 1180px + var(--space-7) container as Wishlist/Profile/
+   Purchase History/OrderClaim, so "Pick your aisle" onward lines up with
+   the rest of the app instead of running wider under its own 1200px cap. */
 .section {
-  width: min(calc(100% - 2rem), 1200px);
-  margin-inline: auto;
+  max-width: 1180px;
+  width: 100%;
+  margin: 0 auto;
   display: flex;
   flex-direction: column;
   gap: 24px;
-  padding-block: 56px 0;
+  padding: 56px var(--space-7) 0;
   position: relative;
   z-index: 1;
 }
@@ -545,9 +549,12 @@
 }
 
 @media (max-width: 560px) {
-  .heroSection,
-  .section {
+  .heroSection {
     width: min(calc(100% - 1.25rem), 1200px);
+  }
+
+  .section {
+    padding-inline: var(--space-4);
   }
 
   .footer {

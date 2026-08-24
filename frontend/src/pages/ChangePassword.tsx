@@ -2,6 +2,8 @@ import { useState } from "react";
 import { isAxiosError } from "axios";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { api } from "../api/axios";
+import { BackgroundStickers } from "../components/BackgroundStickers";
+import { DPMNcoloring } from "../lib/dpmncoloring";
 import dpmnLogo from "../assets/dpmn_logo.png";
 import "./Login.css";
 
@@ -15,8 +17,10 @@ function ChangePassword() {
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [isChanging, setIsChanging] = useState(false);
+  const [hoveredCardColor, setHoveredCardColor] = useState<string | null>(null);
 
-  const handleChangePassword = async () => {
+  const handleChangePassword = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
     const token = searchParams.get("token");
     setMessage("");
     setError("");
@@ -28,6 +32,16 @@ function ChangePassword() {
 
     if (password !== confirmPassword) {
       setError("Passwords do not match.");
+      return;
+    }
+
+    if (password.length < 8 || password.length > 128) {
+      setError("Password must be between 8 and 128 characters.");
+      return;
+    }
+
+    if (!/[A-Za-z]/.test(password) || !/\d/.test(password)) {
+      setError("Password must contain at least one letter and one number.");
       return;
     }
 
@@ -56,7 +70,8 @@ function ChangePassword() {
   };
 
   return (
-    <main className="login-page">
+    <BackgroundStickers isDark={false} hoverColor={hoveredCardColor}>
+    <main className="login-page login-page--sky">
       <Link className="auth-brand" to="/" aria-label="DPMN home">
         <span className="auth-logo">
           <img src={dpmnLogo} alt="DPMN" />
@@ -65,26 +80,29 @@ function ChangePassword() {
 
       <section className="login-shell" aria-label="Change password">
         <div className="login-stage">
-          <span className="decor decor-star">✦</span>
-          <span className="decor decor-bolt">ϟ</span>
-          <span className="decor decor-spark">✦</span>
+          <div
+            className="login-card forgot-card dpmn-card dpmn-card-multicolor"
+            onMouseEnter={() => setHoveredCardColor(DPMNcoloring.pink)}
+            onMouseLeave={() => setHoveredCardColor(null)}
+          >
+            <h2 className="dpmn-section-title">Change Password</h2>
+            <p className="subtitle dpmn-supporting-text">Choose a new password for your account</p>
 
-          <div className="login-card forgot-card">
-            <div className="sparkle">✦</div>
-
-            <h2>Change Password</h2>
-            <p className="subtitle">Choose a new password for your account</p>
-
-            <label>New Password</label>
+            <form onSubmit={handleChangePassword}>
+            <label className="dpmn-label" htmlFor="new-password">New Password</label>
             <div className="password-field">
               <input
+                id="new-password"
+                className="dpmn-input"
                 type={showPassword ? "text" : "password"}
                 placeholder="New Password"
+                autoComplete="new-password"
+                required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
               />
               <button
-                className="password-toggle"
+                className="password-toggle dpmn-button dpmn-button-outline-pink dpmn-button-small"
                 type="button"
                 onClick={() => setShowPassword((isVisible) => !isVisible)}
               >
@@ -92,16 +110,20 @@ function ChangePassword() {
               </button>
             </div>
 
-            <label>Re-enter Password</label>
+            <label className="dpmn-label" htmlFor="confirm-password">Re-enter Password</label>
             <div className="password-field">
               <input
+                id="confirm-password"
+                className="dpmn-input"
                 type={showConfirmPassword ? "text" : "password"}
                 placeholder="Re-enter Password"
+                autoComplete="new-password"
+                required
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
               />
               <button
-                className="password-toggle"
+                className="password-toggle dpmn-button dpmn-button-outline-pink dpmn-button-small"
                 type="button"
                 onClick={() => setShowConfirmPassword((isVisible) => !isVisible)}
               >
@@ -112,9 +134,14 @@ function ChangePassword() {
             {message && <p className="form-note">{message}</p>}
             {error && <p className="form-error">{error}</p>}
 
-            <button type="button" onClick={handleChangePassword} disabled={isChanging}>
+            <button
+              className="dpmn-button dpmn-button-lime"
+              type="submit"
+              disabled={isChanging}
+            >
               {isChanging ? "Changing..." : "Change password"}
             </button>
+            </form>
 
             <p className="signup-text">
               Remember your password? <Link to="/login">Login</Link>
@@ -123,6 +150,7 @@ function ChangePassword() {
         </div>
       </section>
     </main>
+    </BackgroundStickers>
   );
 }
 

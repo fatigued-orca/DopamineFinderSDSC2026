@@ -142,3 +142,4 @@ export async function getUserExperience(userId: string): Promise<number> {
   }
   return user.experience || 0;
 }
+

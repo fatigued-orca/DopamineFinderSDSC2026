@@ -1,19 +1,17 @@
-import { useEffect, useRef, useState, type ImgHTMLAttributes } from "react";
-import { useNavigate } from "react-router-dom";
+import { useEffect, useState } from "react";
 import { ApiError } from "../api/wishlist";
-import { addCartItem } from "../api/cart";
+import { useCurrentUser } from "../hooks/useCurrentUser";
 import { useWishlist } from "../hooks/useWishlist";
 import type { WishlistBoard, WishlistItemView } from "../types/wishlist";
 import styles from "./WishlistPage.module.css";
 import { Navbar } from "../components/Navbar";
 import { BackgroundStickers } from "../components/BackgroundStickers";
 import { CloseIcon, HeartIcon, LinkIcon } from "../components/icons";
+import { ProductCard } from "../components/ProductCard";
 import { useToast, ToastStack } from "../components/Toast";
 import { DPMNcoloring } from "../lib/dpmncoloring";
+import { productFromWishlistItem } from "../lib/wishlistProduct";
 import { LoginRequired } from "../components/LoginRequired";
-import { publishCartCount } from "../lib/cartEvents";
-import { animateStarToCart } from "../lib/animateStarToCart";
-import shootingStarGif from "../assets/shooting-star.gif";
 
 // Every wishlist mutation can fail (expired session, a delete-delete race,
 // a validation error) — this turns that into a message the user actually
@@ -76,12 +74,13 @@ export function WishlistPage() {
     createBoard,
     deleteBoard,
     toggleBoardVisibility,
+    addItem,
     moveItem,
     removeItem,
   } = useWishlist();
 
+  const { user } = useCurrentUser();
   const { toasts, showToast } = useToast();
-  const navigate = useNavigate();
   const [activeBoardId, setActiveBoardId] = useState<string | null>(null);
   const [sortBy, setSortBy] = useState<SortBy>("added");
   const [isNewBoardModalOpen, setIsNewBoardModalOpen] = useState(false);
@@ -120,29 +119,6 @@ export function WishlistPage() {
       showToast("Link copied!");
     } catch {
       showToast(link);
-    }
-  }
-
-  async function handleAddToCart(productId: string, quantity: number) {
-    try {
-      const { cart } = await addCartItem(productId, quantity);
-      publishCartCount(cart.itemCount);
-      showToast(`Added ${quantity} to cart`);
-    } catch (error) {
-      showToast(errorMessage(error));
-    }
-  }
-
-  // "Buy Now" reuses the same cart pipeline as "Add to Cart" — it puts the
-  // item on the server-side cart and jumps straight to checkout, rather than
-  // a separate cart-bypassing order flow that doesn't exist anywhere yet.
-  async function handleBuyNow(productId: string, quantity: number) {
-    try {
-      const { cart } = await addCartItem(productId, quantity);
-      publishCartCount(cart.itemCount);
-      navigate("/checkout");
-    } catch (error) {
-      showToast(errorMessage(error));
     }
   }
 
@@ -236,32 +212,26 @@ export function WishlistPage() {
                     const cardColor = CARD_BORDER_COLORS[index % CARD_BORDER_COLORS.length];
                     const rotateClass = `card-${(index % 4) + 1}`;
                     return (
-                    <WishlistCard
+                    <ProductCard
                       key={item.id}
-                      item={item}
-                      boards={boards}
+                      product={productFromWishlistItem(item)}
+                      dopumBalance={user?.currencyBalance}
                       borderColor={cardColor}
                       rotateClass={rotateClass}
                       onHoverChange={(isHovering) => setHoveredCardColor(isHovering ? cardColor : null)}
-                      onMoveToBoard={async (boardId) => {
-                        const board = boards.find((b) => b.id === boardId);
-                        if (item.boardId === boardId) {
-                          if (board) showToast(`Already on "${board.name}"`);
-                          return;
-                        }
-                        try {
-                          await moveItem(item.id, boardId);
-                          if (board) showToast(`Saved to "${board.name}"`);
-                        } catch (error) {
-                          showToast(errorMessage(error));
-                        }
-                      }}
+                      cornerBadge={getUrgencyBadge(item.id) ?? undefined}
                       onRequestRemove={() => setRemoveCandidate(item)}
-                      onAddToCart={(quantity, buttonElement) => {
-                        animateStarToCart(buttonElement, { imageUrl: shootingStarGif, duration: 2000 });
-                        handleAddToCart(item.productId, quantity);
+                      wishlist={{
+                        boards,
+                        wishlistItem: item,
+                        isLoggedIn: !!userId,
+                        onRequireLogin: () => showToast("Log in to save items."),
+                        onAddToBoard: (boardId) => addItem(item.productId, boardId),
+                        onMoveToBoard: (itemId, boardId) => moveItem(itemId, boardId),
+                        onAlreadyOnBoard: (name) => showToast(`Already on "${name}"`),
+                        onSaved: (name) => showToast(`Saved to "${name}"`),
+                        onError: (error) => showToast(errorMessage(error)),
                       }}
-                      onBuyNow={(quantity) => handleBuyNow(item.productId, quantity)}
                     />
                     );
                   })}
@@ -390,164 +360,6 @@ function BoardToolbar({
       )}
     </div>
   );
-}
-
-function WishlistCard({
-  item,
-  boards,
-  borderColor,
-  rotateClass,
-  onHoverChange,
-  onMoveToBoard,
-  onRequestRemove,
-  onAddToCart,
-  onBuyNow,
-}: {
-  item: WishlistItemView;
-  boards: WishlistBoard[];
-  borderColor: string;
-  rotateClass: string;
-  onHoverChange: (isHovering: boolean) => void;
-  onMoveToBoard: (boardId: string) => void;
-  onRequestRemove: () => void;
-  onAddToCart: (quantity: number, buttonElement: HTMLButtonElement | null) => void;
-  onBuyNow: (quantity: number) => void;
-}) {
-  const [isMoveMenuOpen, setIsMoveMenuOpen] = useState(false);
-  const [cartQuantity, setCartQuantity] = useState(1);
-  const menuRef = useRef<HTMLDivElement>(null);
-  const cartButtonRef = useRef<HTMLButtonElement>(null);
-
-  useEffect(() => {
-    if (!isMoveMenuOpen) return;
-    function handleClickOutside(e: MouseEvent) {
-      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
-        setIsMoveMenuOpen(false);
-      }
-    }
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, [isMoveMenuOpen]);
-
-  const price = item.productPrice ?? 0;
-  const urgencyBadge = getUrgencyBadge(item.id);
-
-  return (
-    <div
-      className={`${styles.card} dpmn-card-playful ${rotateClass}`}
-      style={{ borderColor, boxShadow: `4px 4px 0 ${borderColor}` }}
-      onMouseEnter={() => onHoverChange(true)}
-      onMouseLeave={() => onHoverChange(false)}
-    >
-      <button type="button" className={styles.removeBtn} onClick={onRequestRemove} aria-label="Remove from wishlist">
-        <CloseIcon color="#6e6e73" size={14} />
-      </button>
-
-      <div className={styles.cardImageWrap}>
-        {item.productImageURL ? (
-          <ImageWithFallback src={item.productImageURL} alt={item.productName ?? ""} className={styles.cardImage} />
-        ) : (
-          <div className={styles.cardImagePlaceholder} />
-        )}
-
-        <div className={styles.badgeRow}>
-          {urgencyBadge && <span className="dpmn-badge dpmn-badge-warning">{urgencyBadge}</span>}
-        </div>
-      </div>
-
-      <div className={styles.cardBody}>
-        <p className={styles.cardName}>{item.productName ?? "Product no longer available"}</p>
-        <div className={styles.cardPriceRow}>
-          <span className={styles.cardPrice}>${price.toFixed(2)}</span>
-        </div>
-
-        <div className={styles.cardActions}>
-          <div className={styles.quantityRow}>
-            <button
-              type="button"
-              className={`${styles.quantityButton} dpmn-button dpmn-button-secondary dpmn-button-pill`}
-              onClick={() => setCartQuantity((q) => Math.max(1, q - 1))}
-              aria-label="Decrease quantity"
-            >
-              -
-            </button>
-            <div className={styles.quantityValue}>{cartQuantity}</div>
-            <button
-              type="button"
-              className={`${styles.quantityButton} dpmn-button dpmn-button-secondary dpmn-button-pill`}
-              onClick={() => setCartQuantity((q) => q + 1)}
-              aria-label="Increase quantity"
-            >
-              +
-            </button>
-
-            <div className={styles.moveMenuWrap} ref={menuRef}>
-              <button
-                type="button"
-                className={`${styles.moveBtn} dpmn-button dpmn-button-secondary dpmn-button-pill`}
-                onClick={() => setIsMoveMenuOpen((open) => !open)}
-                aria-label="Move to board"
-              >
-                <HeartIcon color="#FF006D" size={13} />
-              </button>
-              {isMoveMenuOpen && (
-                <div className={styles.moveMenu}>
-                  <div className={styles.moveMenuLabel}>Move to board</div>
-                  {boards.map((board) => (
-                    <button
-                      key={board.id}
-                      type="button"
-                      className={`${styles.moveMenuItem} ${board.id === item.boardId ? styles.moveMenuItemActive : ""}`}
-                      onClick={() => {
-                        onMoveToBoard(board.id);
-                        setIsMoveMenuOpen(false);
-                      }}
-                    >
-                      {board.name}
-                      {board.id === item.boardId && <span className={styles.moveMenuCheck}>✓</span>}
-                    </button>
-                  ))}
-                </div>
-              )}
-            </div>
-          </div>
-
-          <div className={styles.buttonRow}>
-            <button
-              type="button"
-              className={`${styles.buyButton} dpmn-button dpmn-button-pink dpmn-button-pill`}
-              onClick={() => onBuyNow(cartQuantity)}
-            >
-              Buy Now
-            </button>
-            <button
-              type="button"
-              ref={cartButtonRef}
-              className={`${styles.cartButton} dpmn-button dpmn-button-dark dpmn-button-pill`}
-              onClick={() => onAddToCart(cartQuantity, cartButtonRef.current)}
-            >
-              Add to Cart
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function ImageWithFallback(props: ImgHTMLAttributes<HTMLImageElement>) {
-  const [didError, setDidError] = useState(false);
-  const { src, alt, className, ...rest } = props;
-
-  useEffect(() => {
-    setDidError(false);
-  }, [src]);
-
-  if (didError) {
-    return <div className={`${styles.cardImagePlaceholder} ${className ?? ""}`} role="img" aria-label={alt} />;
-  }
-
-  return <img src={src} alt={alt} className={className} {...rest} onError={() => setDidError(true)} />;
 }
 
 function NewBoardModal({

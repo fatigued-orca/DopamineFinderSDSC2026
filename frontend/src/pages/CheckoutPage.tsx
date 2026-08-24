@@ -136,8 +136,8 @@ export function CheckoutPage() {
 
       if (result.userCompletedChallenge) {
         const productName = result.scavengerHuntProductName ?? 'Unknown product';
-        const levelUpSuffix = result.leveledUp ? ` Level up! You're now level ${result.newLevel}.` : '';
-        setPendingScavengerHuntToast(`You found today's scavenger hunt item: ${productName}!${levelUpSuffix}`);
+        const levelUpSuffix = result.leveledUp ? ` You leveled up! You're now level ${result.newLevel}.` : '';
+        setPendingScavengerHuntToast(`You found today's scavenger hunt item!${levelUpSuffix}`);
         console.log(
           `SUCCESS: Checkout response confirmed the daily scavenger hunt target: ${productName}`,
         );
@@ -274,40 +274,38 @@ export function CheckoutPage() {
 
                       <div className={styles.itemInfo}>
                         <h3 className={styles.itemName}>{item.name}</h3>
-                        <p className={`dpmn-supporting-text ${styles.itemPrice}`}>{item.price.toFixed(2)} Dopum each</p>
+                        <p className={`dpmn-supporting-text ${styles.itemPrice}`}>{item.price.toFixed(2)} Dopums each</p>
                       </div>
 
-                      <div className={styles.itemActions}>
-                        <div className={styles.quantityControls}>
-                          <button
-                            type="button"
-                            className={styles.qtyButton}
-                            disabled={isUpdating || item.quantity === 1}
-                            onClick={() => handleQuantityChange(item.productId, item.quantity - 1)}
-                          >
-                            -
-                          </button>
-                          <span className={styles.quantity}>{item.quantity}</span>
-                          <button
-                            type="button"
-                            className={styles.qtyButton}
-                            disabled={isUpdating}
-                            onClick={() => handleQuantityChange(item.productId, item.quantity + 1)}
-                          >
-                            +
-                          </button>
-                        </div>
-                        <div className={styles.lineSubtotalWrap}>
-                          <span className={styles.lineSubtotal}>{item.lineTotal.toFixed(2)} Dopum</span>
-                          <button
-                            type="button"
-                            className={styles.removeButton}
-                            disabled={isUpdating}
-                            onClick={() => handleRemove(item.productId)}
-                          >
-                            Remove
-                          </button>
-                        </div>
+                      <div className={styles.quantityControls}>
+                        <button
+                          type="button"
+                          className={`${styles.qtyButton} dpmn-button dpmn-button-secondary dpmn-button-pill`}
+                          disabled={isUpdating || item.quantity === 1}
+                          onClick={() => handleQuantityChange(item.productId, item.quantity - 1)}
+                        >
+                          -
+                        </button>
+                        <span className={styles.quantity}>{item.quantity}</span>
+                        <button
+                          type="button"
+                          className={`${styles.qtyButton} dpmn-button dpmn-button-secondary dpmn-button-pill`}
+                          disabled={isUpdating}
+                          onClick={() => handleQuantityChange(item.productId, item.quantity + 1)}
+                        >
+                          +
+                        </button>
+                      </div>
+                      <div className={styles.lineSubtotalWrap}>
+                        <span className={styles.lineSubtotal}>{item.lineTotal.toFixed(2)} Dopums</span>
+                        <button
+                          type="button"
+                          className="dpmn-button dpmn-button-outline-pink dpmn-button-small"
+                          disabled={isUpdating}
+                          onClick={() => handleRemove(item.productId)}
+                        >
+                          Remove
+                        </button>
                       </div>
                     </article>
                   ))}
@@ -323,15 +321,15 @@ export function CheckoutPage() {
 
                 <div className={styles.summaryRow}>
                   <span>Subtotal</span>
-                  <span>{cart.subtotal.toFixed(2)} Dopum</span>
+                  <span>{cart.subtotal.toFixed(2)} Dopums</span>
                 </div>
                 <div className={styles.summaryRow}>
                   <span>Your balance</span>
-                  <span>{(user?.currencyBalance ?? 0).toFixed(2)} Dopum</span>
+                  <span>{(user?.currencyBalance ?? 0).toFixed(2)} Dopums</span>
                 </div>
                 <div className={styles.summaryRow}>
                   <span>Balance after checkout</span>
-                  <span>{Math.max(0, (user?.currencyBalance ?? 0) - cart.subtotal).toFixed(2)} Dopum</span>
+                  <span>{Math.max(0, (user?.currencyBalance ?? 0) - cart.subtotal).toFixed(2)} Dopums</span>
                 </div>
 
                 <form className={styles.addressForm} onSubmit={handlePlaceOrder}>

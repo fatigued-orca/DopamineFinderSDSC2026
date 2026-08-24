@@ -23,10 +23,10 @@ body {
 .main {
 	position: relative;
 	z-index: 1;
-	max-width: 1200px;
+	max-width: 1180px;
 	width: 100%;
 	margin: 0 auto;
-	padding: var(--space-6) var(--space-7) var(--space-7);
+	padding: clamp(2rem, 5vw, 4.5rem) var(--space-7) var(--space-7);
 }
 
 .backLink {
@@ -169,57 +169,6 @@ body {
 	position: relative;
 	flex-shrink: 0;
 	margin-left: auto;
-}
-
-.wishlistMenu {
-	position: absolute;
-	bottom: calc(100% + var(--space-2));
-	right: 0;
-	z-index: 5;
-	min-width: 160px;
-	background: var(--card);
-	border-radius: var(--radius-md);
-	box-shadow: var(--shadow-md);
-	border: 1px solid var(--border);
-	padding: var(--space-1) 0;
-}
-
-.wishlistMenuLabel {
-	padding: var(--space-2) var(--space-3);
-	font-size: 0.625rem;
-	font-weight: var(--font-weight-semibold);
-	color: var(--muted-foreground);
-	text-transform: uppercase;
-	letter-spacing: 0.08em;
-}
-
-.wishlistMenuItem {
-	width: 100%;
-	display: flex;
-	align-items: center;
-	gap: var(--space-2);
-	padding: var(--space-2) var(--space-3);
-	font-size: 0.8125rem;
-	color: var(--foreground);
-	background: none;
-	border: none;
-	cursor: pointer;
-	text-align: left;
-	transition: background-color var(--transition-fast);
-}
-
-.wishlistMenuItem:hover {
-	background: var(--muted);
-}
-
-.wishlistMenuItemActive {
-	font-weight: var(--font-weight-semibold);
-}
-
-.wishlistMenuCheck {
-	margin-left: auto;
-	color: var(--dpmn-pink);
-	font-weight: var(--font-weight-semibold);
 }
 
 .buttonRow {

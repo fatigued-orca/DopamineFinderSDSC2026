@@ -2,6 +2,8 @@ import { useState } from "react";
 import { isAxiosError } from "axios";
 import { api } from "../api/axios";
 import { Link } from "react-router-dom";
+import { BackgroundStickers } from "../components/BackgroundStickers";
+import { DPMNcoloring } from "../lib/dpmncoloring";
 import dpmnLogo from "../assets/dpmn_logo.png";
 import "./Login.css";
 
@@ -10,8 +12,10 @@ function ForgotPassword() {
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [isSending, setIsSending] = useState(false);
+  const [hoveredCardColor, setHoveredCardColor] = useState<string | null>(null);
 
-  const handleReset = async () => {
+  const handleReset = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
     setMessage("");
     setError("");
     setIsSending(true);
@@ -33,7 +37,8 @@ function ForgotPassword() {
   };
 
   return (
-    <main className="login-page">
+    <BackgroundStickers isDark={false} hoverColor={hoveredCardColor}>
+    <main className="login-page login-page--sky">
       <Link className="auth-brand" to="/" aria-label="DPMN home">
         <span className="auth-logo">
           <img src={dpmnLogo} alt="DPMN" />
@@ -42,32 +47,36 @@ function ForgotPassword() {
 
       <section className="login-shell" aria-label="Forgot password">
         <div className="login-stage">
-          <span className="decor decor-star">✦</span>
-          <span className="decor decor-bolt">ϟ</span>
-          <span className="decor decor-spark">✦</span>
-
-          <div className="login-card forgot-card">
-            <div className="sparkle">✦</div>
-
-            <h2>Forgot Password?</h2>
-            <p className="subtitle">
+          <div
+            className="login-card forgot-card dpmn-card dpmn-card-multicolor"
+            onMouseEnter={() => setHoveredCardColor(DPMNcoloring.gold)}
+            onMouseLeave={() => setHoveredCardColor(null)}
+          >
+            <h2 className="dpmn-section-title">Forgot Password?</h2>
+            <p className="subtitle dpmn-supporting-text">
               Enter your email and we&apos;ll send reset instructions
             </p>
 
-            <label>Email</label>
-            <input
-              type="email"
-              placeholder="Email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-            />
+            <form onSubmit={handleReset}>
+              <label className="dpmn-label" htmlFor="reset-email">Email</label>
+              <input
+                id="reset-email"
+                className="dpmn-input"
+                type="email"
+                placeholder="Email"
+                autoComplete="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+              />
 
-            {message && <p className="form-note">{message}</p>}
-            {error && <p className="form-error">{error}</p>}
+              {message && <p className="form-note">{message}</p>}
+              {error && <p className="form-error">{error}</p>}
 
-            <button type="button" onClick={handleReset} disabled={isSending}>
-              {isSending ? "Sending..." : "Send reset link"}
-            </button>
+              <button className="dpmn-button dpmn-button-lime" type="submit" disabled={isSending}>
+                {isSending ? "Sending..." : "Send reset link"}
+              </button>
+            </form>
 
             <p className="signup-text">
               Remember your password? <Link to="/login">Login</Link>
@@ -76,6 +85,7 @@ function ForgotPassword() {
         </div>
       </section>
     </main>
+    </BackgroundStickers>
   );
 }
 

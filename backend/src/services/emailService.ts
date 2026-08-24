@@ -5,31 +5,36 @@ type PasswordResetEmailInput = {
   resetLink: string;
 };
 
-function hasSmtpConfig(): boolean {
-  return Boolean(process.env.SMTP_HOST && process.env.SMTP_PORT && process.env.SMTP_USER && process.env.SMTP_PASS);
-}
-
 export async function sendPasswordResetEmail({ to, resetLink }: PasswordResetEmailInput): Promise<void> {
-  if (!hasSmtpConfig()) {
-    console.log(`Password reset link for ${to}: ${resetLink}`);
-    return;
+  const user = process.env.SMTP_USER?.trim();
+  const password = process.env.SMTP_PASS?.trim();
+
+  if (!user || !password) {
+    throw new Error(
+      'Password reset email is not configured. Set SMTP_USER and SMTP_PASS to a Gmail address and Google app password.',
+    );
   }
 
   const transporter = nodemailer.createTransport({
-    host: process.env.SMTP_HOST,
-    port: Number(process.env.SMTP_PORT),
-    secure: process.env.SMTP_SECURE === 'true',
+    host: process.env.SMTP_HOST?.trim() || 'smtp.gmail.com',
+    port: Number(process.env.SMTP_PORT || 465),
+    secure: process.env.SMTP_SECURE !== 'false',
     auth: {
-      user: process.env.SMTP_USER,
-      pass: process.env.SMTP_PASS,
+      user,
+      pass: password,
     },
   });
 
   await transporter.sendMail({
-    from: process.env.SMTP_FROM ?? process.env.SMTP_USER,
+    from: process.env.SMTP_FROM?.trim() || `DPMN <${user}>`,
     to,
-    subject: 'Change your DPMN password',
-    text: `Use this link to change your password: ${resetLink}`,
-    html: `<p>Use this link to change your password:</p><p><a href="${resetLink}">${resetLink}</a></p>`,
+    subject: 'Reset your DPMN password',
+    text: `Use this link to change your DPMN password. It expires in 30 minutes: ${resetLink}`,
+    html: [
+      '<h2>Reset your DPMN password</h2>',
+      '<p>Click the link below to choose a new password. This link expires in 30 minutes.</p>',
+      `<p><a href="${resetLink}">Change my password</a></p>`,
+      '<p>If you did not request this change, you can ignore this email.</p>',
+    ].join(''),
   });
 }

@@ -180,13 +180,14 @@ body {
   opacity: 0.7;
 }
 
-/* ── Cards ── */
 .mapOuter {
-  background: var(--card);
-  border-radius: var(--radius-xl);
   overflow: hidden;
-  transition: background var(--transition-standard);
   padding: 16px 10px 14px;
+  transform-origin: top left;
+}
+
+.mapOuter:hover {
+  transform: scale(1.015);
 }
 
 .tripleGrid {
@@ -196,25 +197,7 @@ body {
 }
 
 .timelineCard {
-  background: var(--card);
-  border-radius: var(--radius-xl);
   overflow: hidden;
-  border: 2px solid var(--border);
-  box-shadow: var(--shadow-gold);
-  transition: background var(--transition-standard);
-}
-
-.courierCard {
-  background: var(--card);
-  border-radius: var(--radius-xl);
-  padding: var(--space-5);
-  transition: background var(--transition-standard);
-}
-.windowCard {
-  background: var(--card);
-  border-radius: var(--radius-xl);
-  padding: var(--space-5);
-  transition: background var(--transition-standard);
 }
 
 .cardLabel {
@@ -337,14 +320,15 @@ body {
   color: var(--muted-foreground);
 }
 
+/* background/border color come from app.css's .dpmn-background-gold / .dpmn-border-gold utilities */
 .windowPill {
   display: flex;
   align-items: center;
   gap: 10px;
   padding: 11px 14px;
   border-radius: var(--radius-md);
-  background: var(--dpmn-gold-soft);
-  border: 2px solid var(--dpmn-gold);
+  border-width: 2px;
+  border-style: solid;
 }
 .windowPillTime {
   margin: 0;
