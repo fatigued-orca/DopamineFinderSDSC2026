@@ -30,6 +30,16 @@ function Register() {
       return;
     }
 
+    if (password.length < 8 || password.length > 128) {
+      setPasswordError("Password must be between 8 and 128 characters.");
+      return;
+    }
+
+    if (!/[A-Za-z]/.test(password) || !/\d/.test(password)) {
+      setPasswordError("Password must contain at least one letter and one number.");
+      return;
+    }
+
     setPasswordError("");
     setIsRegistering(true);
 
@@ -54,6 +64,8 @@ function Register() {
         setPasswordError("could not connect to server");
       } else if (isAxiosError(error) && error.response?.status === 409) {
         setPasswordError("email is already registered");
+      } else if (isAxiosError(error) && error.response?.data?.error) {
+        setPasswordError(error.response.data.error);
       } else {
         setPasswordError("could not create account");
       }
