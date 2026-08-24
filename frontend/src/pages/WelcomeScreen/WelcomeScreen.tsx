@@ -2,9 +2,16 @@ import { useState, type CSSProperties } from "react";
 import boxClosed from "../../assets/box_closed.svg";
 import boxOpened from "../../assets/box_opened.svg";
 import dpmnLogo from "../../assets/dpmn_logo.png";
-import placeholder1 from "../../assets/instructions-one.png";
-import placeholder2 from "../../assets/instructions-two.png";
-import placeholder3 from "../../assets/instructions-three.png";
+import profileScreenshot from "../../assets/instructions/profile-screenshot.png";
+import friendsScreenshot from "../../assets/instructions/friends-screenshot.png";
+import gameScreenshot from "../../assets/instructions/game-screenshot.png";
+import leaderboardScreenshot from "../../assets/instructions/leaderboard-screenshot.png";
+import homeScreenshot from "../../assets/instructions/home-screenshot.png";
+import orderClaimScreenshot from "../../assets/instructions/order-claim-screenshot.png";
+import avatarScreenshot from "../../assets/instructions/avatar-screenshot.png";
+import purchaseHistoryScreenshot from "../../assets/instructions/purchase-history-screenshot.png";
+import giftScreenshot from "../../assets/instructions/gift-screenshot.png";
+
 import "./WelcomeScreen.css";
 
 type WelcomeScreenProps = {
@@ -189,25 +196,67 @@ const burstElements: BurstElement[] = [
 
 const instructionPages: InstructionPage[] = [
   {
-    title: "Instruction 1",
+    title: "Dopums Only!",
     description:
-      "Some description for instruction 1",
-    image: placeholder1,
-    imageAlt: "placeholder for image 1",
+      "Everything on DPMN is purchased with Dopums, our in-game currency. No real money required here >:)",
+    image: homeScreenshot,
+    imageAlt: "screenshot of landing page",
   },
   {
-    title: "Instruction 2",
+    title: "Play Games for Dopums!",
     description:
-      "Some description for instruction 2",
-    image: placeholder2,
-    imageAlt: "placeholder for image 2",
+      "Need some extra money? Play daily games for free and earn some pocket Dopums to spend while you shop!",
+    image: gameScreenshot,
+    imageAlt: "screenshot of game page",
   },
   {
-    title: "Instruction 3",
+    title: "View Your Profile!",
     description:
-      "Some description for instruction 3",
-    image: placeholder3,
-    imageAlt: "placeholder for image 3",
+      "Your profile shows you stats from your time on DPMN, and directs you to other pages. View your account information, total spending, most expensive purchase, avatar, and more all in one place!",
+    image: profileScreenshot,
+    imageAlt: "screenshot of profile page",
+  },
+  {
+    title: "Customize your Avatar!",
+    description:
+      "Open the Avatar Editor from your profile to personalize your look and save it. Friends will be able to view your avatar next to theirs!",
+    image: avatarScreenshot,
+    imageAlt: "screenshot of avatar modal",
+  },
+  {
+    title: "Claim Your Packages!",
+    description:
+      "Once you check out an item, it is not gone forever. After a package is delivered, head to Order Claims through your profile to claim it and collect some XP before it expires.",
+    image: orderClaimScreenshot,
+    imageAlt: "screenshot of the order claim page",
+  },
+  {
+    title: "Add Friends and Compare your XP!",
+    description:
+      "Add other DPMN users via their 8-digit friend code! Once you're friends, you can see their avatar, compare their XP, and view their wishlist.",
+    image: friendsScreenshot,
+    imageAlt: "screenshot of friends page",
+  },
+  {
+    title: "Climb the Weekly Leaderboard!",
+    description:
+      "Earn XP per week to climb the leaderboard and determine your league! Earning a lot of XP can promote you to the next tier, but falling behind could demote you...",
+    image: leaderboardScreenshot,
+    imageAlt: "screenshot of leaderboard",
+  },
+  {
+    title: "Send Gifts to Friends!",
+    description:
+      "Send products directly to your friends as gifts! They'll be able to receive it like any other package. Gifts received and gifts sent can be viewed on the Purchase History page at any time.",
+    image: giftScreenshot,
+    imageAlt: "screenshot of gifting page",
+  },
+  {
+    title: "View Your Purchase History!",
+    description:
+      "Your Purchase History shows ALL your past orders. You can search for purchases and view details from each order.",
+    image: purchaseHistoryScreenshot,
+    imageAlt: "screenshot of purchase history page",
   },
 ];
 

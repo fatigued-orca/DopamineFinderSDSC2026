@@ -170,8 +170,7 @@
   opacity: 0;
   pointer-events: none;
   transform: translate(-50%, 3rem) scale(0.15);
-  animation: welcome-logo-flight 1.65s
-    cubic-bezier(0.16, 1, 0.3, 1) 2.3s forwards;
+  animation: welcome-logo-flight 1.65s cubic-bezier(0.16, 1, 0.3, 1) 2.3s forwards;
 }
 
 /* elements bursting fro box */
@@ -258,6 +257,53 @@
   padding: var(--space-7);
 }
 
+.welcome-card {
+  position: relative;
+  overflow: hidden;
+}
+
+.welcome-card::after {
+  position: absolute;
+  top: -50%;
+  left: -35%;
+  width: 18%;
+  height: 200%;
+  content: "";
+  pointer-events: none;
+
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgb(255 255 255 / 45%),
+    transparent
+  );
+
+  opacity: 0;
+  transform: rotate(20deg);
+  animation: welcome-card-shine 5.5s ease-in-out 5s infinite;
+}
+
+@keyframes welcome-card-shine {
+  0%,
+  70% {
+    left: -35%;
+    opacity: 0;
+  }
+
+  74% {
+    opacity: 0.6;
+  }
+
+  88% {
+    left: 120%;
+    opacity: 0.4;
+  }
+
+  100% {
+    left: 120%;
+    opacity: 0;
+  }
+}
 .welcome-card_logo {
   width: min(100%, 25rem);
   height: auto;
@@ -517,8 +563,8 @@
       rotate(-2deg);
   }
 
-  90% {
-    opacity: 1;
+  80% {
+    opacity: 0.5;
     transform:
       translate(-50%, -5rem)
       scale(1)
