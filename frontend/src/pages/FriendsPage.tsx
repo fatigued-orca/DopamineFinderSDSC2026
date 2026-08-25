@@ -4,7 +4,7 @@ import { Link } from "react-router-dom";
 import { addFriend, getFriendCode, listFriends } from "../api/friends";
 import { BackgroundStickers } from "../components/BackgroundStickers";
 import { LeaderboardView } from "../components/LeaderboardView";
-import { LoginRequired } from "../components/LoginRequired";
+import { LoginRequiredCard } from "../components/LoginRequiredCard";
 import { Navbar } from "../components/Navbar";
 import { useCurrentUser } from "../hooks/useCurrentUser";
 import type { FriendView } from "../types/friend";
@@ -170,10 +170,9 @@ export function FriendsPage() {
           {isUserLoading ? (
             <div className={styles.accessMessage}>Checking your account…</div>
           ) : !user ? (
-            <LoginRequired
+            <LoginRequiredCard
               title="Log in to view Friends"
               description="Your friend code, friends list, and recent activity are connected to your account."
-              redirectTo="/friends"
             />
           ) : (
             <>

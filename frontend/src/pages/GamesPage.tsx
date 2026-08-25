@@ -4,6 +4,7 @@ import { Navbar } from "../components/Navbar";
 import { ScavengerHunt } from "../components/ScavengerHunt";
 import { BackgroundStickers } from "../components/BackgroundStickers";
 import { useCurrentUser } from "../hooks/useCurrentUser";
+import { LoginRequiredCard } from "../components/LoginRequiredCard";
 import { DPMNcoloring } from "../lib/dpmncoloring";
 import { DailyCardFlip, DailyCardFlipPreview } from "../components/DailyCardFlip";
 import { getCardFlipStatus } from "../api/cardFlip";
@@ -48,8 +49,11 @@ export function GamesPage (){
       <div className={styles.page}>
         <BackgroundStickers isDark={false} showSky>
           <Navbar activeItem="Games" />
-          <main className={styles.main} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: '100vh' }}>
-            <h1 className="dpmn-page-title" style={{ paddingBottom: '30px' }}>Log in to play games!</h1>
+          <main className={`${styles.main} dpmn-section`}>
+            <LoginRequiredCard
+              title="Log in to play games"
+              description="Daily games, scavenger hunts, and your rewards are connected to your account."
+            />
           </main>
         </BackgroundStickers>
       </div>

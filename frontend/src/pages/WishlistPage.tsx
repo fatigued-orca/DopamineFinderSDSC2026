@@ -11,7 +11,7 @@ import { ProductCard } from "../components/ProductCard";
 import { useToast, ToastStack } from "../components/Toast";
 import { DPMNcoloring } from "../lib/dpmncoloring";
 import { productFromWishlistItem } from "../lib/wishlistProduct";
-import { LoginRequired } from "../components/LoginRequired";
+import { LoginRequiredCard } from "../components/LoginRequiredCard";
 
 // Every wishlist mutation can fail (expired session, a delete-delete race,
 // a validation error) — this turns that into a message the user actually
@@ -163,10 +163,9 @@ export function WishlistPage() {
           </div>
 
           {!userId && (
-            <LoginRequired
+            <LoginRequiredCard
               title="Log in to view your wishlist"
               description="Your wishlist boards and saved products are connected to your account."
-              redirectTo="/wishlist"
             />
           )}
           {userId && isLoading && <CenteredMessage text="Loading your wishlist…" />}
