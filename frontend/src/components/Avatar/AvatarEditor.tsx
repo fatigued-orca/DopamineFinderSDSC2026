@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import type {
   AvatarCategory,
   AvatarConfig,
@@ -146,7 +147,7 @@ export default function AvatarEditor({avatar, onClose, onSave}: AvatarEditorProp
     }
   }
 
-  return (
+  return createPortal(
     <div
       className="avatar-editor-backdrop"
       onMouseDown={(event) => {
@@ -341,6 +342,7 @@ export default function AvatarEditor({avatar, onClose, onSave}: AvatarEditorProp
           </button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }
