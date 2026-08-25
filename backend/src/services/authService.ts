@@ -123,7 +123,7 @@ async function grantInitialDopum(userId: string) {
   return existingUser;
 }
 
-export async function registerUser(input: RegisterUserInput): Promise<LoginRewardResponse> {
+export async function registerUser(input: RegisterUserInput): Promise<LoginRewardResponse & { sessionVersion: number }> {
   const existingUser = await UserModel.findOne({ email: input.email.toLowerCase().trim() }).exec();
 
   if (existingUser) {
@@ -142,10 +142,11 @@ export async function registerUser(input: RegisterUserInput): Promise<LoginRewar
   await createFriendCode(createdUser.id);
 
   await grantInitialDopum(createdUser.id);
-  return applyDailyLoginReward(createdUser.id);
+  const user = await applyDailyLoginReward(createdUser.id);
+  return Object.assign(user, { sessionVersion: createdUser.sessionVersion ?? 0 });
 }
 
-export async function loginUser(input: LoginUserInput): Promise<LoginRewardResponse> {
+export async function loginUser(input: LoginUserInput): Promise<LoginRewardResponse & { sessionVersion: number }> {
   const user = await UserModel.findOne({
     email: input.email.toLowerCase().trim(),
   }).exec();
@@ -161,7 +162,8 @@ export async function loginUser(input: LoginUserInput): Promise<LoginRewardRespo
   }
 
   await grantInitialDopum(user.id);
-  return applyDailyLoginReward(user.id);
+  const response = await applyDailyLoginReward(user.id);
+  return Object.assign(response, { sessionVersion: user.sessionVersion ?? 0 });
 }
 
 export async function getUserById(userId: string): Promise<UserResponse> {
@@ -179,7 +181,7 @@ function hashResetToken(token: string): string {
 }
 
 function getFrontendUrl(): string {
-  return process.env.FRONTEND_URL ?? 'http://localhost:5173';
+  return (process.env.FRONTEND_URL ?? 'http://localhost:5173').replace(/\/$/, '');
 }
 
 export async function requestPasswordReset(email: string): Promise<void> {
@@ -202,7 +204,7 @@ export async function requestPasswordReset(email: string): Promise<void> {
 export async function changePassword(input: {
   token: string;
   password: string;
-}): Promise<UserResponse> {
+}): Promise<UserResponse & { sessionVersion: number }> {
   const tokenHash = hashResetToken(input.token);
   const user = await UserModel.findOne({
     passwordResetTokenHash: tokenHash,
@@ -216,7 +218,8 @@ export async function changePassword(input: {
   user.passwordHash = await bcrypt.hash(input.password, 10);
   user.passwordResetTokenHash = undefined;
   user.passwordResetExpiresAt = undefined;
+  user.sessionVersion = (user.sessionVersion ?? 0) + 1;
   await user.save();
 
-  return toUserResponse(user);
+  return Object.assign(toUserResponse(user), { sessionVersion: user.sessionVersion });
 }

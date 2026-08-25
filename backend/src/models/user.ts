@@ -8,6 +8,7 @@ export interface User extends Omit<RegisterUserInput, 'password'> {
   passwordHash: string;
   passwordResetTokenHash?: string;
   passwordResetExpiresAt?: Date;
+  sessionVersion: number;
   orders: Types.ObjectId[];
   friendCode?: string;
   currencyBalance: number;
@@ -80,6 +81,11 @@ const userSchema = new Schema<User>(
     },
     passwordResetExpiresAt: {
       type: Date,
+    },
+    sessionVersion: {
+      type: Number,
+      default: 0,
+      min: 0,
     },
     name: {
       type: String,

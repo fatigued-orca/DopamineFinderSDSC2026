@@ -1,6 +1,8 @@
 .toastStack {
   position: fixed;
-  top: 60px;
+  /* Clears the navbar (4px rainbow stripe + 72px nav row = 76px) with a
+     12px gap — every page using ToastStack renders under that navbar. */
+  top: 88px;
   right: 16px;
   z-index: 200;
   display: flex;

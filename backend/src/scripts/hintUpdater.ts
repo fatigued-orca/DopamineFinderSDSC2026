@@ -3,7 +3,6 @@ import path from 'node:path';
 import mongoose from 'mongoose';
 import { DATABASE_URL } from '../config';
 import { ProductModel } from '../models/productModel';
-import type { DepartmentTypes } from '../types/productTypes';
 
 // Define the structure for hints data
 type HintData = {
@@ -17,7 +16,7 @@ type ProductHintMapping = {
 };
 
 async function loadHintsFromFile(): Promise<HintData[]> {
-    const hintsFilePath = path.join(__dirname, 'product_hints.json');
+    const hintsFilePath = path.join(__dirname, 'production_products_hints.json');
     
     try {
         const rawHintsFile = await fs.readFile(hintsFilePath, 'utf8');
@@ -55,7 +54,7 @@ async function loadHintsFromFile(): Promise<HintData[]> {
 }
 
 async function loadHintsFromNameMapping(): Promise<ProductHintMapping> {
-    const hintsFilePath = path.join(__dirname, 'product_hints_by_name.json');
+    const hintsFilePath = path.join(__dirname, 'production_products_hints.json');
     
     try {
         const rawHintsFile = await fs.readFile(hintsFilePath, 'utf8');
@@ -81,45 +80,6 @@ async function loadHintsFromNameMapping(): Promise<ProductHintMapping> {
             throw new Error(`Hints file not found at ${hintsFilePath}. Please create the file with hint data.`);
         }
         throw error;
-    }
-}
-
-async function updateProductHintsByProductId(): Promise<void> {
-    await mongoose.connect(DATABASE_URL);
-
-    try {
-        const hintsData = await loadHintsFromFile();
-        let successCount = 0;
-        let errorCount = 0;
-
-        console.log(`Updating hints for ${hintsData.length} products...`);
-
-        for (const { productId, hint } of hintsData) {
-            try {
-                const updatedProduct = await ProductModel.findByIdAndUpdate(
-                    productId,
-                    { hint: hint.trim() },
-                    { returnDocument: "after", runValidators: true }
-                ).exec();
-
-                if (updatedProduct) {
-                    console.log(`✓ Updated hint for product ID: ${productId}`);
-                    successCount++;
-                } else {
-                    console.log(`✗ Product not found for ID: ${productId}`);
-                    errorCount++;
-                }
-            } catch (error) {
-                console.error(`✗ Error updating hint for product ID ${productId}:`, error);
-                errorCount++;
-            }
-        }
-
-        console.log(`\nUpdate completed!`);
-        console.log(`Successfully updated: ${successCount} products`);
-        console.log(`Errors: ${errorCount} products`);
-    } finally {
-        await mongoose.disconnect();
     }
 }
 
@@ -164,18 +124,7 @@ async function updateProductHintsByName(): Promise<void> {
 
 // Main function to run the appropriate update method
 async function main(): Promise<void> {
-    const updateMethod = process.argv[2]?.toLowerCase();
-
-    if (updateMethod === 'by-id') {
-        await updateProductHintsByProductId();
-    } else if (updateMethod === 'by-name') {
-        await updateProductHintsByName();
-    } else {
-        console.log('Usage: npm run update-hints [by-id|by-name]');
-        console.log('  by-id - Update hints using product IDs');
-        console.log('  by-name - Update hints using product names');
-        process.exit(1);
-    }
+    await updateProductHintsByName();
 }
 
 // Run the script if called directly
@@ -186,4 +135,4 @@ if (require.main === module) {
     });
 }
 
-export { updateProductHintsByProductId, updateProductHintsByName };
+export { updateProductHintsByName };
