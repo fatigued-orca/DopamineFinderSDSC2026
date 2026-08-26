@@ -9,7 +9,7 @@ import { errorHandler } from "./middleware/errorHandler";
 import { notFoundHandler } from "./middleware/notFound";
 import { authRoutes } from "./routes/authRoutes";
 import { cartRoutes } from "./routes/cartRoutes";
-import { devUserRoutes } from "./routes/devUserRoutes";
+
 import { friendRoutes } from "./routes/friendRoutes";
 import { giftRoutes } from "./routes/giftRoutes";
 import { productRoutes } from "./routes/productRoutes";
@@ -70,7 +70,7 @@ async function startServer(): Promise<void> {
   app.use("/api/cart", cartRoutes);
   app.use("/api/friends", friendRoutes);
   app.use("/api/gifts", giftRoutes);
-  app.use("/api/dev", devUserRoutes);
+
   app.use("/api/user", userCurrencyRoutes);
   app.use("/api/leaderboard", leaderboardRoutes);
   app.use("/api/scavenger-hunt", scavengerHuntRoutes);
