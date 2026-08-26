@@ -47,7 +47,8 @@ type PurchaseApiData = {
   purchasedAt: string;
 };
 
-const PROFILE_API_BASE_URL = import.meta.env.VITE_API_URL + "/api/profile";
+const API_BASE_URL = import.meta.env.VITE_API_URL ?? "http://localhost:4000";
+const PROFILE_API_BASE_URL = `${API_BASE_URL}/api/profile`;
 
 export default function Profile() {
   const { user: currentUser, isLoading: isUserLoading } = useCurrentUser();
@@ -96,7 +97,7 @@ export default function Profile() {
           }
 
           throw new Error(
-            result?.message ?? "Failed to load profile information.",
+            result?.error ?? result?.message ?? "Failed to load profile information.",
           );
         }
 
