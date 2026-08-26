@@ -93,11 +93,11 @@ function Register() {
             <h2 className="dpmn-section-title">Create Account</h2>
             <p className="subtitle dpmn-supporting-text">Sign up to get started</p>
 
-            <label className="dpmn-label">Full Name</label>
+            <label className="dpmn-label">Username</label>
             <input
               className="dpmn-input"
               type="text"
-              placeholder="Full Name"
+              placeholder="Username"
               value={name}
               onChange={(e) => setName(e.target.value)}
             />
