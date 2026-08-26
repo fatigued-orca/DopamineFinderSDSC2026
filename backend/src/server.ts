@@ -34,6 +34,7 @@ async function startServer(): Promise<void> {
   await mongoose.connect(DATABASE_URL, { serverSelectionTimeoutMS: 10_000 });
 
   const app = express();
+  app.set("trust proxy", 1);
 
   app.use(cors({
     credentials: true,
