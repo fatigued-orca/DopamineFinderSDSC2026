@@ -5,6 +5,7 @@ import { ApiError } from "../api/client";
 import { listFriends } from "../api/friends";
 import { createGift } from "../api/gift";
 import { BackgroundStickers } from "../components/BackgroundStickers";
+import { LoginRequiredCard } from "../components/LoginRequiredCard";
 import { Navbar } from "../components/Navbar";
 import { ClockIcon, EnvelopeIcon, GiftIcon, UsersIcon } from "../components/icons";
 import {
@@ -194,11 +195,10 @@ export function GiftingPage() {
           {isLoading ? (
             <div className={`${styles.centeredMessage} dpmn-card dpmn-card-multicolor`}>Loading your gift items…</div>
           ) : requiresLogin ? (
-            <div className={`${styles.accessMessage} dpmn-card dpmn-card-multicolor`}>
-              <h2>Log in to send a gift</h2>
-              <p>Your cart and gift details are connected to your account.</p>
-              <Link to="/login" className="dpmn-button dpmn-button-violet dpmn-button-pill">Log in</Link>
-            </div>
+            <LoginRequiredCard
+              title="Log in to send a gift"
+              description="Your cart and gift details are connected to your account."
+            />
           ) : !item ? (
             <div className={`${styles.accessMessage} dpmn-card dpmn-card-multicolor`}>
               <h2>No item selected yet</h2>

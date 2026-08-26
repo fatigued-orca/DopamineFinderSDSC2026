@@ -1,6 +1,13 @@
 
 [
   {
+    "name": "Will's model kit",
+    "description": "Mgex strike freedom gundam! But can you afford it...",
+    "price": 99999.99,
+    "listingImageURL": "https://i.postimg.cc/J7XqJRHQ/william-Item.jpg",
+    "department": "Toys & Games"
+  },
+  {
     "name": "Edward's coveted electric skateboard",
     "description": "This is NOT a hoverboard. You found the legendary skateboard! Now can you afford it...",
     "price": 99999.99,
