@@ -28,6 +28,8 @@ function ForgotPassword() {
       console.error(requestError);
       if (isAxiosError(requestError) && !requestError.response) {
         setError("could not connect to server");
+      } else if (isAxiosError<{ error?: string }>(requestError) && requestError.response?.data?.error) {
+        setError(requestError.response.data.error);
       } else {
         setError("could not send reset email");
       }
