@@ -521,6 +521,12 @@ body {
 	}
 
 	.imagePanel {
-		min-height: 300px;
+		min-height: 220px;
+		padding: var(--space-4);
+	}
+
+	.productImage {
+		max-width: 85%;
+		max-height: 85%;
 	}
 }

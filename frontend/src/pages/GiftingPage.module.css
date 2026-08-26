@@ -276,6 +276,10 @@
 }
 
 @media (max-width: 640px) {
+  .main {
+    padding: var(--space-5) var(--space-4) var(--space-7);
+  }
+
   .itemRow {
     grid-template-columns: 44px minmax(0, 1fr);
   }

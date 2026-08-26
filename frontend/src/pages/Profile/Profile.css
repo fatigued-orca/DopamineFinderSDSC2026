@@ -670,8 +670,7 @@
 
 @media (max-width: 720px) {
   .profile-page {
-    width: min(calc(100% - 1.25rem), 1180px);
-    padding-block: var(--space-5);
+    padding: var(--space-5) var(--space-4);
   }
 
   .profile-title-row {
@@ -691,7 +690,7 @@
   }
 
   .avatar-button {
-    padding-inline: 0.8rem;
+    padding-inline: var(--space-3);
   }
 
   .profile-stats-card {

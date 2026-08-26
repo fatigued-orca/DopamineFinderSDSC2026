@@ -2,8 +2,7 @@
   position: fixed;
   inset: 0;
   z-index: 1000;
-  display: grid;
-  place-items: center;
+  display: flex;
   padding: calc(77px + var(--space-4)) var(--space-4) var(--space-4);
   overflow-y: auto;
   background: rgba(23, 22, 27, 0.25);
@@ -12,6 +11,11 @@
 
 .avatar-editor-modal {
   width: min(780px, 100%);
+  /* margin: auto, not the backdrop's align-items, so the modal only centers
+     when it fits — when it's taller than the viewport, centering via
+     align-items would clip the top of the card outside the scrollable
+     area, out of reach. margin: auto degrades to top-aligned instead. */
+  margin: auto;
   max-height: calc(100dvh - 77px - (2 * var(--space-4)));
   overflow-y: auto;
   padding: var(--space-6);
@@ -300,7 +304,7 @@
   }
 
   .avatar-editor-preview {
-    min-height: 18rem;
+    min-height: 11rem;
   }
 
   .avatar-editor-options {
@@ -334,11 +338,11 @@
   }
 
   .avatar-editor-preview {
-    min-height: 14rem;
+    min-height: 9rem;
   }
 
   .avatar-editor-preview .avatar-renderer {
-    width: min(100%, 12rem);
+    width: min(100%, 8rem);
   }
 
   .avatar-editor-options {

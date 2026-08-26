@@ -277,7 +277,7 @@
   text-align: center;
 }
 
-@media (max-width: 650px) {
+@media (max-width: 640px) {
   .game {
     padding: 23px 18px;
   }
@@ -315,7 +315,7 @@
   }
 }
 
-@media (max-width: 430px) {
+@media (max-width: 480px) {
   .preview {
     flex-direction: column;
     text-align: center;
