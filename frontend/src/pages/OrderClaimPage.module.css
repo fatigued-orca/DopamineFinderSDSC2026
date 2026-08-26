@@ -330,9 +330,15 @@
   }
 }
 
+@media (max-width: 640px) {
+  .main {
+    padding: var(--space-5) var(--space-4) var(--space-7);
+  }
+}
+
 @media (max-width: 520px) {
   .main {
-    padding: 26px 14px 70px;
+    padding: var(--space-5) var(--space-4) 70px;
   }
 
   .headerRow {

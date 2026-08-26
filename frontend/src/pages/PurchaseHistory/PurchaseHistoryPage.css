@@ -783,8 +783,7 @@
 @media (max-width: 720px) {
   .purchase-history-page,
   .order-summary-page {
-    width: min(calc(100% - 1.25rem), 1180px);
-    padding-block: var(--space-5);
+    padding: var(--space-5) var(--space-4);
   }
 
   .purchase-page-header {

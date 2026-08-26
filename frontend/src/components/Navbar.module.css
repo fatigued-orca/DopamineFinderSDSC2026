@@ -388,8 +388,8 @@
 
   .dopumBalance,
   .streakBadge {
-    padding: 4px 7px;
-    gap: 4px;
+    padding: var(--space-1, 4px) var(--space-2, 8px);
+    gap: var(--space-1, 4px);
     font-size: 9.5px;
   }
 

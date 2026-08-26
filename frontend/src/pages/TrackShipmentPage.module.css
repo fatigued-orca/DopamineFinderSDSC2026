@@ -459,31 +459,31 @@ body {
 
 @media (max-width: 640px) {
   .hdrRow {
-    flex-direction: column !important;
-    gap: 14px !important;
+    flex-direction: column;
+    gap: 14px;
   }
   .hdrArrival {
-    text-align: left !important;
+    text-align: left;
   }
   .productInfo {
-    flex-direction: row !important;
-    align-items: center !important;
+    flex-direction: row;
+    align-items: center;
   }
   .productImg {
-    width: 64px !important;
-    height: 64px !important;
-    border-radius: 10px !important;
+    width: 64px;
+    height: 64px;
+    border-radius: 10px;
   }
   .tripleGrid {
-    grid-template-columns: 1fr !important;
+    grid-template-columns: 1fr;
   }
   .main {
-    padding: 20px 16px 48px !important;
+    padding: var(--space-5) var(--space-4) var(--space-7);
   }
   .mapOuter {
-    padding: 12px 4px 10px !important;
+    padding: var(--space-3) var(--space-1) var(--space-2);
   }
   .arriveTime {
-    font-size: 17px !important;
+    font-size: 17px;
   }
 }

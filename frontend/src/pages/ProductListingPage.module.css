@@ -51,3 +51,9 @@
   border-radius: var(--radius-sm);
 }
 
+@media (max-width: 640px) {
+  .main {
+    padding: var(--space-5) var(--space-4) var(--space-7);
+  }
+}
+
