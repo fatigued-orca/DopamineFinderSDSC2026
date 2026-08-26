@@ -690,7 +690,7 @@
   }
 
   .avatar-button {
-    padding-inline: 0.8rem;
+    padding-inline: var(--space-3);
   }
 
   .profile-stats-card {

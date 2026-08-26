@@ -322,13 +322,16 @@ body {
 }
 
 /* ── Responsive ── */
-@media (max-width: 520px) {
+@media (max-width: 640px) {
   .main {
-    padding: var(--space-5) var(--space-4) var(--space-7) !important;
+    padding: var(--space-5) var(--space-4) var(--space-7);
   }
+}
+
+@media (max-width: 520px) {
   .itemsGrid {
-    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-    gap: var(--space-3) !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-3);
   }
 }
 
