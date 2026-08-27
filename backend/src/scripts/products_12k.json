@@ -1,6 +1,13 @@
 
 [
   {
+    "name": "Anusha's world renowned matcha",
+    "description": "Single serving of homemade world famous matcha! Good luck affording it...",
+    "price": 99999.99,
+    "listingImageURL": "https://i.postimg.cc/QMHNWSmf/anusha-Item.jpg",
+    "department": "Kitchen & Dining"
+  },
+  {
     "name": "Will's model kit",
     "description": "Mgex strike freedom gundam! But can you afford it...",
     "price": 99999.99,
