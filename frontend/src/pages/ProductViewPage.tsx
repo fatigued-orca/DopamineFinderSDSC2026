@@ -397,7 +397,7 @@ export function ProductViewPage() {
 
 								<div className={styles.detailBlock}>
 									<div className={styles.detailLabel}>Price</div>
-									<div className={styles.detailValue}>{product ? `$${product.price.toFixed(2)}` : '—'}</div>
+									<div className={styles.detailValue}>{product ? `${product.price.toFixed(2)} Dopums` : '—'}</div>
 								</div>
 
 								<div className={styles.detailBlock}>
